@@ -1,6 +1,7 @@
 // Cuenta (/[lang]/cuenta) con el aspecto de la pantalla 07: enlaces al portal de clientes de Odoo si
 // está configurado (ODOO_PORTAL_URL) y, siempre, «consultar un pedido» con referencia y correo
-// (formulario nativo a /api/orders/lookup, funciona sin JavaScript).
+// (formulario nativo a /api/orders/lookup, funciona sin JavaScript). Al final, la entrada del equipo a la
+// app de gestión (SITE.teamAppUrl).
 import { type Lang, makeT } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { LegalLayout, type Variant, ui } from './Layout';
@@ -52,6 +53,17 @@ export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; p
     </div>
   );
 
+  const team = (v: Variant) => (
+    <div className={ui.card[v]} data-team-app="">
+      <h2 className={ui.cardTitle[v]}>{t('Equipo de la empresa')}</h2>
+      <p className={`${ui.p} mb-5`}>{t('¿Trabaja con nosotros? Entre a la app de gestión con su correo y su contraseña. Si aún no tiene cuenta, pida una invitación a Administración.')}</p>
+      <a className={ui.outline[v]} href={SITE.teamAppUrl} rel="nofollow">
+        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{'login'}</span>
+        <span>{t('Abrir la app de gestión')}</span>
+      </a>
+    </div>
+  );
+
   const lookup = (v: Variant) => (
     <div className={ui.card[v]} id={`${v}-consulta`}>
       <h2 className={ui.cardTitle[v]}>{t('Consultar un pedido')}</h2>
@@ -90,6 +102,7 @@ export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; p
           <div className="lg:col-span-5 space-y-6">
             {portal('d')}
             {help('d')}
+            {team('d')}
           </div>
           <div className="lg:col-span-7 space-y-8">{lookup('d')}</div>
         </>
@@ -100,6 +113,7 @@ export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; p
           {lookup('m')}
           {portal('m')}
           {help('m')}
+          {team('m')}
         </>
       }
       title={t('Cuenta')}

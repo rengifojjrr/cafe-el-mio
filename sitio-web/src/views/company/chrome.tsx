@@ -113,6 +113,13 @@ export function CompanyFooterDesktop({ active }: { active?: NavKey | null }) {
               {l.label}
             </a>
           ))}
+          <a
+            className={`font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary ${focus} transition-colors duration-150`}
+            href={SITE.teamAppUrl}
+            rel="nofollow"
+          >
+            {t('Acceso del equipo')}
+          </a>
         </nav>
       </div>
     </footer>
@@ -263,6 +270,13 @@ export function CompanyFooterMobile({ active }: { active?: NavKey | null }) {
                 {l.label}
               </a>
             ))}
+            <a
+              className={`font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary ${focus} transition-colors duration-150`}
+              href={SITE.teamAppUrl}
+              rel="nofollow"
+            >
+              {t('Acceso del equipo')}
+            </a>
           </nav>
         </div>
       </div>

@@ -42,6 +42,9 @@ servidor del programa de Tabaco, y cada pedido o solicitud entra a la app de ges
   edad mínima, envío y apertura de pedidos (`tabaco_web.ajustes`). El sitio solo las muestra.
 - **Edad**: la puerta 21+ al entrar y, al comprar, la casilla «Confirmo que tengo 21 años o más». No se pide
   fecha de nacimiento: era otra declaración del cliente y no verificaba nada más. La identificación se pide al entregar.
+- **Entrada del equipo**: «Acceso del equipo» en el pie de cada página y una tarjeta en **Cuenta** llevan a la
+  app de gestión (`SITE.teamAppUrl` en `src/lib/site.ts`). El enlace es público, pero la app pide correo y
+  contraseña, no está en buscadores (`noindex`) y el enlace lleva `rel="nofollow"`.
 - **Pruebas sin ruido**: un correo de dominio reservado (`@example.com`, `.test`…) crea un pedido o una
   solicitud de PRUEBA que no llega a la app y se borra al día siguiente.
 - Esquema y funciones: `app-gestion/supabase/migrations/tabaco_6_sitio_web.sql` y `tabaco_7_…` en el

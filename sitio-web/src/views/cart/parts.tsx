@@ -8,6 +8,7 @@ import { CartCount, LangLink } from '@/components/shared';
 import { useCart, useI18n } from '@/components/providers';
 import type { Lang } from '@/lib/i18n';
 import { contactHref, href, searchHref } from '@/lib/paths';
+import { SITE } from '@/lib/site';
 import type { CartLine } from '@/server/cart';
 
 const NAV = "font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
@@ -173,6 +174,10 @@ export function CartFooterDesktop() {
 {" "}
 <a className={FOOT} href={href(lang, 'cookies')}>
 {t("Cookie Policy")}
+</a>
+{" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
 </a>
 {" "}
 </nav>

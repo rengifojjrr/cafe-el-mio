@@ -376,6 +376,9 @@ export default function CatalogDesktop() {
 <Link className={FOOTER_LINK} href={href(lang, 'cookies')}>
 {t("Política de cookies")}
 </Link>
+<a className={FOOTER_LINK} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
 </div>
 </div>
 </footer>

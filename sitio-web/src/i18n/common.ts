@@ -36,6 +36,8 @@ const dict: Dict = {
     'Terms of Service': 'Terms of Service',
     'Cookie Policy': 'Cookie Policy',
     'Phone & Email Support': 'Phone & Email Support',
+    // Entrada del equipo a la app de gestión (pie de todas las páginas)
+    'Acceso del equipo': 'Team access',
     // Datos de contacto y campos comunes
     Contacto: 'Contact',
     Empresa: 'Company',

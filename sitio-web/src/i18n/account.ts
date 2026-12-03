@@ -21,6 +21,10 @@ const dict: Dict = {
     'Referencia del pedido': 'Order reference',
     'Ej. TNC-XXXXXX': 'e.g. TNC-XXXXXX',
     'Consultar pedido': 'Look up order',
+    'Equipo de la empresa': 'Company team',
+    '¿Trabaja con nosotros? Entre a la app de gestión con su correo y su contraseña. Si aún no tiene cuenta, pida una invitación a Administración.':
+      'Do you work with us? Sign in to the management app with your email and password. If you do not have an account yet, ask Administration for an invitation.',
+    'Abrir la app de gestión': 'Open the management app',
   },
   es: {},
 };

@@ -298,6 +298,9 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 <a className={footLink} href={href(lang, 'cookies')}>
 {t("Cookie Policy")}
 </a>
+<a className={footLink} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
 </div>
 <p className="pt-6 font-label-sm text-label-sm text-on-surface-variant">
 {`© ${SITE.legalName} • ${SITE.city}, ${SITE.region} • `}{t("Phone & Email Support")}

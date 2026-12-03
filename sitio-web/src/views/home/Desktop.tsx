@@ -322,6 +322,9 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 <a className={footLink} href={href(lang, 'cookies')}>
 {t("Política de cookies")}
 </a>
+<a className={footLink} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
 </nav>
 </div>
 </div>

@@ -498,6 +498,10 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 {t("Cookie Policy")}
 </Link>
 {" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
+{" "}
 </nav>
 {" "}
 </div>

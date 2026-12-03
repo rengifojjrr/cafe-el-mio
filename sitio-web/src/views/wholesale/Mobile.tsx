@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { CartCount, LangLink } from '@/components/shared';
 import { useCart, useI18n } from '@/components/providers';
 import { contactHref, href, searchHref } from '@/lib/paths';
+import { SITE } from '@/lib/site';
 import { type Interest, type WholesaleField, useWholesaleForm, wholesaleErrorText } from './form';
 
 export const bodyClass = "bg-surface-container-low text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col";
@@ -690,6 +691,10 @@ export default function WholesaleMobile() {
 {" "}
 <a className={FOOT} href={href(lang, 'cookies')}>
 {t("Cookie Policy")}
+</a>
+{" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
 </a>
 {" "}
 </nav>

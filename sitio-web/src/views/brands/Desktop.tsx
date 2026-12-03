@@ -691,6 +691,10 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 {t("Cookie Policy")}
 </Link>
 {" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
+{" "}
 </nav>
 {" "}
 </div>

@@ -112,3 +112,27 @@ test('E · redirecciones de Odoo y 404', async ({ request }, info) => {
   const r4 = await request.get('/es/no-existe-esta-pagina', { headers: { cookie: 'tnc_age=yes' } });
   expect(r4.status()).toBe(404);
 });
+
+test('E · el equipo abre la app de gestión desde el pie y desde Cuenta', async ({ page }, info) => {
+  const v = view(page, info);
+  const APP = 'https://rengifojjrr.github.io/cafe-el-mio/gestion/';
+  // En móvil, catálogo y cesta no tienen pie (así es el diseño): ahí la entrada es Cuenta.
+  const conPie = isMobile(info)
+    ? ['/es', '/es/marcas', '/es/catalogo/CIG-053', '/es/mayoristas', '/es/empresa', '/es/privacidad']
+    : ['/es', '/es/catalogo', '/es/catalogo/CIG-053', '/es/marcas', '/es/mayoristas', '/es/empresa', '/es/cesta', '/es/privacidad'];
+  for (const p of conPie) {
+    await page.goto(p);
+    const pie = v.locator(`a[href="${APP}"]`).last();
+    await expect(pie, p).toHaveText('Acceso del equipo');
+    await expect(pie, p).toHaveAttribute('rel', /nofollow/);
+  }
+  await page.goto('/en');
+  await expect(v.locator(`a[href="${APP}"]`).last()).toHaveText('Team access');
+
+  await page.goto('/es/cuenta');
+  const boton = v.locator(`[data-team-app] a[href="${APP}"]`);
+  await expect(boton).toBeVisible();
+  await expect(boton).toContainText('Abrir la app de gestión');
+  await page.goto('/en/account');
+  await expect(v.locator(`[data-team-app] a[href="${APP}"]`)).toContainText('Open the management app');
+});

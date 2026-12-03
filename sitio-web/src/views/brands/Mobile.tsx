@@ -356,6 +356,10 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 {t("Cookie Policy")}
 </Link>
 {" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
+{" "}
 </div>
 {" "}
 <p className="font-body-md text-body-md text-on-surface-variant mt-6 pt-6 border-t border-outline-variant">

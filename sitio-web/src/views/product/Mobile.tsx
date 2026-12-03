@@ -404,6 +404,10 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 {t("Cookie Policy")}
 </Link>
 {" "}
+<a className={FOOT} href={SITE.teamAppUrl} rel="nofollow">
+{t("Acceso del equipo")}
+</a>
+{" "}
 </div>
 {" "}
 </footer>
