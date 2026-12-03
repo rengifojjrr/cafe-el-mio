@@ -199,8 +199,28 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
 - **Un vendedor sabe cuántos locales hay.** Los locales que no son suyos le llegan como borrados: sin nombre ni datos,
   solo su código al azar (`loc…`). No sabe cuáles son ni dónde están, pero sí cuántos.
 
+## Cómo se cambia el servidor (desde el 3 de diciembre de 2026)
+
+1. Todo cambio de estructura o de datos es un archivo nuevo en `app-gestion/supabase/migrations/`
+   (`tabaco_<n>_<qué>.sql`), con su prueba en `app-gestion/supabase/pruebas/` (mismo nombre).
+2. Se prueba en un **Postgres local desechable**, sin tocar Supabase: `npm run db:probar` (desde `app-gestion/`).
+   Crea un Postgres vacío, le pone lo mínimo de Supabase que usan las migraciones (`00_supabase_simulado.sql`: roles
+   `anon`/`authenticated`, `auth`, `storage`, `cron`, `extensions`), aplica **todas** las migraciones desde cero y corre
+   cada prueba dentro de una transacción que se deshace. Las pruebas usan `prueba.ok(condición, «qué»)`: la primera que
+   no se cumple detiene todo. Necesita Postgres instalado (el contenedor de Claude ya lo trae).
+3. Al terminar la tarea: resumen de qué cambia y se aplica al servidor en **una sola llamada**, solo cuando el dueño
+   dice «aplica». Nunca se borran datos reales ni se tocan cobros, liquidaciones o comisiones sin decir antes qué filas.
+
+Lo que el Postgres local no imita: las políticas internas de Supabase (`storage` es una tabla simple), la API y
+pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue haciendo falta mirar el servidor.
+
 ## Pruebas hechas
 
+- **En el Postgres local** (`npm run db:probar`): las 8 migraciones entran desde cero; `tabaco_5_vendedores_pruebas.sql`
+  (36 comprobaciones, las mismas que en el servidor de verdad) y `tabaco_8_sin_fecha_de_nacimiento.sql` (23: sin la
+  casilla 21+ no hay pedido; con ella y sin fecha, sí; no se guarda ni se pasa a la app ninguna fecha; la fecha que
+  mande un sitio viejo se ignora; doble clic, destino, total cambiado, correo de prueba y permisos de `anon`). Se
+  comprobó que la del 8 falla con la función anterior.
 - **En el servidor de verdad** (con usuarios simulados y todo deshecho al final): alguien con sesión de otra app no ve ni
   escribe nada y no puede leer las tablas directo; sin sesión, solo responden «ver» y «aceptar» una invitación; el
   vendedor queda afuera en la fase 1; Administración guarda y lee; Dirección solo lee, no invita ni sube; la auditoría

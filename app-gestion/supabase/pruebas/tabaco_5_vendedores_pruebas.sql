@@ -9,6 +9,9 @@
 -- (sin imprimir ninguno: solo cuántos y si se cumplen las reglas).
 --
 -- Usuarios simulados: un administrador, dos vendedores y Dirección. Datos inventados (ids zz-…).
+--
+-- También corre en el Postgres local de `correr.sh` (con `prueba.local = si`): ahí cada línea se comprueba
+-- sola («(mal)», «ERROR», «f» o «no» al final la detienen) y la transacción la deshace el propio script.
 do $$
 declare
   v_admin uuid := gen_random_uuid();
@@ -197,8 +200,17 @@ begin
   r := public.tabaco_traer(0, 5000);
   reset role;
   select count(*) into todos from tabaco.registros g where g.id not like 'zz-%' and g.tx < pg_snapshot_xmin(pg_current_snapshot());
-  res := res || format('admin: baja %s de %s registros, productos con costo: %s', jsonb_array_length(r->'registros'), todos,
-    exists (select 1 from jsonb_array_elements(r->'registros') x where x->>'tabla' = 'products' and x->'datos' ? 'cost'));
+  -- Cada producto guardado con costo le llega con su costo (vale también con la base vacía del Postgres local).
+  res := res || format('admin: baja %s de %s registros, todos los productos con costo lo conservan: %s', jsonb_array_length(r->'registros'), todos,
+    (select count(*) from jsonb_array_elements(r->'registros') x where x->>'tabla' = 'products' and x->'datos' ? 'cost')
+    = (select count(*) from tabaco.registros g where g.tabla = 'products' and g.datos ? 'cost' and g.id not like 'zz-%'
+         and g.tx < pg_snapshot_xmin(pg_current_snapshot())));
 
+  if current_setting('prueba.local', true) = 'si' then
+    foreach st in array res loop
+      perform prueba.ok(st !~ '(\(mal\)|: ERROR |: f$|: no$)', st);
+    end loop;
+    return;
+  end if;
   raise exception 'RESULTADOS:%', E'\n' || array_to_string(res, E'\n');
 end $$;

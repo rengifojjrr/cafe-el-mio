@@ -1,4 +1,5 @@
-.claude/
+.claude/*
+!.claude/settings.json
 .DS_Store
 __pycache__/
 app-gestion/node_modules
