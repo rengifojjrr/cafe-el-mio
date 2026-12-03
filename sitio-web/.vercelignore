@@ -1,0 +1,10 @@
+# Lo que no hace falta para compilar y servir el sitio.
+design-reference/
+tests/
+test-results/
+visual-report/
+docs/
+data/*.sqlite*
+data/inbox*/
+data/e2e-inbox/
+data/visual-inbox/

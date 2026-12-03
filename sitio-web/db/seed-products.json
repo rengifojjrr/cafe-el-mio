@@ -1,0 +1,2319 @@
+[
+ {
+  "sku": "CIG-001",
+  "category": "mazos",
+  "name": "4 × 52",
+  "storeName": "4 × 52",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "4 × 52",
+  "lengthLabel": "4",
+  "lengthIn": 4,
+  "ring": 52,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 36,
+  "odooSlug": "cig-001-4x52-36",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "4 × 52",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "4 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-002",
+  "category": "mazos",
+  "name": "4 × 52 Maduro",
+  "storeName": "4 × 52 Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "4 × 52",
+  "lengthLabel": "4",
+  "lengthIn": 4,
+  "ring": 52,
+  "vitola": null,
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 35,
+  "odooSlug": "cig-002-4x52-maduro-35",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "4 × 52",
+   "small": "Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Maduro · 4 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-003",
+  "category": "mazos",
+  "name": "4 × 60 Nub",
+  "storeName": "4 × 60 Nub",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "4 × 60",
+  "lengthLabel": "4",
+  "lengthIn": 4,
+  "ring": 60,
+  "vitola": "Nub",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 52,
+  "odooSlug": "cig-003-4x60-nub-52",
+  "image": "/img/products/CIG-003.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "4 × 60",
+   "small": "Nub"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Nub · 4 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-004",
+  "category": "mazos",
+  "name": "4 × 60 Nub Maduro",
+  "storeName": "4 × 60 Nub Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "4 × 60",
+  "lengthLabel": "4",
+  "lengthIn": 4,
+  "ring": 60,
+  "vitola": "Nub",
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 53,
+  "odooSlug": "cig-004-4x60-nub-maduro-53",
+  "image": "/img/products/CIG-004.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "4 × 60",
+   "small": "Nub · Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Nub · Maduro · 4 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-005",
+  "category": "mazos",
+  "name": "4½ × 60",
+  "storeName": "4½ × 60",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "4½ × 60",
+  "lengthLabel": "4½",
+  "lengthIn": 4.5,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 371,
+  "odooSlug": "cig-005-41-2x60-371",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "4½ × 60",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "4½ × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-006",
+  "category": "mazos",
+  "name": "5 × 60",
+  "storeName": "5 × 60",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "5 × 60",
+  "lengthLabel": "5",
+  "lengthIn": 5,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 60,
+  "odooSlug": "cig-006-5x60-60",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "5 × 60",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "5 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-007",
+  "category": "mazos",
+  "name": "5 × 50 Robusto Box Press",
+  "storeName": "5 × 50 Robusto Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "5 × 50",
+  "lengthLabel": "5",
+  "lengthIn": 5,
+  "ring": 50,
+  "vitola": "Robusto",
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 358,
+  "odooSlug": "cig-007-5x50-robusto-box-press-358",
+  "image": "/img/products/CIG-007.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "5 × 50",
+   "small": "Robusto · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Robusto · Box Press · 5 × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-008",
+  "category": "mazos",
+  "name": "5 × 50 Robusto Connecticut",
+  "storeName": "5 × 50 Robusto Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "5 × 50",
+  "lengthLabel": "5",
+  "lengthIn": 5,
+  "ring": 50,
+  "vitola": "Robusto",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 359,
+  "odooSlug": "cig-008-5x50-robusto-conneticut-359",
+  "image": "/img/products/CIG-008.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "5 × 50",
+   "small": "Robusto · Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Robusto · Connecticut · 5 × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-009",
+  "category": "mazos",
+  "name": "5 × 58 Connecticut",
+  "storeName": "5 × 58 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "5 × 58",
+  "lengthLabel": "5",
+  "lengthIn": 5,
+  "ring": 58,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 30,
+  "odooSlug": "cig-009-5x58-conneticut-30",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "5 × 58",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 5 × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-010",
+  "category": "mazos",
+  "name": "6 × 52 Toro Box Press",
+  "storeName": "6 × 52 Toro Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 68,
+  "odooSlug": "cig-010-6x52-toro-box-press-68",
+  "image": "/img/products/CIG-010.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Toro · Box Press · 6 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-011",
+  "category": "mazos",
+  "name": "6 × 54",
+  "storeName": "6 × 54",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 54",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 56,
+  "odooSlug": "cig-011-6x54-56",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 54",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "6 × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-012",
+  "category": "mazos",
+  "name": "6 × 60 Maduro",
+  "storeName": "6 × 60 Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 60",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 55,
+  "odooSlug": "cig-012-6x60-maduro-55",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 60",
+   "small": "Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Maduro · 6 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-013",
+  "category": "mazos",
+  "name": "6 × 52 Toro Box Press Maduro",
+  "storeName": "6 × 52 Toro Box Press Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": "Maduro",
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 18,
+  "odooSlug": "cig-013-6x52-toro-box-press-maduro-18",
+  "image": "/img/products/CIG-013.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro · Maduro · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Toro · Maduro · Box Press · 6 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-014",
+  "category": "mazos",
+  "name": "6 × 54 Box Press",
+  "storeName": "6 × 54 Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 54",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 13,
+  "odooSlug": "cig-014-6x54-box-press-13",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 54",
+   "small": "Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Box Press · 6 × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-015",
+  "category": "mazos",
+  "name": "6 × 54 Connecticut",
+  "storeName": "6 × 54 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 54",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 34,
+  "odooSlug": "cig-015-6x54-conneticut-34",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 54",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 6 × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-016",
+  "category": "mazos",
+  "name": "6 × 56",
+  "storeName": "6 × 56",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 56",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 22,
+  "odooSlug": "cig-016-6x56-22",
+  "image": "/img/products/CIG-016.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 56",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "6 × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-017",
+  "category": "mazos",
+  "name": "6 × 56 Box Press",
+  "storeName": "6 × 56 Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 56",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 14,
+  "odooSlug": "cig-017-6x56-box-press-14",
+  "image": "/img/products/CIG-017.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 56",
+   "small": "Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Box Press · 6 × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-018",
+  "category": "mazos",
+  "name": "6 × 60 Gordo",
+  "storeName": "6 × 60 Gordo",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 60",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 60,
+  "vitola": "Gordo",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 21,
+  "odooSlug": "cig-018-6x60-gordo-21",
+  "image": "/img/products/CIG-018.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 60",
+   "small": "Gordo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Gordo · 6 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-019",
+  "category": "mazos",
+  "name": "6 × 60 Box Press",
+  "storeName": "6 × 60 Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 60",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 66,
+  "odooSlug": "cig-019-6x60-box-press-66",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 60",
+   "small": "Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Box Press · 6 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-020",
+  "category": "mazos",
+  "name": "6 × 60 Box Press Connecticut",
+  "storeName": "6 × 60 Box Press Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 60",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 357,
+  "odooSlug": "cig-020-6x60-box-press-conneticut-357",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 60",
+   "small": "Connecticut · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · Box Press · 6 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-021",
+  "category": "mazos",
+  "name": "6 × 60 Connecticut",
+  "storeName": "6 × 60 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 60",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 29,
+  "odooSlug": "cig-021-6x60-conneticut-29",
+  "image": "/img/products/CIG-021.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 60",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 6 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-022",
+  "category": "mazos",
+  "name": "6½ × 54 Aleta",
+  "storeName": "6½ × 54 Aleta",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 54",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 62,
+  "odooSlug": "cig-022-61-2x54-aleta-62",
+  "image": "/img/products/CIG-022.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 54",
+   "small": "Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Aleta · 6½ × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-023",
+  "category": "mazos",
+  "name": "6½ × 54 Connecticut",
+  "storeName": "6½ × 54 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 54",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 38,
+  "odooSlug": "cig-023-61-2x54-conneticut-38",
+  "image": "/img/products/CIG-023.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 54",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 6½ × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-024",
+  "category": "mazos",
+  "name": "6½ × 56 Aleta Connecticut",
+  "storeName": "6½ × 56 Aleta Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 56",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 61,
+  "odooSlug": "cig-024-61-2x56-aleta-conneticut-61",
+  "image": "/img/products/CIG-024.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 56",
+   "small": "Connecticut · Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · Aleta · 6½ × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-025",
+  "category": "mazos",
+  "name": "6½ × 64 Gran Toro",
+  "storeName": "6½ × 64 Gran Toro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 64",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 64,
+  "vitola": "Gran Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 59,
+  "odooSlug": "cig-025-61-2x64-gran-toro-59",
+  "image": "/img/products/CIG-025.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 64",
+   "small": "Gran Toro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Gran Toro · 6½ × 64",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-026",
+  "category": "mazos",
+  "name": "6½ × 54 Sublime",
+  "storeName": "6½ × 54 Sublime",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 54",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 54,
+  "vitola": "Sublime",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 4,
+  "odooSlug": "cig-026-61-2x54-sublime-4",
+  "image": "/img/products/CIG-026.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 54",
+   "small": "Sublime"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Sublime · 6½ × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-027",
+  "category": "mazos",
+  "name": "6½ × 54 Box Press",
+  "storeName": "6½ × 54 Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 54",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 54,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 356,
+  "odooSlug": "cig-027-61-2x54-box-press-356",
+  "image": "/img/products/CIG-027.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 54",
+   "small": "Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Box Press · 6½ × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-028",
+  "category": "mazos",
+  "name": "6½ × 56 Doble Toro",
+  "storeName": "6½ × 56 Doble Toro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 56",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 56,
+  "vitola": "Doble Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 23,
+  "odooSlug": "cig-028-61-2x56-doble-toro-23",
+  "image": "/img/products/CIG-028.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 56",
+   "small": "Doble Toro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Doble Toro · 6½ × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-029",
+  "category": "mazos",
+  "name": "6½ × 56 Aleta",
+  "storeName": "6½ × 56 Aleta",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 56",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 19,
+  "odooSlug": "cig-029-61-2x56-aleta-19",
+  "image": "/img/products/CIG-029.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 56",
+   "small": "Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Aleta · 6½ × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-030",
+  "category": "mazos",
+  "name": "6½ × 58",
+  "storeName": "6½ × 58",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 58",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 58,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 63,
+  "odooSlug": "cig-030-61-2x58-63",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6½ × 58",
+   "small": "Mazo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "6½ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-031",
+  "category": "mazos",
+  "name": "6½ × 58 Aleta",
+  "storeName": "6½ × 58 Aleta",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 58",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 58,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 33,
+  "odooSlug": "cig-031-61-2x58-aleta-33",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6½ × 58",
+   "small": "Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Aleta · 6½ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-032",
+  "category": "mazos",
+  "name": "6½ × 58 Connecticut",
+  "storeName": "6½ × 58 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 58",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 58,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 27,
+  "odooSlug": "cig-032-61-2x58-conneticut-27",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6½ × 58",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 6½ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-034",
+  "category": "mazos",
+  "name": "7 × 50 Box Press",
+  "storeName": "7 × 50 Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 50",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 50,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 12,
+  "odooSlug": "cig-034-7x50-box-press-12",
+  "image": "/img/products/CIG-034.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7 × 50",
+   "small": "Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Box Press · 7 × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-035",
+  "category": "mazos",
+  "name": "7 × 56 Aleta",
+  "storeName": "7 × 56 Aleta",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 56",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": null,
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 20,
+  "odooSlug": "cig-035-7x56-aleta-20",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "7 × 56",
+   "small": "Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Aleta · 7 × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-036",
+  "category": "mazos",
+  "name": "7 × 60 Super Gordo",
+  "storeName": "7 × 60 Super Gordo",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 60",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 60,
+  "vitola": "Super Gordo",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 17,
+  "odooSlug": "cig-036-7x60-super-gordo-17",
+  "image": "/img/products/CIG-036.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7 × 60",
+   "small": "Super Gordo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Super Gordo · 7 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-037",
+  "category": "mazos",
+  "name": "7 × 60 Connecticut",
+  "storeName": "7 × 60 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 60",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 31,
+  "odooSlug": "cig-037-7x60-conneticut-31",
+  "image": "/img/products/CIG-037.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7 × 60",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 7 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-038",
+  "category": "mazos",
+  "name": "7 × 60 Maduro",
+  "storeName": "7 × 60 Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 60",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 60,
+  "vitola": null,
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 9,
+  "odooSlug": "cig-038-7x60-maduro-9",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "7 × 60",
+   "small": "Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Maduro · 7 × 60",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-039",
+  "category": "mazos",
+  "name": "7 × 48 Churchill",
+  "storeName": "7 × 48 Churchill",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 48",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 48,
+  "vitola": "Churchill",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 16,
+  "odooSlug": "cig-039-7x48-churchill-16",
+  "image": "/img/products/CIG-039.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7 × 48",
+   "small": "Churchill"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Churchill · 7 × 48",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-040",
+  "category": "mazos",
+  "name": "6½ × 42 Coronita",
+  "storeName": "6½ × 42 Coronita",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 42",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 42,
+  "vitola": "Coronita",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 3,
+  "odooSlug": "cig-040-61-2x42-coronita-3",
+  "image": "/img/products/CIG-040.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6½ × 42",
+   "small": "Coronita"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Coronita · 6½ × 42",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-041",
+  "category": "mazos",
+  "name": "6 × 46 Coronita",
+  "storeName": "6 × 46 Coronita",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 46",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 46,
+  "vitola": "Coronita",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 71,
+  "odooSlug": "cig-041-6x46-coronita-71",
+  "image": "/img/products/CIG-041.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6 × 46",
+   "small": "Coronita"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Coronita · 6 × 46",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-042",
+  "category": "mazos",
+  "name": "6½ × 42 Coronita Connecticut",
+  "storeName": "6½ × 42 Coronita Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 42",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 42,
+  "vitola": "Coronita",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 51,
+  "odooSlug": "cig-042-61-2x42-coronita-connecticut-51",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6½ × 42",
+   "small": "Coronita · Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Coronita · Connecticut · 6½ × 42",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-043",
+  "category": "mazos",
+  "name": "7½ × 50 Doble Corona Connecticut",
+  "storeName": "7½ × 50 Doble Corona Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7½ × 50",
+  "lengthLabel": "7½",
+  "lengthIn": 7.5,
+  "ring": 50,
+  "vitola": "Doble Corona",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 37,
+  "odooSlug": "cig-043-71-2x50-doble-corona-connecticut-37",
+  "image": "/img/products/CIG-043.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7½ × 50",
+   "small": "Doble Corona · Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Doble Corona · Connecticut · 7½ × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-044",
+  "category": "mazos",
+  "name": "7½ × 50 Doble Corona",
+  "storeName": "7½ × 50 Doble Corona",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7½ × 50",
+  "lengthLabel": "7½",
+  "lengthIn": 7.5,
+  "ring": 50,
+  "vitola": "Doble Corona",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 7,
+  "odooSlug": "cig-044-71-2x50-doble-corona-7",
+  "image": "/img/products/CIG-044.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7½ × 50",
+   "small": "Doble Corona"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Doble Corona · 7½ × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-045",
+  "category": "mazos",
+  "name": "7½ × 38 Lancero",
+  "storeName": "7½ × 38 Lancero",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7½ × 38",
+  "lengthLabel": "7½",
+  "lengthIn": 7.5,
+  "ring": 38,
+  "vitola": "Lancero",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 2,
+  "odooSlug": "cig-045-71-2x38-lancero-2",
+  "image": "/img/products/CIG-045.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7½ × 38",
+   "small": "Lancero"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Lancero · 7½ × 38",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-046",
+  "category": "mazos",
+  "name": "7 × 54 Pirámide",
+  "storeName": "7 × 54 Pirámide",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7 × 54",
+  "lengthLabel": "7",
+  "lengthIn": 7,
+  "ring": 54,
+  "vitola": "Pirámide",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 10,
+  "odooSlug": "cig-046-7x54-piramide-10",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "7 × 54",
+   "small": "Pirámide"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Pirámide · 7 × 54",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-047",
+  "category": "mazos",
+  "name": "5 × 50 Robusto",
+  "storeName": "5 × 50 Robusto",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "5 × 50",
+  "lengthLabel": "5",
+  "lengthIn": 5,
+  "ring": 50,
+  "vitola": "Robusto",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 8,
+  "odooSlug": "cig-047-5x50-robusto-8",
+  "image": "/img/products/CIG-047.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "5 × 50",
+   "small": "Robusto"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Robusto · 5 × 50",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-048",
+  "category": "mazos",
+  "name": "6½ × 56 Connecticut",
+  "storeName": "6½ × 56 Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6½ × 56",
+  "lengthLabel": "6½",
+  "lengthIn": 6.5,
+  "ring": 56,
+  "vitola": null,
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 72,
+  "odooSlug": "cig-048-61-2x56-connecticut-72",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6½ × 56",
+   "small": "Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Connecticut · 6½ × 56",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-049",
+  "category": "mazos",
+  "name": "7¼ × 58 Salomón",
+  "storeName": "7¼ × 58 Salomón",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7¼ × 58",
+  "lengthLabel": "7¼",
+  "lengthIn": 7.25,
+  "ring": 58,
+  "vitola": "Salomón",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 32,
+  "odooSlug": "cig-049-71-4x58-salomon-32",
+  "image": "/img/products/CIG-049.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7¼ × 58",
+   "small": "Salomón"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Salomón · 7¼ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-050",
+  "category": "mazos",
+  "name": "7¼ × 58 Salomón Box Press",
+  "storeName": "7¼ × 58 Salomón Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7¼ × 58",
+  "lengthLabel": "7¼",
+  "lengthIn": 7.25,
+  "ring": 58,
+  "vitola": "Salomón",
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 73,
+  "odooSlug": "cig-050-71-4x58-salomon-box-press-73",
+  "image": "/img/products/CIG-050.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7¼ × 58",
+   "small": "Salomón · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Salomón · Box Press · 7¼ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-051",
+  "category": "mazos",
+  "name": "7¼ × 58 Salomón Connecticut",
+  "storeName": "7¼ × 58 Salomón Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7¼ × 58",
+  "lengthLabel": "7¼",
+  "lengthIn": 7.25,
+  "ring": 58,
+  "vitola": "Salomón",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 40,
+  "odooSlug": "cig-051-71-4x58-salomon-connecticut-40",
+  "image": "/img/products/CIG-051.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "7¼ × 58",
+   "small": "Salomón · Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Salomón · Connecticut · 7¼ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-052",
+  "category": "mazos",
+  "name": "7¼ × 58 Salomón Maduro",
+  "storeName": "7¼ × 58 Salomón Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "7¼ × 58",
+  "lengthLabel": "7¼",
+  "lengthIn": 7.25,
+  "ring": 58,
+  "vitola": "Salomón",
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 25,
+  "odooSlug": "cig-052-71-4x58-salomon-maduro-25",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "7¼ × 58",
+   "small": "Salomón · Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Salomón · Maduro · 7¼ × 58",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-053",
+  "category": "mazos",
+  "name": "6 × 52 Toro",
+  "storeName": "6 × 52 Toro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 5,
+  "odooSlug": "cig-053-6x52-toro-5",
+  "image": "/img/stitch/mazo.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro"
+  },
+  "featuredDesktop": 0,
+  "featuredMobile": 3,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Toro · 6 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-054",
+  "category": "mazos",
+  "name": "6 × 52 Toro Connecticut",
+  "storeName": "6 × 52 Toro Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 26,
+  "odooSlug": "cig-054-6x52-toro-connecticut-26",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro · Connecticut"
+  },
+  "featuredDesktop": 1,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Toro · Connecticut · 6 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-055",
+  "category": "mazos",
+  "name": "6 × 52 Toro Aleta",
+  "storeName": "6 × 52 Toro Aleta",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": "Aleta",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 355,
+  "odooSlug": "cig-055-6x52-toro-aleta-355",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro · Aleta"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Toro · Aleta · 6 × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-056",
+  "category": "mazos",
+  "name": "6⅛ × 52 Torpedo",
+  "storeName": "6⅛ × 52 Torpedo",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6⅛ × 52",
+  "lengthLabel": "6⅛",
+  "lengthIn": 6.125,
+  "ring": 52,
+  "vitola": "Torpedo",
+  "wrapper": null,
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 6,
+  "odooSlug": "cig-056-61-8x52-torpedo-6",
+  "image": "/img/products/CIG-056.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6⅛ × 52",
+   "small": "Torpedo"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Torpedo · 6⅛ × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-057",
+  "category": "mazos",
+  "name": "6⅛ × 52 Torpedo Box Press",
+  "storeName": "6⅛ × 52 Torpedo Box Press",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6⅛ × 52",
+  "lengthLabel": "6⅛",
+  "lengthIn": 6.125,
+  "ring": 52,
+  "vitola": "Torpedo",
+  "wrapper": null,
+  "format": "Box Press",
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 74,
+  "odooSlug": "cig-057-61-8x52-torpedo-box-press-74",
+  "image": "/img/products/CIG-057.webp",
+  "imageSource": "tienda",
+  "typo": {
+   "big": "6⅛ × 52",
+   "small": "Torpedo · Box Press"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Mazos",
+  "subtitle": {
+   "es": "Torpedo · Box Press · 6⅛ × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-058",
+  "category": "mazos",
+  "name": "6⅛ × 52 Torpedo Connecticut",
+  "storeName": "6⅛ × 52 Torpedo Connecticut",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6⅛ × 52",
+  "lengthLabel": "6⅛",
+  "lengthIn": 6.125,
+  "ring": 52,
+  "vitola": "Torpedo",
+  "wrapper": "Connecticut",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 24,
+  "odooSlug": "cig-058-61-8x52-torpedo-connecticut-24",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6⅛ × 52",
+   "small": "Torpedo · Connecticut"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Connecticut",
+  "subtitle": {
+   "es": "Torpedo · Connecticut · 6⅛ × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-059",
+  "category": "mazos",
+  "name": "6⅛ × 52 Torpedo Maduro",
+  "storeName": "6⅛ × 52 Torpedo Maduro",
+  "presentation": {
+   "es": "Mazo",
+   "en": "Bundle"
+  },
+  "measure": "6⅛ × 52",
+  "lengthLabel": "6⅛",
+  "lengthIn": 6.125,
+  "ring": 52,
+  "vitola": "Torpedo",
+  "wrapper": "Maduro",
+  "format": null,
+  "brands": [],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 4000,
+  "odooId": 54,
+  "odooSlug": "cig-059-61-8x52-torpedo-maduro-54",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "6⅛ × 52",
+   "small": "Torpedo · Maduro"
+  },
+  "featuredDesktop": null,
+  "featuredMobile": null,
+  "badge": "Maduro",
+  "subtitle": {
+   "es": "Torpedo · Maduro · 6⅛ × 52",
+   "en": null
+  }
+ },
+ {
+  "sku": "CIG-067",
+  "category": "premium",
+  "name": "Dual Edition 10 Pack",
+  "storeName": "Dual Edition 10 Pack",
+  "presentation": {
+   "es": "Hernandez & Moreno · Dual Edition · 10 Toro 6 × 52",
+   "en": "Hernandez & Moreno · Dual Edition · 10 Toro 6 × 52"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [
+   "hernandez",
+   "moreno"
+  ],
+  "collection": "dual-edition",
+  "pieces": 10,
+  "priceCents": 5000,
+  "odooId": 46,
+  "odooSlug": "cig-067-dual-edition-10-pack-46",
+  "image": "/img/products/CIG-067.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro"
+  },
+  "featuredDesktop": 2,
+  "featuredMobile": 0,
+  "badge": "Puros premium",
+  "subtitle": {
+   "es": "Hernandez & Moreno · Dual Edition · 10 Toro 6 × 52",
+   "en": "Hernandez & Moreno · Dual Edition · 10 Toro 6 × 52"
+  }
+ },
+ {
+  "sku": "CIG-068",
+  "category": "premium",
+  "name": "HF Box Hab",
+  "storeName": "HF Box Hab",
+  "presentation": {
+   "es": "Hernandez Family Cigars · Sunrise Habano · caja Toro 6 × 52",
+   "en": "Hernandez Family Cigars · Sunrise Habano · box, Toro 6 × 52"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": "Habano",
+  "format": null,
+  "brands": [
+   "hernandez"
+  ],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 12000,
+  "odooId": 361,
+  "odooSlug": "cig-068-hf-box-hab-361",
+  "image": "/img/products/CIG-068.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro · Habano"
+  },
+  "featuredDesktop": 3,
+  "featuredMobile": 1,
+  "badge": "Habano",
+  "subtitle": {
+   "es": "Hernandez Family Cigars · Sunrise Habano · caja Toro 6 × 52",
+   "en": "Hernandez Family Cigars · Sunrise Habano · box, Toro 6 × 52"
+  }
+ },
+ {
+  "sku": "CIG-069",
+  "category": "premium",
+  "name": "HF Box Mad",
+  "storeName": "HF Box Mad",
+  "presentation": {
+   "es": "Hernandez Family Cigars · Sunrise · caja (HF Box Mad)",
+   "en": "Hernandez Family Cigars · Sunrise · box (HF Box Mad)"
+  },
+  "measure": null,
+  "lengthLabel": null,
+  "lengthIn": null,
+  "ring": null,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [
+   "hernandez"
+  ],
+  "collection": null,
+  "pieces": null,
+  "priceCents": 12000,
+  "odooId": 360,
+  "odooSlug": "cig-069-hf-box-mad-360",
+  "image": "/img/products/CIG-069.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "HF Box Mad",
+   "small": "Puros premium"
+  },
+  "featuredDesktop": 4,
+  "featuredMobile": null,
+  "badge": "Puros premium",
+  "subtitle": {
+   "es": "Hernandez Family Cigars · Sunrise · caja (HF Box Mad)",
+   "en": "Hernandez Family Cigars · Sunrise · box (HF Box Mad)"
+  }
+ },
+ {
+  "sku": "CIG0-070",
+  "category": "premium",
+  "name": "HF Cigars 5 Pack",
+  "storeName": "HF Cigars 5 Pack",
+  "presentation": {
+   "es": "Hernandez Family Cigars · 5 Toro 6 × 52",
+   "en": "Hernandez Family Cigars · 5 Toro 6 × 52"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [
+   "hernandez"
+  ],
+  "collection": null,
+  "pieces": 5,
+  "priceCents": 2500,
+  "odooId": 48,
+  "odooSlug": "cig0-070-hf-cigars-5-pack-48",
+  "image": "/img/products/CIG0-070.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro"
+  },
+  "featuredDesktop": 5,
+  "featuredMobile": null,
+  "badge": "5 Pack",
+  "subtitle": {
+   "es": "Hernandez Family Cigars · 5 Toro 6 × 52",
+   "en": "Hernandez Family Cigars · 5 Toro 6 × 52"
+  }
+ },
+ {
+  "sku": "CIG-071",
+  "category": "premium",
+  "name": "HF mazos 25",
+  "storeName": "HF mazos 25",
+  "presentation": {
+   "es": "Hernandez Family Cigars · mazo de 25",
+   "en": "Hernandez Family Cigars · bundle of 25"
+  },
+  "measure": null,
+  "lengthLabel": null,
+  "lengthIn": null,
+  "ring": null,
+  "vitola": null,
+  "wrapper": null,
+  "format": null,
+  "brands": [
+   "hernandez"
+  ],
+  "collection": null,
+  "pieces": 25,
+  "priceCents": 6000,
+  "odooId": 362,
+  "odooSlug": "cig-071-hf-mazos-25-362",
+  "image": null,
+  "imageSource": "tipografico",
+  "typo": {
+   "big": "HF · 25",
+   "small": "Hernandez Family · mazo de 25"
+  },
+  "featuredDesktop": 6,
+  "featuredMobile": 2,
+  "badge": "Puros premium",
+  "subtitle": {
+   "es": "Hernandez Family Cigars · mazo de 25",
+   "en": "Hernandez Family Cigars · bundle of 25"
+  }
+ },
+ {
+  "sku": "CIG-072",
+  "category": "premium",
+  "name": "Moreno Cigars 5 Pack",
+  "storeName": "Moreno Cigars 5 Pack",
+  "presentation": {
+   "es": "Moreno · 5 Toro 6 × 52",
+   "en": "Moreno · 5 Toro 6 × 52"
+  },
+  "measure": "6 × 52",
+  "lengthLabel": "6",
+  "lengthIn": 6,
+  "ring": 52,
+  "vitola": "Toro",
+  "wrapper": null,
+  "format": null,
+  "brands": [
+   "moreno"
+  ],
+  "collection": null,
+  "pieces": 5,
+  "priceCents": 2500,
+  "odooId": 64,
+  "odooSlug": "cig-072-moreno-cigars-5-pack-64",
+  "image": "/img/products/CIG-072.webp",
+  "imageSource": "diseno",
+  "typo": {
+   "big": "6 × 52",
+   "small": "Toro"
+  },
+  "featuredDesktop": 7,
+  "featuredMobile": null,
+  "badge": "5 Pack",
+  "subtitle": {
+   "es": "Moreno · 5 Toro 6 × 52",
+   "en": "Moreno · 5 Toro 6 × 52"
+  }
+ }
+]

@@ -1,0 +1,55 @@
+{
+  "name": "tobacco-national-company-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web de Tobacco National Company: catálogo, fichas, cesta, compra, mayoristas y contacto (Next.js + SQLite local + conector Odoo).",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "db:init": "node --no-warnings scripts/db-init.mjs",
+    "db:reset": "node --no-warnings scripts/db-init.mjs --reset",
+    "outbox:retry": "node --no-warnings scripts/outbox-retry.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "smoke:servidor": "node scripts/smoke-servidor.mjs",
+    "reference:capture": "node scripts/capture-reference.mjs",
+    "visual:compare": "node scripts/visual-compare.mjs",
+    "odoo:check": "node scripts/odoo-check.mjs",
+    "check": "tsc --noEmit && eslint . && vitest run"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/instrument-sans": "5.3.0",
+    "material-symbols": "0.49.0",
+    "next": "15.5.29",
+    "nodemailer": "6.10.1",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/container-queries": "0.1.1",
+    "@tailwindcss/forms": "0.5.11",
+    "@types/node": "22.19.1",
+    "@types/nodemailer": "6.4.17",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "autoprefixer": "10.4.21",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

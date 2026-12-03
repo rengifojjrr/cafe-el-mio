@@ -1,0 +1,322 @@
+[
+ {
+  "sku": "CIG-001",
+  "odooId": 36,
+  "slugEs": "cig-001-4x52-36"
+ },
+ {
+  "sku": "CIG-002",
+  "odooId": 35,
+  "slugEs": "cig-002-4x52-maduro-35"
+ },
+ {
+  "sku": "CIG-003",
+  "odooId": 52,
+  "slugEs": "cig-003-4x60-nub-52"
+ },
+ {
+  "sku": "CIG-004",
+  "odooId": 53,
+  "slugEs": "cig-004-4x60-nub-maduro-53"
+ },
+ {
+  "sku": "CIG-005",
+  "odooId": 371,
+  "slugEs": "cig-005-41-2x60-371"
+ },
+ {
+  "sku": "CIG-006",
+  "odooId": 60,
+  "slugEs": "cig-006-5x60-60"
+ },
+ {
+  "sku": "CIG-007",
+  "odooId": 358,
+  "slugEs": "cig-007-5x50-robusto-box-press-358"
+ },
+ {
+  "sku": "CIG-008",
+  "odooId": 359,
+  "slugEs": "cig-008-5x50-robusto-conneticut-359"
+ },
+ {
+  "sku": "CIG-009",
+  "odooId": 30,
+  "slugEs": "cig-009-5x58-conneticut-30"
+ },
+ {
+  "sku": "CIG-010",
+  "odooId": 68,
+  "slugEs": "cig-010-6x52-toro-box-press-68"
+ },
+ {
+  "sku": "CIG-011",
+  "odooId": 56,
+  "slugEs": "cig-011-6x54-56"
+ },
+ {
+  "sku": "CIG-012",
+  "odooId": 55,
+  "slugEs": "cig-012-6x60-maduro-55"
+ },
+ {
+  "sku": "CIG-013",
+  "odooId": 18,
+  "slugEs": "cig-013-6x52-toro-box-press-maduro-18"
+ },
+ {
+  "sku": "CIG-014",
+  "odooId": 13,
+  "slugEs": "cig-014-6x54-box-press-13"
+ },
+ {
+  "sku": "CIG-015",
+  "odooId": 34,
+  "slugEs": "cig-015-6x54-conneticut-34"
+ },
+ {
+  "sku": "CIG-016",
+  "odooId": 22,
+  "slugEs": "cig-016-6x56-22"
+ },
+ {
+  "sku": "CIG-017",
+  "odooId": 14,
+  "slugEs": "cig-017-6x56-box-press-14"
+ },
+ {
+  "sku": "CIG-018",
+  "odooId": 21,
+  "slugEs": "cig-018-6x60-gordo-21"
+ },
+ {
+  "sku": "CIG-019",
+  "odooId": 66,
+  "slugEs": "cig-019-6x60-box-press-66"
+ },
+ {
+  "sku": "CIG-020",
+  "odooId": 357,
+  "slugEs": "cig-020-6x60-box-press-conneticut-357"
+ },
+ {
+  "sku": "CIG-021",
+  "odooId": 29,
+  "slugEs": "cig-021-6x60-conneticut-29"
+ },
+ {
+  "sku": "CIG-022",
+  "odooId": 62,
+  "slugEs": "cig-022-61-2x54-aleta-62"
+ },
+ {
+  "sku": "CIG-023",
+  "odooId": 38,
+  "slugEs": "cig-023-61-2x54-conneticut-38"
+ },
+ {
+  "sku": "CIG-024",
+  "odooId": 61,
+  "slugEs": "cig-024-61-2x56-aleta-conneticut-61"
+ },
+ {
+  "sku": "CIG-025",
+  "odooId": 59,
+  "slugEs": "cig-025-61-2x64-gran-toro-59"
+ },
+ {
+  "sku": "CIG-026",
+  "odooId": 4,
+  "slugEs": "cig-026-61-2x54-sublime-4"
+ },
+ {
+  "sku": "CIG-027",
+  "odooId": 356,
+  "slugEs": "cig-027-61-2x54-box-press-356"
+ },
+ {
+  "sku": "CIG-028",
+  "odooId": 23,
+  "slugEs": "cig-028-61-2x56-doble-toro-23"
+ },
+ {
+  "sku": "CIG-029",
+  "odooId": 19,
+  "slugEs": "cig-029-61-2x56-aleta-19"
+ },
+ {
+  "sku": "CIG-030",
+  "odooId": 63,
+  "slugEs": "cig-030-61-2x58-63"
+ },
+ {
+  "sku": "CIG-031",
+  "odooId": 33,
+  "slugEs": "cig-031-61-2x58-aleta-33"
+ },
+ {
+  "sku": "CIG-032",
+  "odooId": 27,
+  "slugEs": "cig-032-61-2x58-conneticut-27"
+ },
+ {
+  "sku": "CIG-034",
+  "odooId": 12,
+  "slugEs": "cig-034-7x50-box-press-12"
+ },
+ {
+  "sku": "CIG-035",
+  "odooId": 20,
+  "slugEs": "cig-035-7x56-aleta-20"
+ },
+ {
+  "sku": "CIG-036",
+  "odooId": 17,
+  "slugEs": "cig-036-7x60-super-gordo-17"
+ },
+ {
+  "sku": "CIG-037",
+  "odooId": 31,
+  "slugEs": "cig-037-7x60-conneticut-31"
+ },
+ {
+  "sku": "CIG-038",
+  "odooId": 9,
+  "slugEs": "cig-038-7x60-maduro-9"
+ },
+ {
+  "sku": "CIG-039",
+  "odooId": 16,
+  "slugEs": "cig-039-7x48-churchill-16"
+ },
+ {
+  "sku": "CIG-040",
+  "odooId": 3,
+  "slugEs": "cig-040-61-2x42-coronita-3"
+ },
+ {
+  "sku": "CIG-041",
+  "odooId": 71,
+  "slugEs": "cig-041-6x46-coronita-71"
+ },
+ {
+  "sku": "CIG-042",
+  "odooId": 51,
+  "slugEs": "cig-042-61-2x42-coronita-connecticut-51"
+ },
+ {
+  "sku": "CIG-043",
+  "odooId": 37,
+  "slugEs": "cig-043-71-2x50-doble-corona-connecticut-37"
+ },
+ {
+  "sku": "CIG-044",
+  "odooId": 7,
+  "slugEs": "cig-044-71-2x50-doble-corona-7"
+ },
+ {
+  "sku": "CIG-045",
+  "odooId": 2,
+  "slugEs": "cig-045-71-2x38-lancero-2"
+ },
+ {
+  "sku": "CIG-046",
+  "odooId": 10,
+  "slugEs": "cig-046-7x54-piramide-10"
+ },
+ {
+  "sku": "CIG-047",
+  "odooId": 8,
+  "slugEs": "cig-047-5x50-robusto-8"
+ },
+ {
+  "sku": "CIG-048",
+  "odooId": 72,
+  "slugEs": "cig-048-61-2x56-connecticut-72"
+ },
+ {
+  "sku": "CIG-049",
+  "odooId": 32,
+  "slugEs": "cig-049-71-4x58-salomon-32"
+ },
+ {
+  "sku": "CIG-050",
+  "odooId": 73,
+  "slugEs": "cig-050-71-4x58-salomon-box-press-73"
+ },
+ {
+  "sku": "CIG-051",
+  "odooId": 40,
+  "slugEs": "cig-051-71-4x58-salomon-connecticut-40"
+ },
+ {
+  "sku": "CIG-052",
+  "odooId": 25,
+  "slugEs": "cig-052-71-4x58-salomon-maduro-25"
+ },
+ {
+  "sku": "CIG-053",
+  "odooId": 5,
+  "slugEs": "cig-053-6x52-toro-5"
+ },
+ {
+  "sku": "CIG-054",
+  "odooId": 26,
+  "slugEs": "cig-054-6x52-toro-connecticut-26"
+ },
+ {
+  "sku": "CIG-055",
+  "odooId": 355,
+  "slugEs": "cig-055-6x52-toro-aleta-355"
+ },
+ {
+  "sku": "CIG-056",
+  "odooId": 6,
+  "slugEs": "cig-056-61-8x52-torpedo-6"
+ },
+ {
+  "sku": "CIG-057",
+  "odooId": 74,
+  "slugEs": "cig-057-61-8x52-torpedo-box-press-74"
+ },
+ {
+  "sku": "CIG-058",
+  "odooId": 24,
+  "slugEs": "cig-058-61-8x52-torpedo-connecticut-24"
+ },
+ {
+  "sku": "CIG-059",
+  "odooId": 54,
+  "slugEs": "cig-059-61-8x52-torpedo-maduro-54"
+ },
+ {
+  "sku": "CIG-067",
+  "odooId": 46,
+  "slugEs": "cig-067-dual-edition-10-pack-46"
+ },
+ {
+  "sku": "CIG-068",
+  "odooId": 361,
+  "slugEs": "cig-068-hf-box-hab-361"
+ },
+ {
+  "sku": "CIG-069",
+  "odooId": 360,
+  "slugEs": "cig-069-hf-box-mad-360"
+ },
+ {
+  "sku": "CIG-071",
+  "odooId": 362,
+  "slugEs": "cig-071-hf-mazos-25-362"
+ },
+ {
+  "sku": "CIG-072",
+  "odooId": 64,
+  "slugEs": "cig-072-moreno-cigars-5-pack-64"
+ },
+ {
+  "sku": "CIG0-070",
+  "odooId": 48,
+  "slugEs": "cig0-070-hf-cigars-5-pack-48"
+ }
+]

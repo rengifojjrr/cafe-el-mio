@@ -1,0 +1,18 @@
+node_modules/
+.next*/
+data/*.sqlite*
+data/outbox-dev/
+test-results/
+playwright-report/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+visual-report/
+data/inbox*/
+data/e2e-inbox/
+data/visual-inbox/
+
+# Duplicado del export (está en design-reference/export).
+design-reference/stitch_*.zip
+.env.*.local

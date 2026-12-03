@@ -1,0 +1,282 @@
+[
+ {
+  "vista": "gate-desktop",
+  "ancho": 1440,
+  "distintos": 0.04,
+  "altoRef": 900,
+  "altoApp": 900
+ },
+ {
+  "vista": "gate-desktop",
+  "ancho": 1024,
+  "distintos": 0.06,
+  "altoRef": 900,
+  "altoApp": 900
+ },
+ {
+  "vista": "gate-desktop",
+  "ancho": 768,
+  "distintos": 0.08,
+  "altoRef": 900,
+  "altoApp": 900
+ },
+ {
+  "vista": "gate-mobile",
+  "ancho": 390,
+  "distintos": 0.01,
+  "altoRef": 844,
+  "altoApp": 844
+ },
+ {
+  "vista": "gate-mobile",
+  "ancho": 320,
+  "distintos": 0.01,
+  "altoRef": 844,
+  "altoApp": 844
+ },
+ {
+  "vista": "home-desktop",
+  "ancho": 1440,
+  "distintos": 0.19,
+  "altoRef": 3045,
+  "altoApp": 3045
+ },
+ {
+  "vista": "home-desktop",
+  "ancho": 1024,
+  "distintos": 0.29,
+  "altoRef": 2902,
+  "altoApp": 2902
+ },
+ {
+  "vista": "home-desktop",
+  "ancho": 768,
+  "distintos": 8.95,
+  "altoRef": 4050,
+  "altoApp": 4052
+ },
+ {
+  "vista": "home-mobile",
+  "ancho": 390,
+  "distintos": 0.26,
+  "altoRef": 2647,
+  "altoApp": 2647
+ },
+ {
+  "vista": "home-mobile",
+  "ancho": 320,
+  "distintos": 0.61,
+  "altoRef": 2554,
+  "altoApp": 2554
+ },
+ {
+  "vista": "catalog-desktop",
+  "ancho": 1440,
+  "distintos": 7.46,
+  "altoRef": 1704,
+  "altoApp": 1841
+ },
+ {
+  "vista": "catalog-desktop",
+  "ancho": 1024,
+  "distintos": 7.64,
+  "altoRef": 2308,
+  "altoApp": 2425
+ },
+ {
+  "vista": "catalog-desktop",
+  "ancho": 768,
+  "distintos": 7.24,
+  "altoRef": 3209,
+  "altoApp": 3326
+ },
+ {
+  "vista": "catalog-mobile",
+  "ancho": 390,
+  "distintos": 5.03,
+  "altoRef": 1112,
+  "altoApp": 1242
+ },
+ {
+  "vista": "catalog-mobile",
+  "ancho": 320,
+  "distintos": 6.14,
+  "altoRef": 1132,
+  "altoApp": 1290
+ },
+ {
+  "vista": "product-desktop",
+  "ancho": 1440,
+  "distintos": 1.03,
+  "altoRef": 1674,
+  "altoApp": 1690
+ },
+ {
+  "vista": "product-desktop",
+  "ancho": 1024,
+  "distintos": 1.35,
+  "altoRef": 1643,
+  "altoApp": 1687
+ },
+ {
+  "vista": "product-desktop",
+  "ancho": 768,
+  "distintos": 1.41,
+  "altoRef": 2095,
+  "altoApp": 2111
+ },
+ {
+  "vista": "product-mobile",
+  "ancho": 390,
+  "distintos": 6.77,
+  "altoRef": 1429,
+  "altoApp": 1441
+ },
+ {
+  "vista": "product-mobile",
+  "ancho": 320,
+  "distintos": 7.29,
+  "altoRef": 1447,
+  "altoApp": 1437
+ },
+ {
+  "vista": "brands-desktop",
+  "ancho": 1440,
+  "distintos": 6.4,
+  "altoRef": 2645,
+  "altoApp": 2625
+ },
+ {
+  "vista": "brands-desktop",
+  "ancho": 1024,
+  "distintos": 8.46,
+  "altoRef": 2605,
+  "altoApp": 2558
+ },
+ {
+  "vista": "brands-desktop",
+  "ancho": 768,
+  "distintos": 6.86,
+  "altoRef": 3889,
+  "altoApp": 3921
+ },
+ {
+  "vista": "brands-mobile",
+  "ancho": 390,
+  "distintos": 12.49,
+  "altoRef": 3190,
+  "altoApp": 3132
+ },
+ {
+  "vista": "brands-mobile",
+  "ancho": 320,
+  "distintos": 13.34,
+  "altoRef": 3040,
+  "altoApp": 2940
+ },
+ {
+  "vista": "wholesale-desktop",
+  "ancho": 1440,
+  "distintos": 2.67,
+  "altoRef": 1284,
+  "altoApp": 1243
+ },
+ {
+  "vista": "wholesale-desktop",
+  "ancho": 1024,
+  "distintos": 4.34,
+  "altoRef": 1344,
+  "altoApp": 1315
+ },
+ {
+  "vista": "wholesale-desktop",
+  "ancho": 768,
+  "distintos": 5.25,
+  "altoRef": 2009,
+  "altoApp": 1943
+ },
+ {
+  "vista": "wholesale-mobile",
+  "ancho": 390,
+  "distintos": 8.72,
+  "altoRef": 1637,
+  "altoApp": 1591
+ },
+ {
+  "vista": "wholesale-mobile",
+  "ancho": 320,
+  "distintos": 8.67,
+  "altoRef": 1704,
+  "altoApp": 1658
+ },
+ {
+  "vista": "company-desktop",
+  "ancho": 1440,
+  "distintos": 0.82,
+  "altoRef": 1921,
+  "altoApp": 1918
+ },
+ {
+  "vista": "company-desktop",
+  "ancho": 1024,
+  "distintos": 1,
+  "altoRef": 2034,
+  "altoApp": 2034
+ },
+ {
+  "vista": "company-desktop",
+  "ancho": 768,
+  "distintos": 1.04,
+  "altoRef": 2872,
+  "altoApp": 2849
+ },
+ {
+  "vista": "company-mobile",
+  "ancho": 390,
+  "distintos": 0.41,
+  "altoRef": 2573,
+  "altoApp": 2595
+ },
+ {
+  "vista": "company-mobile",
+  "ancho": 320,
+  "distintos": 0.57,
+  "altoRef": 2679,
+  "altoApp": 2679
+ },
+ {
+  "vista": "cart-desktop",
+  "ancho": 1440,
+  "distintos": 2.42,
+  "altoRef": 900,
+  "altoApp": 900
+ },
+ {
+  "vista": "cart-desktop",
+  "ancho": 1024,
+  "distintos": 3.44,
+  "altoRef": 942,
+  "altoApp": 936
+ },
+ {
+  "vista": "cart-desktop",
+  "ancho": 768,
+  "distintos": 8,
+  "altoRef": 1292,
+  "altoApp": 1261
+ },
+ {
+  "vista": "cart-mobile",
+  "ancho": 390,
+  "distintos": 8.74,
+  "altoRef": 844,
+  "altoApp": 844
+ },
+ {
+  "vista": "cart-mobile",
+  "ancho": 320,
+  "distintos": 9.37,
+  "altoRef": 844,
+  "altoApp": 859
+ }
+]

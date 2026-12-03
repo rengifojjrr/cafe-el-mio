@@ -1,0 +1,104 @@
+// Antes de cada página:
+// 1) URLs actuales de Odoo (/es/shop, fichas /es/shop/<slug>-<id>, /es/inventary, /es/premium-brands,
+//    /es/contactus…) → su destino nuevo, con el mapa real ID → SKU del catálogo público.
+// 2) Segmentos por idioma: /es/catalogo se sirve desde la carpeta interna /es/catalog; el segmento del
+//    otro idioma redirige al canónico (/es/catalog → /es/catalogo, /en/catalogo → /en/catalog).
+// 3) Acceso 21+: sin la confirmación de esta sesión, cualquier página del sitio lleva a /<lang>/acceso
+//    con la ruta pedida (filtros incluidos) para volver a ella.
+import { type NextRequest, NextResponse } from 'next/server';
+import productMap from '../data/odoo-snapshot/product-map.json';
+import { SEGMENTS, href, internalSegment } from './lib/paths';
+import type { Lang } from './lib/i18n';
+
+export const AGE_COOKIE = 'tnc_age';
+const ODOO_ID_TO_SKU = new Map((productMap as { sku: string; odooId: number }[]).map((p) => [p.odooId, p.sku]));
+const ODOO_CATEGORY: Record<string, string> = { 'bundles-2': 'mazos', 'cigarros-premium-1': 'premium' };
+/** Páginas que se ven sin confirmar la edad: el propio acceso y las políticas. */
+const UNGATED = new Set(['access', 'privacy', 'terms', 'cookies']);
+
+function preferredLang(req: NextRequest): Lang {
+  const c = req.cookies.get('tnc_lang')?.value;
+  if (c === 'es' || c === 'en') return c;
+  return /^en\b/i.test(req.headers.get('accept-language') ?? '') ? 'en' : 'es';
+}
+
+function redirect(req: NextRequest, to: string, status = 308): NextResponse {
+  return NextResponse.redirect(new URL(to, req.url), status);
+}
+
+/** Rutas antiguas de la tienda Odoo → destino nuevo (null si no es una ruta antigua). */
+export function legacyTarget(path: string, search: URLSearchParams, fallbackLang: Lang): string | null {
+  const m = /^\/(?:(es|en)(?:_[A-Z]{2})?\/)?(.*)$/.exec(path);
+  if (!m) return null;
+  const lang = (m[1] as Lang | undefined) ?? fallbackLang;
+  const rest = m[2]!.replace(/\/$/, '');
+  if (rest === 'shop' || rest === 'inventary' || /^shop\/page\/\d+$/.test(rest)) {
+    const q = search.get('search');
+    return href(lang, 'catalog', undefined, { q: q ?? undefined });
+  }
+  let x = /^shop\/category\/([\w-]+)(?:\/page\/\d+)?$/.exec(rest);
+  if (x) return href(lang, 'catalog', undefined, { cat: ODOO_CATEGORY[x[1]!] });
+  if (rest === 'shop/cart' || rest === 'shop/checkout' || rest === 'shop/payment') return href(lang, 'cart');
+  x = /^shop\/(?:product\/)?[\w-]*?-?(\d+)$/.exec(rest);
+  if (x) {
+    const sku = ODOO_ID_TO_SKU.get(Number(x[1]));
+    return sku ? href(lang, 'product', sku) : href(lang, 'catalog');
+  }
+  if (rest === 'premium-brands') return href(lang, 'brands');
+  if (rest === 'contactus' || rest === 'contactus-thank-you') return `${href(lang, 'company')}#contacto`;
+  if (rest === 'aboutus') return href(lang, 'company');
+  if (rest === 'my' || rest.startsWith('my/') || rest === 'web/login') return href(lang, 'account');
+  if (rest === 'privacy' && !m[1]) return href(lang, 'privacy');
+  return null;
+}
+
+export function middleware(req: NextRequest) {
+  const { pathname, searchParams } = req.nextUrl;
+
+  // Raíz → idioma del visitante.
+  if (pathname === '/') return redirect(req, `/${preferredLang(req)}`, 307);
+
+  const legacy = legacyTarget(pathname, searchParams, preferredLang(req));
+  if (legacy) return redirect(req, legacy);
+
+  const parts = pathname.split('/');
+  const lang = parts[1];
+  if (lang !== 'es' && lang !== 'en') {
+    // Cualquier otra ruta sin idioma → la misma en el idioma del visitante (si no existe, su 404).
+    return redirect(req, `/${preferredLang(req)}${pathname}${req.nextUrl.search}`, 307);
+  }
+
+  // Segmento público → carpeta interna.
+  const seg = parts[2];
+  let internal: string | null = null;
+  if (seg) {
+    internal = internalSegment(seg);
+    if (internal && SEGMENTS[internal]![lang] !== seg) {
+      parts[2] = SEGMENTS[internal]![lang];
+      return redirect(req, `${parts.join('/')}${req.nextUrl.search}`);
+    }
+    // Las carpetas internas no se publican con su nombre si el idioma usa otro (evita duplicados).
+  }
+
+  // Acceso 21+.
+  const age = req.cookies.get(AGE_COOKIE)?.value;
+  const gated = !internal || !UNGATED.has(internal);
+  if (gated && age !== 'yes') {
+    const next = `${pathname}${req.nextUrl.search}`;
+    const to = new URL(href(lang, 'access'), req.url);
+    if (age === 'no') to.searchParams.set('denied', '1');
+    else to.searchParams.set('next', next);
+    const res = NextResponse.redirect(to, 307);
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
+  }
+
+  const res = internal && seg !== internal ? NextResponse.rewrite(new URL(`${['', lang, internal, ...parts.slice(3)].join('/')}${req.nextUrl.search}`, req.url)) : NextResponse.next();
+  if (req.cookies.get('tnc_lang')?.value !== lang) res.cookies.set('tnc_lang', lang, { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 });
+  return res;
+}
+
+export const config = {
+  // Ni la API ni los archivos estáticos pasan por aquí.
+  matcher: ['/((?!api/|_next/|img/|fonts/|favicon|icon|apple-icon|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|txt|xml)$).*)'],
+};
