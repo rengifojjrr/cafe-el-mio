@@ -915,7 +915,7 @@ export interface WebRequest extends Entity {
   /** USD. */
   total?: number;
   shipping?: { line1: string; line2: string; city: string; state: string; zip: string };
-  /** Pedido: declaró 21+ y su fecha de nacimiento lo confirma (la fecha no se copia). */
+  /** Pedido: el cliente marcó «tengo 21 años o más» (el sitio no pide fecha de nacimiento; la identificación se pide al entregar). */
   ageChecked?: boolean;
   /** Nota interna del equipo (la escribe la app). */
   note?: string;

@@ -1,10 +1,11 @@
 // Cesta, pedidos y pago de prueba contra una base SQLite temporal (sin red, sin dinero).
 import { describe, expect, it } from 'vitest';
 import { mutateCart, newCartId, readCart } from '@/server/cart';
+import { checkoutSchema, validate } from '@/lib/forms';
 import { db } from '@/server/db';
-import { canView, getOrderForTests, handleSandboxWebhook, placeOrder, retryPayment, sandboxSession, signSandbox, simulateSandboxPayment } from '@/server/orders';
+import { canView, checkEligibility, getOrderForTests, handleSandboxWebhook, placeOrder, retryPayment, sandboxSession, signSandbox, simulateSandboxPayment } from '@/server/orders';
 
-const adult = { name: 'Cliente Prueba', email: 'cliente@example.com', phone: '', line1: '2705 NW 108th Ave', line2: '', city: 'Doral', state: 'FL', zip: '33172', dob: '1980-05-01', ageConfirm: true };
+const adult = { name: 'Cliente Prueba', email: 'cliente@example.com', phone: '', line1: '2705 NW 108th Ave', line2: '', city: 'Doral', state: 'FL', zip: '33172', ageConfirm: true };
 
 describe('cesta (centavos, acumulación, persistencia)', () => {
   it('flujo C: 2 × CIG-053 + 1 × CIG-067 = 3 unidades y US$130; luego 2 y US$90; luego vacía', async () => {
@@ -97,14 +98,18 @@ describe('pedido de prueba (flujo F)', () => {
     expect(handleSandboxWebhook(ev, signSandbox(ev)).body.duplicate).toBe(true);
   });
 
-  it('destino no habilitado, menor de edad, cesta vacía, precio cambiado', async () => {
+  it('destino no habilitado, sin confirmar 21+, cesta vacía, precio cambiado', async () => {
     const cartId = await cartWith([['CIG-053', 1]]);
     const tx = await placeOrder({ cartId, idempotencyKey: 'd'.repeat(24), lang: 'es', data: { ...adult, state: 'TX' } });
     expect(tx.ok ? 'ok' : tx.code).toBe('destination');
-    const young = new Date();
-    young.setUTCFullYear(young.getUTCFullYear() - 20);
-    const u = await placeOrder({ cartId, idempotencyKey: 'e'.repeat(24), lang: 'es', data: { ...adult, dob: young.toISOString().slice(0, 10) } });
-    expect(u.ok ? 'ok' : u.code).toBe('underage');
+    // Sin marcar «tengo 21 años o más» no hay pedido (es lo único que se pide sobre la edad).
+    const u = await placeOrder({ cartId, idempotencyKey: 'e'.repeat(24), lang: 'es', data: { ...adult, ageConfirm: false } });
+    expect(u.ok ? 'ok' : u.code).toBe('validation');
+    expect(u.ok ? null : u.errors).toEqual({ ageConfirm: 'required' });
+    // Ya no se pide fecha de nacimiento: un borrador viejo que la traiga se acepta igual (se ignora).
+    const old = validate(checkoutSchema, { ...adult, dob: '2015-01-01' });
+    expect(old.ok && checkEligibility(old.data)).toEqual({});
+    expect(old.ok && 'dob' in old.data).toBe(false);
     const empty = await placeOrder({ cartId: newCartId(), idempotencyKey: 'f'.repeat(24), lang: 'es', data: adult });
     expect(empty.ok ? 'ok' : empty.code).toBe('cart_empty');
     const changed = await placeOrder({ cartId, idempotencyKey: 'g'.repeat(24), lang: 'es', data: adult, expectedTotalCents: 3900 });

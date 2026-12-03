@@ -126,7 +126,7 @@ Las reglas están en `supabase/migrations/tabaco_5_vendedores.sql` y, copiadas, 
   equivocada), no de perder el proyecto. Para eso: una copia al mes en el teléfono («Bajar una copia») hasta la mudanza
   al plan Pro, que tiene copias diarias propias.
 
-## Sitio web (`tabaco_6_sitio_web.sql`, `tabaco_7_precios_del_sitio.sql`)
+## Sitio web (`tabaco_6_sitio_web.sql`, `tabaco_7_precios_del_sitio.sql`, `tabaco_8_sin_fecha_de_nacimiento.sql`)
 
 **En vivo:** https://tobacco-national-company.vercel.app (proyecto `tobacco-national-company` en Vercel, carpeta
 raíz `sitio-web/`, Node 22, región iad1). Un push a `main` que toca `sitio-web/` lo vuelve a publicar; uno que solo
@@ -138,11 +138,12 @@ El sitio público (carpeta `sitio-web/` de este repositorio, publicado en Vercel
 secretas: llama con la llave pública a funciones `tabaco_web_*` que guardan todo en el esquema **`tabaco_web`**
 (cerrado: sin permisos ni políticas, solo se entra por esas funciones). Cada una pone sus propias reglas:
 
-- `tabaco_web_ajustes()`: estados a los que se entrega, edad mínima, envío, si se aceptan pedidos y el precio vigente
+- `tabaco_web_ajustes()`: estados a los que se entrega, edad mínima (la que dice la casilla 21+), envío, si se aceptan pedidos y el precio vigente
   de cada referencia activa (el sitio los guarda un minuto).
 - `tabaco_web_cesta(id)` y `tabaco_web_cesta_cambiar(id, acción, sku, cantidad)`: la cesta del visitante. Su id es
   aleatorio y vive en una cookie; sin el id no se ve.
-- `tabaco_web_pedido(...)`: valida datos, edad (fecha de Nueva York) y destino, calcula el total con
+- `tabaco_web_pedido(...)`: valida datos, la casilla «tengo 21 años o más» (no pide fecha de nacimiento desde
+  la 8; la identificación se pide al entregar) y destino, calcula el total con
   `tabaco_web.productos` (nunca con lo que manda el navegador), rechaza si el total esperado no coincide, vacía la
   cesta y guarda el pedido **por confirmar**. No cobra nada. Mismo intento (clave) → mismo pedido.
 - `tabaco_web_pedido_ver(ref, enlace)`: un pedido solo se abre con su enlace de acceso; aquí se guarda el SHA-256,

@@ -118,7 +118,7 @@ test('Administración abre el pedido de la web desde la campana, lo confirma y l
   await expect(contacto.getByRole('link', { name: '(305) 555-0100' })).toHaveAttribute('href', 'tel:3055550100');
   await expect(page.getByTestId('web-total')).toHaveText('$102.50');
   await expect(page.getByText('100 Calle Ejemplo')).toBeVisible();
-  await expect(page.getByText('21+ comprobado')).toBeVisible();
+  await expect(page.getByText('21+ declarado')).toBeVisible();
   await expect(page.getByText('Dejar en la puerta, por favor.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Confirmar pedido' }).click();

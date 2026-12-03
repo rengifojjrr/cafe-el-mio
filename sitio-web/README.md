@@ -40,6 +40,8 @@ servidor del programa de Tabaco, y cada pedido o solicitud entra a la app de ges
   cliente ve en la página de su pedido.
 - **Las reglas las pone el servidor**: precio por referencia (`tabaco_web.productos`), estados de entrega,
   edad mínima, envío y apertura de pedidos (`tabaco_web.ajustes`). El sitio solo las muestra.
+- **Edad**: la puerta 21+ al entrar y, al comprar, la casilla «Confirmo que tengo 21 años o más». No se pide
+  fecha de nacimiento: era otra declaración del cliente y no verificaba nada más. La identificación se pide al entregar.
 - **Pruebas sin ruido**: un correo de dominio reservado (`@example.com`, `.test`…) crea un pedido o una
   solicitud de PRUEBA que no llega a la app y se borra al día siguiente.
 - Esquema y funciones: `app-gestion/supabase/migrations/tabaco_6_sitio_web.sql` y `tabaco_7_…` en el

@@ -2,7 +2,7 @@
 // contacto y compra. Los errores salen como códigos; cada vista los muestra con su texto del diseño.
 import { z } from 'zod';
 
-export type FieldError = 'required' | 'email' | 'too_long' | 'invalid' | 'underage' | 'destination';
+export type FieldError = 'required' | 'email' | 'too_long' | 'invalid' | 'destination';
 export type FieldErrors = Record<string, FieldError>;
 
 const req = (max: number) => z.string({ required_error: 'required' }).trim().min(1).max(max);
@@ -59,8 +59,7 @@ export const checkoutSchema = z.object({
   city: req(80),
   state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
   zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/),
-  /** Fecha de nacimiento (AAAA-MM-DD): la compra comprueba la edad mínima configurada. */
-  dob: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Edad: basta con confirmar «tengo 21 años o más» (sin fecha de nacimiento). La identificación se pide al entregar. */
   ageConfirm: z.literal(true, { errorMap: () => ({ message: 'required' }) }),
 });
 export type CheckoutData = z.infer<typeof checkoutSchema>;
@@ -83,15 +82,6 @@ export function validate<S extends z.ZodTypeAny>(schema: S, data: unknown): { ok
     if (!errors[k]) errors[k] = codeOf(i);
   }
   return { ok: false, errors };
-}
-
-/** Años cumplidos en una fecha (por calendario, sin husos). */
-export function ageOn(dob: string, today: Date): number {
-  const [y, m, d] = dob.split('-').map(Number) as [number, number, number];
-  let age = today.getUTCFullYear() - y;
-  const mm = today.getUTCMonth() + 1;
-  if (mm < m || (mm === m && today.getUTCDate() < d)) age--;
-  return age;
 }
 
 export const US_STATES: [string, string][] = [

@@ -3,7 +3,7 @@
 // hacer doble clic devuelve el mismo pedido). «Pagado» solo lo marca una confirmación auténtica del
 // proveedor: el webhook firmado del entorno de prueba o la transacción confirmada en Odoo.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { ageOn, type CheckoutData, checkoutSchema, type FieldErrors, validate } from '@/lib/forms';
+import { type CheckoutData, checkoutSchema, type FieldErrors, validate } from '@/lib/forms';
 import type { Lang } from '@/lib/i18n';
 import { href } from '@/lib/paths';
 import { formatUSD } from '@/lib/products';
@@ -149,7 +149,7 @@ function lookupToken(ref: string): string | null {
 }
 
 export type CheckoutError =
-  | 'validation' | 'cart_empty' | 'unavailable' | 'price_changed' | 'destination' | 'underage' | 'payment_unavailable' | 'pricing_unavailable';
+  | 'validation' | 'cart_empty' | 'unavailable' | 'price_changed' | 'destination' | 'payment_unavailable' | 'pricing_unavailable';
 
 export type PlaceOrderResult =
   | { ok: true; ref: string; accessToken: string | null; redirectUrl: string; existed: boolean }
@@ -204,13 +204,11 @@ export async function checkoutSettings(): Promise<CheckoutSettings> {
   };
 }
 
-/** Comprobaciones de entrega y edad (también las usa el paso de dirección, antes de confirmar). */
-export function checkEligibility(d: CheckoutData, today = new Date(), s: Pick<CheckoutSettings, 'allowedStates' | 'minAge'> = config.checkout): FieldErrors {
+/** Comprobación de entrega (también la usa el paso de dirección, antes de confirmar). La edad es la casilla
+ *  «tengo 21 años o más» del formulario (obligatoria en `checkoutSchema`); no se pide fecha de nacimiento. */
+export function checkEligibility(d: CheckoutData, s: Pick<CheckoutSettings, 'allowedStates'> = config.checkout): FieldErrors {
   const errors: FieldErrors = {};
   if (!s.allowedStates.includes(d.state)) errors.state = 'destination';
-  const age = ageOn(d.dob, today);
-  if (!Number.isFinite(age) || age > 120) errors.dob = 'invalid';
-  else if (age < s.minAge) errors.dob = 'underage';
   return errors;
 }
 
@@ -225,7 +223,7 @@ async function placeOrderRemote(input: { cartId: string | null; idempotencyKey: 
     p_cesta: input.cartId,
     p_clave: input.idempotencyKey,
     p_idioma: input.lang,
-    p_datos: { name: d.name, email: d.email, phone: d.phone, dob: d.dob, line1: d.line1, line2: d.line2 ?? '', city: d.city, state: d.state, zip: d.zip, ageConfirm: true },
+    p_datos: { name: d.name, email: d.email, phone: d.phone, line1: d.line1, line2: d.line2 ?? '', city: d.city, state: d.state, zip: d.zip, ageConfirm: true },
     p_total_esperado: input.expectedTotalCents ?? null,
     p_acceso: sha(token),
   });
@@ -246,9 +244,8 @@ export async function placeOrder(input: { cartId: string | null; idempotencyKey:
     const v = validate(checkoutSchema, input.data);
     if (!v.ok) return { ok: false, code: 'validation', errors: v.errors };
     const s = await checkoutSettings();
-    const elig = checkEligibility(v.data, new Date(), s);
+    const elig = checkEligibility(v.data, s);
     if (elig.state) return { ok: false, code: 'destination', errors: elig };
-    if (elig.dob) return { ok: false, code: elig.dob === 'underage' ? 'underage' : 'validation', errors: elig };
     if (!s.paymentAvailable) return { ok: false, code: 'payment_unavailable' };
     return placeOrderRemote({ ...input, data: v.data });
   }
@@ -260,7 +257,6 @@ export async function placeOrder(input: { cartId: string | null; idempotencyKey:
   if (!v.ok) return { ok: false, code: 'validation', errors: v.errors };
   const elig = checkEligibility(v.data);
   if (elig.state) return { ok: false, code: 'destination', errors: elig };
-  if (elig.dob) return { ok: false, code: elig.dob === 'underage' ? 'underage' : 'validation', errors: elig };
   if (!paymentAvailable()) return { ok: false, code: 'payment_unavailable' };
 
   const q = await quoteCart(input.cartId);

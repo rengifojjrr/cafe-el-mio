@@ -18,7 +18,6 @@ async function fillDetails(v: Locator, p: string, state: string) {
   await v.locator(`#${p}-co-city`).fill('Doral');
   await v.locator(`#${p}-co-state`).selectOption(state);
   await v.locator(`#${p}-co-zip`).fill('33172');
-  await v.locator(`#${p}-co-dob`).fill('1980-05-10');
   await v.locator(`#${p}-co-ageConfirm`).check();
 }
 

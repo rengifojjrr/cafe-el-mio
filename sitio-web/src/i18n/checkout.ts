@@ -73,7 +73,6 @@ const dict: Dict = {
     'Ej. 33172': 'E.g. 33172',
     'Por ahora enviamos a: {states}.': 'For now we ship to: {states}.',
     Edad: 'Age',
-    'Fecha de nacimiento': 'Date of birth',
     'Confirmo que tengo {age} años o más.': 'I confirm that I am {age} years of age or older.',
     'Comprobando…': 'Checking…',
     'Continuar a la revisión': 'Continue to review',
@@ -97,7 +96,6 @@ const dict: Dict = {
 
     // Compra: errores de campo.
     'Por ahora no enviamos a ese estado.': 'We do not ship to that state yet.',
-    'La compra requiere tener {age} años o más.': 'You must be {age} or older to purchase.',
     'El texto es demasiado largo.': 'The text is too long.',
     'Debe confirmar que tiene {age} años o más.': 'You must confirm that you are {age} or older.',
     'Seleccione un estado.': 'Select a state.',
@@ -105,7 +103,6 @@ const dict: Dict = {
     'Ingrese un correo electrónico válido (ej. nombre@correo.com).': 'Enter a valid email address (e.g. name@email.com).',
     'Ingrese un teléfono válido (ej. +1 305 555 0192).': 'Enter a valid phone number (e.g. +1 305 555 0192).',
     'Ingrese un código postal válido (5 dígitos).': 'Enter a valid ZIP code (5 digits).',
-    'Ingrese una fecha de nacimiento válida.': 'Enter a valid date of birth.',
     'Revise este dato.': 'Please check this field.',
 
     // Pago de prueba.

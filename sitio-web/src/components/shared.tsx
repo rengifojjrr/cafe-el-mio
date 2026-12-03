@@ -75,8 +75,6 @@ export function fieldErrorText(code: FieldError | undefined, t: T): string {
       return t('Introduce un correo electrónico válido (ej. compras@empresa.com).');
     case 'too_long':
       return t('El texto es demasiado largo.');
-    case 'underage':
-      return t('La compra requiere ser mayor de {age} años.', { age: 21 });
     case 'destination':
       return t('Por ahora no enviamos a ese estado.');
     case 'invalid':

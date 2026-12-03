@@ -47,7 +47,6 @@ const dict: Dict = {
     'Este campo es obligatorio.': 'This field is required.',
     'Introduce un correo electrónico válido (ej. compras@empresa.com).': 'Enter a valid email address (e.g. purchasing@company.com).',
     'El texto es demasiado largo.': 'The text is too long.',
-    'La compra requiere ser mayor de {age} años.': 'You must be over {age} to purchase.',
     'Por ahora no enviamos a ese estado.': 'We do not ship to that state yet.',
     'Revisa este dato.': 'Please check this field.',
     // 404

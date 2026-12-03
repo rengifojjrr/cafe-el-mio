@@ -22,8 +22,8 @@ export async function POST(req: Request) {
   if (b.step === 'validate') {
     const v = validate(checkoutSchema, b.data);
     if (!v.ok) return json({ ok: false, code: 'validation', errors: v.errors }, 422);
-    const errors = checkEligibility(v.data, new Date(), await checkoutSettings());
-    if (Object.keys(errors).length) return json({ ok: false, code: errors.state ? 'destination' : errors.dob === 'underage' ? 'underage' : 'validation', errors }, 422);
+    const errors = checkEligibility(v.data, await checkoutSettings());
+    if (Object.keys(errors).length) return json({ ok: false, code: errors.state ? 'destination' : 'validation', errors }, 422);
     return json({ ok: true });
   }
 

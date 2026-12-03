@@ -435,7 +435,7 @@ function PedidoWeb({ w }: { w: WebRequestView }) {
         <p className="flex items-start gap-2 text-sm text-ok">
           <ShieldCheck className="h-5 w-5 flex-none" aria-hidden />
           <span>
-            <span className="font-semibold">21+ comprobado</span>: declaró tener 21 años o más y su fecha de nacimiento lo confirma. Igual se pide la identificación al entregar.
+            <span className="font-semibold">21+ declarado</span>: marcó «tengo 21 años o más» (el sitio no pide fecha de nacimiento). Pide la identificación al entregar.
           </span>
         </p>
       ) : (

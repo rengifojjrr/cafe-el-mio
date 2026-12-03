@@ -321,17 +321,6 @@ export default function CheckoutDesktop() {
 {t("Edad")}
 </p>
 </div>
-<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-<div>
-<label className={LABEL} htmlFor="d-co-dob">
-{t("Fecha de nacimiento")}
-{" "}
-{req}
-</label>
-<input {...field('dob')} autoComplete="bday" required type="date" />
-{err('dob')}
-</div>
-</div>
 <div>
 <label className="flex items-start gap-2.5 cursor-pointer" htmlFor="d-co-ageConfirm">
 <input

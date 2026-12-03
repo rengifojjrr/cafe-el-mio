@@ -45,7 +45,6 @@ export interface CheckoutValues {
   city: string;
   state: string;
   zip: string;
-  dob: string;
   ageConfirm: boolean;
 }
 export type CheckoutField = keyof CheckoutValues;
@@ -59,7 +58,7 @@ export type Notice =
   | { kind: 'payment_unavailable' }
   | { kind: 'network' };
 
-const EMPTY: CheckoutValues = { name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', zip: '', dob: '', ageConfirm: false };
+const EMPTY: CheckoutValues = { name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', zip: '', ageConfirm: false };
 export const FORM_STORE = 'tnc_checkout_form';
 export const ATTEMPT_STORE = 'tnc_checkout_attempt';
 
@@ -152,7 +151,11 @@ export function CheckoutProvider({ initialQuote, children }: { initialQuote: Quo
   // Al abrir: presupuesto vigente y los datos que el visitante ya escribió en esta pestaña.
   useEffect(() => {
     const saved = readStore<Partial<CheckoutValues>>(FORM_STORE);
-    if (saved) setValues((v) => ({ ...v, ...saved, ageConfirm: saved.ageConfirm === true }));
+    if (saved) {
+      // Un borrador guardado por la versión anterior puede traer la fecha de nacimiento: ya no se usa.
+      const { dob: _old, ...rest } = saved as Partial<CheckoutValues> & { dob?: unknown };
+      setValues((v) => ({ ...v, ...rest, ageConfirm: rest.ageConfirm === true }));
+    }
     setReady(true);
     void loadQuote();
     // Volver atrás desde el pago (caché del navegador): el botón vuelve a estar disponible.
@@ -199,7 +202,7 @@ export function CheckoutProvider({ initialQuote, children }: { initialQuote: Quo
     (f: CheckoutField) => {
       const val = values[f];
       if (val === '' || val === false) return;
-      if (errors[f] === 'destination' || errors[f] === 'underage') return;
+      if (errors[f] === 'destination') return;
       const e = fieldError(values, f);
       setErrors((prev) => {
         const out = { ...prev };
@@ -307,7 +310,6 @@ export function CheckoutProvider({ initialQuote, children }: { initialQuote: Quo
           void loadQuote();
           break;
         case 'destination':
-        case 'underage':
         case 'validation':
           setErrors(body.errors ?? {});
           setStep('details');
@@ -352,7 +354,6 @@ export function checkoutErrorText(f: CheckoutField, code: FieldError | undefined
   if (!code) return '';
   const empty = value === '' || value === false;
   if (code === 'destination') return t('Por ahora no enviamos a ese estado.');
-  if (code === 'underage') return t('La compra requiere tener {age} años o más.', { age: minAge });
   if (code === 'too_long') return t('El texto es demasiado largo.');
   if (f === 'ageConfirm') return t('Debe confirmar que tiene {age} años o más.', { age: minAge });
   if (f === 'state' && empty) return t('Seleccione un estado.');
@@ -364,8 +365,6 @@ export function checkoutErrorText(f: CheckoutField, code: FieldError | undefined
       return t('Ingrese un teléfono válido (ej. +1 305 555 0192).');
     case 'zip':
       return t('Ingrese un código postal válido (5 dígitos).');
-    case 'dob':
-      return t('Ingrese una fecha de nacimiento válida.');
     default:
       return t('Revise este dato.');
   }

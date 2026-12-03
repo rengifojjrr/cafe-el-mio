@@ -304,15 +304,6 @@ export default function CheckoutMobile() {
 {t("Edad")}
 </p>
 <div>
-<label className={LABEL} htmlFor="m-co-dob">
-{t("Fecha de nacimiento")}
-{" "}
-{req}
-</label>
-<input {...field('dob')} autoComplete="bday" required type="date" />
-{err('dob')}
-</div>
-<div>
 <label className="flex items-start gap-2.5 cursor-pointer" htmlFor="m-co-ageConfirm">
 <input
   aria-describedby={c.errors.ageConfirm ? 'm-co-ageConfirm-error' : undefined}

@@ -38,7 +38,7 @@ function check(name, ok, detail = '') {
   if (!ok) failures++;
 }
 const key = () => `smoke-${run}-${Math.random().toString(36).slice(2, 14)}`;
-const adult = { name: 'Prueba Humo', email: EMAIL, phone: '+1 305 555 0100', line1: '100 Test St', line2: '', city: 'Miami', state: 'FL', zip: '33101', dob: '1980-01-01', ageConfirm: true };
+const adult = { name: 'Prueba Humo', email: EMAIL, phone: '+1 305 555 0100', line1: '100 Test St', line2: '', city: 'Miami', state: 'FL', zip: '33101', ageConfirm: true };
 
 const health = await (await call('/api/health')).json();
 check('salud: modo servidor y servidor al alcance', health.backend === 'supabase' && health.ok === true, JSON.stringify(health.server));
@@ -54,8 +54,9 @@ check('compra: pedido «por confirmar» habilitado', quote.manual === true && qu
 
 r = await call('/api/checkout', { method: 'POST', body: { step: 'validate', lang: 'es', data: { ...adult, state: 'TX' } } });
 check('compra: destino fuera de lo permitido', r.status === 422 && (await r.json()).code === 'destination');
-r = await call('/api/checkout', { method: 'POST', body: { step: 'validate', lang: 'es', data: { ...adult, dob: `${new Date().getFullYear() - 18}-01-01` } } });
-check('compra: menor de la edad mínima', r.status === 422 && (await r.json()).code === 'underage');
+r = await call('/api/checkout', { method: 'POST', body: { step: 'validate', lang: 'es', data: { ...adult, ageConfirm: false } } });
+const noAge = await r.json();
+check('compra: sin marcar «tengo 21+» → no pasa', r.status === 422 && noAge.code === 'validation' && noAge.errors?.ageConfirm === 'required');
 r = await call('/api/checkout', { method: 'POST', body: { step: 'confirm', idempotencyKey: key(), lang: 'es', data: adult, expectedTotalCents: quote.totalCents + 100 } });
 const changed = await r.json();
 check('compra: total distinto al del servidor', r.status === 422 && changed.code === 'price_changed' && changed.totalCents === quote.totalCents);
