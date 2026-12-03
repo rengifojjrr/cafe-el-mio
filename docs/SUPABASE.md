@@ -128,6 +128,12 @@ Las reglas están en `supabase/migrations/tabaco_5_vendedores.sql` y, copiadas, 
 
 ## Sitio web (`tabaco_6_sitio_web.sql`, `tabaco_7_precios_del_sitio.sql`)
 
+**En vivo:** https://tobacco-national-company.vercel.app (proyecto `tobacco-national-company` en Vercel, carpeta
+raíz `sitio-web/`, Node 22, región iad1). Un push a `main` que toca `sitio-web/` lo vuelve a publicar; uno que solo
+toca la app no. Variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SITE_URL` y `ALLOW_INDEXING=false` (no se
+indexa en buscadores hasta cambiarla a `true`). Comprobar en vivo: `npm run smoke:servidor -- <url>` desde `sitio-web/`
+(usa correos `@example.com`: nada llega a la app).
+
 El sitio público (carpeta `sitio-web/` de este repositorio, publicado en Vercel) no tiene base propia ni llaves
 secretas: llama con la llave pública a funciones `tabaco_web_*` que guardan todo en el esquema **`tabaco_web`**
 (cerrado: sin permisos ni políticas, solo se entra por esas funciones). Cada una pone sus propias reglas:
