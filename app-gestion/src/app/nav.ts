@@ -8,6 +8,7 @@ import {
   Contact,
   FileSignature,
   Footprints,
+  Globe,
   Home,
   Map,
   MessageCircle,
@@ -54,6 +55,8 @@ export const NAV: Record<Exclude<Role, 'direccion'>, NavItem[]> = {
     { path: 'venta-rapida', label: 'Venta rápida', icon: Zap },
     { path: 'ventas-almacen', label: 'Ventas del almacén', icon: ReceiptText },
     { path: 'pedidos', label: 'Pedidos', icon: ClipboardList },
+    // Pedidos de la tienda en línea y solicitudes del sitio web (solo Administración).
+    { path: 'web', label: 'Web', icon: Globe },
     { path: 'clientes', label: 'Clientes', icon: Contact },
     { path: 'contratos', label: 'Contratos', icon: FileSignature },
     { path: 'cobros', label: 'Cobros', icon: Receipt, bottom: true },

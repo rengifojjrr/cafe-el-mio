@@ -84,6 +84,9 @@ export type Action =
   | 'store.terms'
   | 'pricelist.read'
   | 'pricelist.manage'
+  // Sitio web: pedidos de la tienda en línea y solicitudes (solo Administración)
+  | 'web.read'
+  | 'web.manage'
   // Ronda 3 · escáner, etiquetas, trazabilidad y recepción
   | R3AlmacenAction;
 
@@ -149,6 +152,8 @@ const WRITE: ReadonlySet<Action> = new Set<Action>([
   'pricelist.manage',
   // Ronda 7
   'sale.void',
+  // Sitio web: cambiar el estado y la nota interna.
+  'web.manage',
 ]);
 
 export function isWrite(action: Action): boolean {
@@ -195,6 +200,10 @@ const ADMIN_ONLY: ReadonlySet<Action> = new Set<Action>([
   'pricelist.manage',
   // Ronda 7: anular una venta del almacén.
   'sale.void',
+  // Sitio web: datos de clientes (correo, teléfono, dirección). Dirección los mira dentro de la
+  // línea, que entra como Administración en solo lectura.
+  'web.read',
+  'web.manage',
 ]);
 
 /** Lo que cada rol puede hacer sin mirar el recurso. */
@@ -326,6 +335,9 @@ const ACTION_TEXT: Partial<Record<Action, string>> = {
   'store.terms': 'cambiar cómo compra el local',
   'pricelist.read': 'ver las listas de precios',
   'pricelist.manage': 'cambiar las listas de precios',
+  // Sitio web
+  'web.read': 'ver los pedidos y solicitudes de la web',
+  'web.manage': 'atender los pedidos y solicitudes de la web',
 };
 
 export function ensure(actor: Actor, action: Action, line: LineId | null, res?: Resource): void {

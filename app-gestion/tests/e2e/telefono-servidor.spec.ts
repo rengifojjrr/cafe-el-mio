@@ -19,7 +19,7 @@ const CLAVE = 'clave-segura-1';
 const ZONAS_LARGAS = ['Este: Pasadena, Deer Park y La Porte', 'Humble, Atascocita y Kingwood', 'Norte de Houston (Airline y Shepherd)', 'Clear Lake y League City', 'Richmond y Rosenberg'];
 
 /** Los datos de ejemplo, alargados como los de verdad. */
-function datosLargos(): { filas: { tabla: string; id: string; datos: Record<string, unknown> }[]; admin: string; local: string } {
+function datosLargos(): { filas: { tabla: string; id: string; datos: Record<string, unknown> }[]; admin: string; local: string; web: string[] } {
   const t = buildLine('tabaco', new Date());
   const zones = t.zones as Zone[];
   zones.forEach((z, i) => {
@@ -40,7 +40,42 @@ function datosLargos(): { filas: { tabla: string; id: string; datos: Record<stri
   const filas = Object.entries(t).flatMap(([tabla, rows]) =>
     (rows as Record<string, unknown>[]).map((fila) => ({ tabla, id: String(fila.id), datos: aDatos(tabla, fila) })),
   );
-  return { filas: filas.filter((f) => f.tabla !== 'photos' && f.tabla !== 'templates'), admin: users.find((u) => u.role === 'admin')!.id, local: stores[0]!.id };
+  // Lo que llega del sitio web (lo escribe el servidor): un pedido y una solicitud con textos largos.
+  const at = new Date(Date.now() - 3_600_000).toISOString();
+  const largo = {
+    lang: 'es',
+    createdAt: at,
+    status: 'nuevo',
+    name: 'María Fernanda Gutiérrez Villalobos de la Torre',
+    company: 'Distribuidora Ejemplo de Productos para Tiendas de Conveniencia del Sur de la Florida LLC',
+    email: 'compras.departamento.de.distribucion.mayorista@ejemplo-de-una-empresa-con-nombre-largo.example.com',
+    phone: '+1 (305) 555-0199',
+    message: `Necesitamos precios por volumen. ${'Textolargosinespacios'.repeat(8)}`,
+    history: [{ status: 'nuevo', at, by: 'web' }],
+  };
+  const web: { tabla: string; id: string; datos: Record<string, unknown> }[] = [
+    {
+      tabla: 'webRequests',
+      id: 'web-TNC-LA12GO',
+      datos: {
+        ...largo,
+        ref: 'TNC-LA12GO',
+        kind: 'pedido',
+        fields: {},
+        lines: [{ sku: 'SKU-001-PRESENTACION-ESPECIAL-LARGA', name: 'Producto de ejemplo con un nombre muy largo para la prueba', presentation: 'Caja de madera de 25 unidades', qty: 12, unitPrice: 1234.5, lineTotal: 14814 }],
+        units: 12,
+        total: 14814,
+        shipping: { line1: '12345 Calle de Ejemplo Muy Larga Suite 1000', line2: 'Edificio de oficinas del fondo, segundo piso', city: 'Miami Gardens', state: 'FL', zip: '33169' },
+        ageChecked: true,
+      },
+    },
+    {
+      tabla: 'webRequests',
+      id: 'web-SOL-LA34GO',
+      datos: { ...largo, ref: 'SOL-LA34GO', kind: 'mayorista', fields: { businessType: 'Cadena de tiendas de conveniencia y estaciones de servicio', region: 'Sur de Florida (Miami-Dade, Broward y Palm Beach)', interest: 'ambos' } },
+    },
+  ];
+  return { filas: [...filas.filter((f) => f.tabla !== 'photos' && f.tabla !== 'templates'), ...web], admin: users.find((u) => u.role === 'admin')!.id, local: stores[0]!.id, web: web.map((w) => w.id) };
 }
 
 async function ancho(page: Page): Promise<{ scroll: number; client: number; culpables: string }> {
@@ -63,7 +98,7 @@ test('con el servidor y datos largos, ninguna pantalla de Administración se sal
   test.skip(info.project.name !== 'telefono', 'Solo tiene sentido en el teléfono.');
   test.setTimeout(240_000);
   const servidor = new ServidorFalso();
-  const { filas, admin, local } = datosLargos();
+  const { filas, admin, local, web } = datosLargos();
   servidor.sembrar(filas);
   servidor.agregarUsuario(CORREO, CLAVE, { rol: 'admin', usuario_app: admin, tienda: null, nombre: 'Administración' });
   const otro = servidor.agregarUsuario('info@tobacconationalcompany-de-prueba.com', 'otra-clave-1', { rol: 'admin', usuario_app: null, tienda: null, nombre: 'Admin' });
@@ -83,6 +118,7 @@ test('con el servidor y datos largos, ninguna pantalla de Administración se sal
     `/tabaco/locales/${local}`,
     '/tabaco/catalogo/nuevo',
     '/tabaco/locales/nuevo',
+    ...web.map((id) => `/tabaco/web/${id}`),
   ];
   const anchas: string[] = [];
   const fallas: string[] = [];

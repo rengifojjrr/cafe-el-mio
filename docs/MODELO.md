@@ -35,6 +35,7 @@ Tipos en `app-gestion/src/data/types.ts`; esquema Dexie en `src/data/local/dexie
 | `threads`, `messages` | Conversaciones (admin ↔ vendedor, vendedor ↔ local, local → admin) y sus mensajes con foto o producto adjunto. | `kind`, `storeId` / `threadId`, `at` |
 | `announcements` | Comunicados de administración (a vendedores, a locales o a todos). | `at` |
 | `notifications` | La campana de cada usuario. | `userId`, `at` |
+| `webRequests` | Lo que llega del sitio web: pedidos de la tienda en línea y solicitudes (mayorista, consulta de producto, contacto). Id `web-<REF>`; datos del cliente, campos del formulario, líneas del pedido con total en USD y dirección de entrega, estado (`nuevo` → `en_curso` → `resuelto`, o `descartado`) con su historial (quién y cuándo; `web` es el cliente) y una nota interna. Lo escribe el servidor; la app solo cambia el estado, el historial y la nota. Solo Administración (ver PERMISOS.md). | `status`, `kind`, `createdAt` |
 | `users` | Administración, vendedores (zona y comisión especial) y cuentas de los locales. | `role`, `storeId` |
 | `zones` | Zonas con su centro, su mercado y su vendedor responsable (`sellerId`): los locales de la zona son suyos. | `sellerId` |
 | `settings` | Ajustes de la línea: empresa, frecuencia de liquidación, plazo de pago, regla de comisiones, umbrales, plantilla de contrato y su versión. | — |

@@ -56,6 +56,7 @@ prohibido y comprueban que falla.
 | Ventas del almacén: el registro de las ventas rápidas, con filtros, totales, detalle y exportar (`invoice.read`) | ✔ | las de sus locales | — | — |
 | Anular una venta del almacén, con su motivo (`sale.void`) | ✔ | — | — | — |
 | Regla de precio por medida (`settings.manage`); aplicarla y deshacerla (`product.write`) | ✔ | — | — | — |
+| Web: pedidos de la tienda en línea y solicitudes del sitio (ver: `web.read`; cambiar el estado y la nota interna: `web.manage`) | ✔ | — | — | dentro de la línea, solo mirar |
 | Vista de las dos líneas (`direccion.read`) | — | — | — | ✔ (solo lectura) |
 
 ## Notas
@@ -66,5 +67,9 @@ prohibido y comprueban que falla.
   baja (`tabaco.para_vendedor`: solo lo suyo y sin costos) y qué le acepta (`tabaco.revisar_vendedor`). Es lo que los hace
   seguros de verdad: la app solo esconde. Ver «Vendedores» en `SUPABASE.md`. Dirección mira y no guarda; las cuentas de
   los locales todavía no entran al servidor.
+- **Web:** los pedidos y las solicitudes del sitio (`webRequests`) los escribe el servidor y son solo de Administración:
+  no hay menú para vendedores ni locales, y con el servidor a un vendedor no le bajan (`tabaco.para_vendedor` no los
+  conoce) ni se le aceptan si su teléfono intentara escribirlos (`tabaco.revisar_vendedor`). Cada cambio de estado queda
+  en su historial (quién y cuándo) y en la auditoría.
 - **Comisiones por revisar:** el servidor no recalcula el monto de las comisiones que sube un vendedor; Administración
   ve las que no cuadran con su venta antes de pagarlas (Comisiones).

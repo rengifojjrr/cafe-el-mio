@@ -14,6 +14,7 @@ import {
   Coins,
   FilePen,
   FileText,
+  Globe,
   Hourglass,
   Megaphone,
   MessageCircle,
@@ -737,6 +738,7 @@ const NOTIF_ICON: Record<NotificationKind, LucideIcon> = {
   factura_nueva: Receipt,
   documento_por_vencer: FileText,
   copia_pendiente: AlarmClock,
+  web_nueva: Globe,
 };
 
 const ALERT_ICON: Record<InventoryAlert['kind'], LucideIcon> = {
@@ -831,10 +833,10 @@ export function NotificationsPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
-                          <span className={`min-w-0 line-clamp-2 ${n.read ? 'font-medium text-muted' : 'font-bold text-ink'}`}>{n.title}</span>
+                          <span className={`min-w-0 line-clamp-2 wrap-anywhere ${n.read ? 'font-medium text-muted' : 'font-bold text-ink'}`}>{n.title}</span>
                           <span className="ml-auto flex-none text-xs text-muted">{fmtAgo(n.at, new Date())}</span>
                         </span>
-                        <span className={`block text-sm ${n.read ? 'text-faint' : 'text-muted'}`}>{n.body}</span>
+                        <span className={`block text-sm wrap-anywhere ${n.read ? 'text-faint' : 'text-muted'}`}>{n.body}</span>
                       </span>
                       {!n.read ? <span className="h-2.5 w-2.5 flex-none rounded-full bg-accent" aria-label="Sin leer" /> : null}
                     </button>

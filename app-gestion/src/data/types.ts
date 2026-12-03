@@ -611,7 +611,9 @@ export type NotificationKind =
   | 'cafe_por_vencer'
   | 'factura_nueva'
   | 'documento_por_vencer'
-  | 'copia_pendiente';
+  | 'copia_pendiente'
+  /** Un pedido o una solicitud nueva del sitio web (lo escribe el servidor, no la app). */
+  | 'web_nueva';
 
 export interface AppNotification extends Entity {
   userId: string;
@@ -872,6 +874,53 @@ export interface DeliveryRoute extends Entity {
   status: RouteStatus;
   createdAt: IsoDateTime;
   createdBy: string;
+}
+
+// ---------- Sitio web: pedidos de la tienda en línea y solicitudes ----------
+// Los escribe el servidor (una función SQL que usa el sitio web público) en `tabaco.registros` con
+// `tabla = 'webRequests'` e id `web-<REF>`; la app los baja con la sincronización de siempre. La app
+// solo cambia `status`, `history` y `note`: el resto es lo que mandó el cliente y no se toca.
+export type WebRequestKind = 'pedido' | 'mayorista' | 'producto' | 'contacto';
+export type WebRequestStatus = 'nuevo' | 'en_curso' | 'resuelto' | 'descartado';
+
+/** Una línea de un pedido de la tienda en línea (USD, como el resto de la app). */
+export interface WebRequestLine {
+  sku: string;
+  name: string;
+  presentation: string;
+  qty: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface WebRequest extends Entity {
+  ref: string;
+  kind: WebRequestKind;
+  lang: 'es' | 'en';
+  createdAt: IsoDateTime;
+  status: WebRequestStatus;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  /** Mensaje o notas del cliente ('' si no hay). */
+  message: string;
+  /** Consulta de producto. */
+  sku?: string;
+  /** El resto de campos del formulario (tipo de negocio, región, interés, tema…). */
+  fields: Record<string, string>;
+  /** Solo pedido. */
+  lines?: WebRequestLine[];
+  units?: number;
+  /** USD. */
+  total?: number;
+  shipping?: { line1: string; line2: string; city: string; state: string; zip: string };
+  /** Pedido: declaró 21+ y su fecha de nacimiento lo confirma (la fecha no se copia). */
+  ageChecked?: boolean;
+  /** Nota interna del equipo (la escribe la app). */
+  note?: string;
+  /** La web escribe `by: 'web'`; la app, el id del usuario. */
+  history: { status: WebRequestStatus; at: IsoDateTime; by: string }[];
 }
 
 /** Invitación a un vendedor o a un local. Sin servidor solo elige la cuenta en este navegador. */

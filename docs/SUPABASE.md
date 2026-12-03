@@ -41,6 +41,7 @@ y contraseñas, la clave maestra, la configuración de correos, el espacio del p
   - `tabaco_copias`: cuándo fue la última copia automática y cuántas hay (Administración y Dirección).
 - **La auditoría solo se agrega**: no se cambia ni se borra (lo frenan las funciones y además la tabla). Un reintento de
   algo ya guardado se ignora.
+- **Lo que llega del sitio web**: una función del servidor escribe en `tabaco.registros` los pedidos y las solicitudes (`webRequests`) y un aviso (`notifications`, tipo `web_nueva`) para cada Administración; la app los baja con la sincronización de siempre y sube solo el estado, su historial y la nota interna.
 - **Depósito `tabaco-archivos`**: privado, hasta 10 MB por archivo, solo fotos y PDF. Rutas `<tabla>/<id>`.
   Administración sube y borra; Administración y Dirección ven. Un vendedor ve las fotos del catálogo, las plantillas y
   los archivos de lo suyo, y sube sus fotos (de sus locales, visitas, devoluciones y mensajes); nunca cambia la de otro.
@@ -125,6 +126,43 @@ Las reglas están en `supabase/migrations/tabaco_5_vendedores.sql` y, copiadas, 
   equivocada), no de perder el proyecto. Para eso: una copia al mes en el teléfono («Bajar una copia») hasta la mudanza
   al plan Pro, que tiene copias diarias propias.
 
+## Sitio web (`tabaco_6_sitio_web.sql`, `tabaco_7_precios_del_sitio.sql`)
+
+El sitio público (carpeta `sitio-web/` de este repositorio, publicado en Vercel) no tiene base propia ni llaves
+secretas: llama con la llave pública a funciones `tabaco_web_*` que guardan todo en el esquema **`tabaco_web`**
+(cerrado: sin permisos ni políticas, solo se entra por esas funciones). Cada una pone sus propias reglas:
+
+- `tabaco_web_ajustes()`: estados a los que se entrega, edad mínima, envío, si se aceptan pedidos y el precio vigente
+  de cada referencia activa (el sitio los guarda un minuto).
+- `tabaco_web_cesta(id)` y `tabaco_web_cesta_cambiar(id, acción, sku, cantidad)`: la cesta del visitante. Su id es
+  aleatorio y vive en una cookie; sin el id no se ve.
+- `tabaco_web_pedido(...)`: valida datos, edad (fecha de Nueva York) y destino, calcula el total con
+  `tabaco_web.productos` (nunca con lo que manda el navegador), rechaza si el total esperado no coincide, vacía la
+  cesta y guarda el pedido **por confirmar**. No cobra nada. Mismo intento (clave) → mismo pedido.
+- `tabaco_web_pedido_ver(ref, enlace)`: un pedido solo se abre con su enlace de acceso; aquí se guarda el SHA-256,
+  nunca el enlace. Devuelve también el estado que el equipo le dio en la app.
+- `tabaco_web_pedido_buscar(ref, correo, acceso)`: «consultar un pedido» con referencia + correo; agrega un acceso
+  nuevo (como mucho 20 por pedido).
+- `tabaco_web_solicitud(...)`: mayorista, consulta de producto o contacto, validada en el servidor.
+
+**El puente a la app** es `tabaco.web_a_la_app` (no se puede llamar desde afuera): cada pedido o solicitud real se
+escribe en `tabaco.registros` como `webRequests` (id `web-<REF>`) y un aviso `web_nueva` para cada Administración. La app
+los baja con la sincronización de siempre; lo que el equipo marque (por confirmar → confirmado → entregado, o
+cancelado) es lo que el cliente ve en la página de su pedido. A un vendedor no le bajan ni se le aceptan.
+
+**Frenos:** como mucho 40 pedidos y 40 solicitudes por ventana de 10 minutos (`freno_10_minutos`); pasado eso el sitio
+pide intentar más tarde. Un correo de dominio reservado para pruebas (`example.com/.org/.net`, `.test`, `.example`,
+`.invalid`) crea un pedido o una solicitud **de prueba**: no llega a la app y se borra al día siguiente.
+
+Cambios que se hacen en la consola SQL (todavía no hay pantalla para esto):
+
+```sql
+update tabaco_web.ajustes set pedidos_abiertos = false;          -- deja de aceptar pedidos (la cesta se conserva)
+update tabaco_web.ajustes set estados = '{FL,GA}';               -- estados a los que se entrega
+update tabaco_web.productos set precio_centavos = 4200 where sku = 'CIG-053';
+update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja de venderse (el sitio lo muestra agotado)
+```
+
 ## Lo que falta
 
 1. **Fase 3 · locales:** que cada local entre con su cuenta (pedir, ver sus cuentas y sus contratos). Hasta entonces,
@@ -147,6 +185,10 @@ Las reglas están en `supabase/migrations/tabaco_5_vendedores.sql` y, copiadas, 
   teléfono. Alguien con conocimientos técnicos podría mandarlas cambiadas. Los controles: «Comisiones por revisar» antes
   de pagar, el local que paga su liquidación (si se le cobra de más, reclama) y que cada registro guarda en el servidor
   quién lo escribió (`actualizado_por`).
+- **Las funciones del sitio web las puede llamar cualquiera**, igual que el sitio. Por eso cada una valida todo y no
+  devuelve nada ajeno, y el freno de 10 minutos limita cuántos avisos puede generar una avalancha. Lo que no evita:
+  que alguien mande pedidos con datos inventados. Por eso son «por confirmar» y nadie despacha sin hablar con el
+  cliente.
 - **Un vendedor sabe cuántos locales hay.** Los locales que no son suyos le llegan como borrados: sin nombre ni datos,
   solo su código al azar (`loc…`). No sabe cuáles son ni dónde están, pero sí cuántos.
 

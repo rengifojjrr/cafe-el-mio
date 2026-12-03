@@ -7,6 +7,7 @@ import {
   Coins,
   FileSignature,
   FileWarning,
+  Globe,
   MessageCircle,
   Package,
   Plus,
@@ -31,6 +32,7 @@ import { openThread } from '../../services/messages';
 import { listCommissions, summarizeCommissions } from '../../services/money';
 import { listStores, storeConsignment, storeDebt } from '../../services/stores';
 import { documentAlerts, syncDocumentAlerts } from '../../services/fiscal';
+import { contarNuevos } from '../../services/web';
 import { MapView, type MapMarker } from '../../ui/map';
 import { Button, Card, EmptyState, LinkButton, Loading, PageHeader, Pill, Section, Sheet, Stat, Tabs } from '../../ui/kit';
 import { CommissionProgress } from '../red/commission';
@@ -78,6 +80,7 @@ function AdminHome() {
   const orders = useAsync(() => listReorders(ctx, { open: true }), [ctx]);
   const alerts = useAsync(() => inventoryAlerts(ctx), [ctx]);
   const docs = useAsync(() => documentAlerts(ctx), [ctx]);
+  const web = useAsync(() => contarNuevos(ctx), [ctx]);
   // Avisos de documentos por vencer en la campana (una vez por documento y vencimiento).
   useEffect(() => {
     void syncDocumentAlerts(ctx).catch(() => undefined);
@@ -111,6 +114,8 @@ function AdminHome() {
   const pendingApproval = (stores.data ?? []).filter((s) => s.store.status === 'firmado');
   const overdue = (stores.data ?? []).filter((s) => s.overdue);
   const todo: { icon: typeof Truck; text: string; to: string; tone: 'warn' | 'danger' | 'info' | 'accent' }[] = [
+    // Lo que llegó del sitio web sin atender: pedidos de la tienda en línea y solicitudes.
+    ...(web.data ? [{ icon: Globe, text: `Web: ${web.data} ${web.data === 1 ? 'nuevo' : 'nuevos'}`, to: p('web'), tone: 'accent' as const }] : []),
     ...pendingApproval.map((s) => ({ icon: FileSignature, text: `${s.store.name} firmó: falta aprobarlo`, to: p(`locales/${s.store.id}`), tone: 'accent' as const })),
     ...(deliveries.data ?? []).map((d) => ({ icon: Truck, text: `Preparar ${d.code} para ${d.storeName}`, to: p('entregas'), tone: 'info' as const })),
     ...(orders.data ?? []).filter((o) => o.status === 'enviado').map((o) => ({ icon: ClipboardList, text: `${o.storeName} pidió ${o.code}: espera al vendedor`, to: p('pedidos'), tone: 'warn' as const })),

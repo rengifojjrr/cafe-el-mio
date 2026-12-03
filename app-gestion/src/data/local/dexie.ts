@@ -11,7 +11,7 @@ import type { AppendOnlyLog, CoreRepo, LineRepo, Table } from '../repo';
 import { CORE_TABLES, LINE_TABLES } from '../repo';
 
 /** Esquema de la versión 1 (no se toca: los navegadores que ya tienen datos suben a la 2). */
-type V1Table = Exclude<(typeof LINE_TABLES)[number], 'templates' | 'priceLists' | 'invoices' | 'cases' | 'routes' | 'invitations'>;
+type V1Table = Exclude<(typeof LINE_TABLES)[number], 'templates' | 'priceLists' | 'invoices' | 'cases' | 'routes' | 'invitations' | 'webRequests'>;
 const LINE_SCHEMA: Record<V1Table, string> = {
   products: 'id, sku',
   photos: 'id, ownerId',
@@ -242,6 +242,8 @@ export function openLineRepo(line: LineId, prefix = ''): LineRepo {
   });
   // Versión 4: lo que falta subir al servidor (solo se usa con el servidor conectado).
   db.version(4).stores({ [PENDIENTES]: '++seq, clave' });
+  // Versión 5: pedidos y solicitudes del sitio web (los escribe el servidor; bajan con la sincronización).
+  db.version(5).stores({ webRequests: 'id, status, kind, createdAt' });
   const table = <T extends Entity>(name: string) => new DexieTableAdapter<T>(db.table(name), true);
   const datos = () => db.tables.filter((t) => t.name !== PENDIENTES);
   const repo: LineRepo = {
@@ -277,6 +279,7 @@ export function openLineRepo(line: LineId, prefix = ''): LineRepo {
     cases: table('cases'),
     routes: table('routes'),
     invitations: table('invitations'),
+    webRequests: table('webRequests'),
     audit: new AuditAdapter(db.table('audit')),
     transaction: (fn) => runInTransaction(db, fn),
     clearAll: async () => {

@@ -33,6 +33,7 @@ const direccion = () => import('../features/direccion/DireccionPage');
 const red = () => import('../features/red/pages');
 const sales = () => import('../features/sales/pages');
 const acceso = () => import('../features/acceso/AccesoPage');
+const web = () => import('../features/web/pages');
 const LineLayoutLazy = lazy(() => import('./LineLayout').then((m) => ({ default: m.LineLayout })));
 
 function RouteError() {
@@ -103,6 +104,9 @@ const router = createHashRouter([
           { path: 'entregas/:id/imprimir', element: page(consignment, 'DeliveryNotePrintPage') },
           { path: 'pedidos', element: page(consignment, 'OrdersPage') },
           { path: 'pedir', element: page(consignment, 'StoreOrderPage') },
+          // Sitio web: pedidos de la tienda en línea y solicitudes (los escribe el servidor).
+          { path: 'web', element: page(web, 'WebPage') },
+          { path: 'web/:id', element: page(web, 'WebDetailPage') },
           // Ronda 3 · venta en firme y precios
           { path: 'venta-rapida', element: page(sales, 'QuickSalePage') },
           { path: 'pedido-telefono', element: page(sales, 'PhoneOrderPage') },

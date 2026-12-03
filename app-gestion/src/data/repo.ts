@@ -38,6 +38,7 @@ import type {
   User,
   Visit,
   Warehouse,
+  WebRequest,
   Zone,
 } from './types';
 
@@ -95,6 +96,8 @@ export interface LineRepo {
   readonly cases: Table<CaseUnit>;
   readonly routes: Table<DeliveryRoute>;
   readonly invitations: Table<Invitation>;
+  /** Pedidos y solicitudes del sitio web: los escribe el servidor; la app cambia estado y nota. */
+  readonly webRequests: Table<WebRequest>;
   readonly audit: AppendOnlyLog<AuditEntry>;
   /** Todo o nada: si algo falla adentro, no queda nada a medias. */
   transaction<R>(fn: () => Promise<R>): Promise<R>;
@@ -149,6 +152,7 @@ export const LINE_TABLES = [
   'cases',
   'routes',
   'invitations',
+  'webRequests',
 ] as const;
 
 export const CORE_TABLES = ['session', 'settings', 'directory'] as const;
