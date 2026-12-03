@@ -501,3 +501,37 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
 - **Personas y mostrador siguen siendo de Administración** también en el servidor: un vendedor no guarda un cliente que
   no sea local (`clase`).
 
+## Ronda 7: ventas del almacén y la colita como el dibujo (3 de diciembre de 2026)
+
+- **Ya existía un historial, pero repartido**: las ventas rápidas se veían por cliente en «Clientes», las que quedaron
+  sin pagar en «Cobros» y los totales en Contabilidad. No había un registro de ventas del almacén con su detalle. Se
+  creó «Ventas del almacén» (en el menú de Administración, debajo de «Venta rápida»; y en el de los vendedores).
+- **Qué es una venta del almacén**: lo registrado con «Venta rápida» (factura de origen `venta_rapida`), sea a un local,
+  a una persona o en el mostrador. Las facturas de las entregas en firme no entran: no se venden en el almacén.
+- **«Vendedor» es quien hizo la venta** (quien la registró, `createdBy`): la venta rápida no lleva vendedor de
+  comisión. **Un vendedor ve las ventas del almacén de sus locales** (lo que sus clientes compraron en el almacén),
+  que es lo que el servidor ya le manda; las de personas y del mostrador no son de ningún vendedor y no las ve.
+- **El periodo va en la hora de Miami**: «Hoy» es el día de Miami, la semana empieza el lunes y el mes el día 1. Las
+  listas y los filtros se calculan en el teléfono con todas las ventas (son pocas por día); los totales y el resumen por
+  producto salen de lo filtrado.
+- **Descuento**: la venta rápida no tiene descuento a mano; el único que aplica la app es el precio «desde N cajas» de
+  una lista. Desde esta ronda, cada línea anota el precio sin ese descuento (`precioSinDescuento`) cuando se cobró
+  menos, y el descuento es la diferencia por la cantidad. Las ventas de antes no lo anotaban: salen sin descuento.
+- **Anular no borra ni cambia lo vendido**: la factura queda igual, con quién la anuló, cuándo, por qué y cuánto se
+  devolvió (`anulada`). Lo vendido vuelve al almacén a los mismos lotes (movimientos `anulacion`, de «vendido» al
+  almacén). Deja de contar en ventas, saldos, cobros, Clientes, Contabilidad, Rentabilidad, Dirección, el reporte
+  para la contadora y las cifras de la comisión progresiva (una sola regla: `vigente` y `invoiceBalance`). Si estaba
+  pagada, se anota que se devolvió el dinero y ese cobro sale de lo cobrado (la app no mueve dinero). Queda en la
+  auditoría. Solo Administración (`sale.void`) y solo ventas del almacén: una factura de una entrega se corrige con una
+  devolución, como siempre. En el registro, las anuladas se esconden salvo que se pidan, y nunca suman.
+- **Exportar**: CSV con una fila por producto vendido (la venta se repite en cada una), para la hoja de cálculo; PDF
+  apaisado con la misma tabla, los totales y un anexo con el resumen por producto (`tablePdf` acepta ahora una
+  segunda tabla).
+- **La colita, como el dibujo del mayorista**: el gancho que subía y se doblaba se cambió por un pellizco corto en el
+  centro de la punta y un penacho de tres puntas que se abre hacia fuera, del color de la capa con su luz y su sombra,
+  y con las rayas de la hoja torcida. Mide el 7 % del largo del tabaco (dentro del 6 al 8 % pedido) y no sube ni baja
+  más que el tabaco. Una sola forma en `src/domain/cabeza.ts` (`colitaMedidas`, `colitaContorno`, `colitaRadio`) para
+  la silueta, comparar y el 3D. Se dibuja detrás de la cabeza para que parezca salir de ella. En un tabaco tan largo
+  que la colita no entraría en el dibujo, el dibujo se agranda lo justo. En el 3D, anillos sobre el eje que se angostan
+  en el pellizco y se abren en tres lóbulos un poco torcidos; gira con el tabaco.
+

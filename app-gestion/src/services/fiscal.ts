@@ -9,6 +9,7 @@ import { fmtDate } from '../lib/time';
 import { type Ctx, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
 import { loadMarketIndex } from './markets';
 import { loadStoreForActor, scopedStores } from './stores';
+import { vigente } from '../domain/invoices';
 
 /** Tamaño máximo de un PDF de documento (las fotos se comprimen antes). */
 export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
@@ -176,7 +177,7 @@ export async function accountantReport(ctx: Ctx, range: { from: IsoDate; to: Iso
   const [stores, reports, invoices, idx, settings] = await Promise.all([
     ctx.repo.stores.all(),
     ctx.repo.salesReports.all(),
-    ctx.repo.invoices.all(),
+    ctx.repo.invoices.all().then((l) => l.filter(vigente)),
     loadMarketIndex(ctx),
     ctx.repo.settings.get('settings'),
   ]);

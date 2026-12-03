@@ -2,7 +2,7 @@
 // dibujado en un canvas (sin three.js: pesa unos pocos KB y se baja solo al tocar el botón).
 // Se gira arrastrando, se acerca con dos dedos o con la rueda. Gira solo hasta que lo tocan.
 import { useEffect, useRef, useState } from 'react';
-import { type HeadShape, colitaPunto, colitaTramos, headTaper } from '../../domain/cabeza';
+import { type HeadShape, colitaMedidas, colitaRadio, headTaper } from '../../domain/cabeza';
 
 type RGB = [number, number, number];
 
@@ -44,36 +44,23 @@ function radiusAt(x: number, L: number, R: number, taper: number): number {
   return R * Math.sqrt(Math.max(0, 1 - t * t));
 }
 
-type V3 = [number, number, number];
-
-const unit = (v: V3): V3 => {
-  const n = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / n, v[1] / n, v[2] / n];
-};
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-
 /**
- * La colita en 3D: un tubito fino que sigue la misma curva que la silueta 2D (`colitaTramos`), sale
- * de la punta de la cabeza (x = L) y se va afinando. Devuelve, para cada punto de la curva, el
- * centro, el radio y dos direcciones perpendiculares para armar el anillo del tubo.
+ * La colita en 3D, como en el dibujo: sobre el eje del tabaco, desde un poco adentro de la cabeza
+ * (x = L), un pellizco corto y un penacho que se abre en tres puntas. Son anillos a lo largo del eje
+ * con el medio ancho de `colitaRadio` (las mismas medidas que la silueta 2D); en el penacho cada
+ * anillo se abre en tres lóbulos que giran un poco a lo largo (la hoja torcida). Gira con el tabaco.
  */
-function colitaTubo(L: number, R: number): { c: V3; rr: number; n: V3; b: V3; s: number }[] {
-  const tramos = colitaTramos(R);
-  const NS = 36;
-  const pts: V3[] = Array.from({ length: NS + 1 }, (_, i) => {
+function colitaAnillos(L: number, R: number): { x: number; s: number; radio: (t: number) => number }[] {
+  const { largo: T, xCuello } = colitaMedidas(L, R);
+  const x0 = -Math.min(0.04, R * 0.12);
+  const NS = 20;
+  return Array.from({ length: NS + 1 }, (_, i) => {
     const s = i / NS;
-    const [x, y] = colitaPunto(tramos, s);
-    // Un poco hacia un lado y hacia el otro: torcida, no plana.
-    return [L + x, y, 0.05 * Math.sin(s * Math.PI * 1.5)];
-  });
-  const tubeR = Math.max(0.03, R * 0.1);
-  return pts.map((c, i) => {
-    const a = pts[Math.max(0, i - 1)]!;
-    const z = pts[Math.min(NS, i + 1)]!;
-    const t = unit([z[0] - a[0], z[1] - a[1], z[2] - a[2]]);
-    const n = unit(cross(t, [0, 0, 1]));
-    const b = cross(t, n);
-    return { c, rr: tubeR * (1 - 0.4 * (i / NS)), n, b, s: i / NS };
+    const x = x0 + (T - x0) * s;
+    const ancho = colitaRadio(L, R, Math.max(0, x));
+    const abierto = x <= xCuello ? 0 : Math.min(1, (x - xCuello) / (T - xCuello));
+    const giro = s * 1.3;
+    return { x: L + x, s, radio: (t: number) => ancho * (1 + 0.45 * abierto * Math.cos(3 * (t + giro))) };
   });
 }
 
@@ -95,7 +82,7 @@ export function Cigar3D({ lengthIn, ringGauge, shade, vitola, head, label }: { l
     const L = lengthIn;
     const R = ringGauge / 64 / 2;
     const taper = headTaper(head, vitola);
-    const tubo = head === 'colita' ? colitaTubo(L, R) : [];
+    const anillos = head === 'colita' ? colitaAnillos(L, R) : [];
     const bandStart = L - (taper ? taper + 0.55 : 1.15);
     const bandEnd = bandStart + 0.48;
     const NX = 72;
@@ -175,37 +162,44 @@ export function Cigar3D({ lengthIn, ringGauge, shade, vitola, head, label }: { l
           quads.push({ pts: [p1, p2, p3, p4].map((pt) => [pt[0], pt[1]] as [number, number]), depth: (p1[2] + p2[2] + p3[2] + p4[2]) / 4, color: toHex(c) });
         }
       }
-      // La colita: anillos de 8 lados a lo largo de la curva, de la capa y un poco más oscura, con
-      // una raya en espiral que la hace ver torcida.
-      const NR = 8;
-      for (let i = 0; i + 1 < tubo.length; i++) {
-        const A = tubo[i]!;
-        const B = tubo[i + 1]!;
+      // La colita: entre cada par de anillos, una banda de caras de la capa, un poco más oscura,
+      // con la raya en espiral de la hoja torcida. Al final, el penacho abierto se cierra con su
+      // fondo más oscuro (se ve si se mira de frente a la cabeza).
+      const NR = 18;
+      for (let i = 0; i + 1 < anillos.length; i++) {
+        const A = anillos[i]!;
+        const B = anillos[i + 1]!;
         for (let j = 0; j < NR; j++) {
           const ta = (j / NR) * Math.PI * 2;
           const tb = ((j + 1) / NR) * Math.PI * 2;
           const tm = (ta + tb) / 2;
-          const ring = (P: typeof A, t: number): V3 => [
-            P.c[0] + P.rr * (Math.cos(t) * P.n[0] + Math.sin(t) * P.b[0]),
-            P.c[1] + P.rr * (Math.cos(t) * P.n[1] + Math.sin(t) * P.b[1]),
-            P.c[2] + P.rr * (Math.cos(t) * P.n[2] + Math.sin(t) * P.b[2]),
-          ];
-          const nn = rotN(
-            Math.cos(tm) * A.n[0] + Math.sin(tm) * A.b[0],
-            Math.cos(tm) * A.n[1] + Math.sin(tm) * A.b[1],
-            Math.cos(tm) * A.n[2] + Math.sin(tm) * A.b[2],
-          );
+          const punto = (P: typeof A, t: number) => project(P.x, P.radio(t) * Math.cos(t), P.radio(t) * Math.sin(t));
+          // Normal: hacia afuera, inclinada según se angosta o se abre a lo largo.
+          const slope = (A.radio(tm) - B.radio(tm)) / Math.max(1e-6, B.x - A.x);
+          const n = rotN(slope, Math.cos(tm), Math.sin(tm));
+          const len = Math.hypot(n[0], n[1], n[2]);
+          const nn: [number, number, number] = [n[0] / len, n[1] / len, n[2] / len];
           if (nn[2] > 0.25) continue;
-          const corners = [ring(A, ta), ring(B, ta), ring(B, tb), ring(A, tb)].map((q) => project(q[0], q[1], q[2]));
+          const corners = [punto(A, ta), punto(B, ta), punto(B, tb), punto(A, tb)];
           const diffuse = Math.max(0, nn[0] * light[0]! + nn[1] * light[1]! - nn[2] * light[2]!);
-          const twist = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(tm * 2 + A.s * 18));
-          const k = (0.32 + 0.78 * diffuse) * twist * 0.8;
+          const twist = 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(tm * 3 + A.s * 14));
+          const k = (0.32 + 0.78 * diffuse) * twist * 0.86;
           const c = base.map((ch) => Math.round(Math.min(255, ch * k + 255 * diffuse ** 18 * 0.25)));
-          quads.push({
-            pts: corners.map((pt) => [pt[0], pt[1]] as [number, number]),
-            depth: corners.reduce((sum, pt) => sum + pt[2], 0) / 4,
-            color: toHex(c),
-          });
+          quads.push({ pts: corners.map((pt) => [pt[0], pt[1]] as [number, number]), depth: corners.reduce((sum, pt) => sum + pt[2], 0) / 4, color: toHex(c) });
+        }
+      }
+      const fin = anillos[anillos.length - 1];
+      if (fin && rotN(1, 0, 0)[2] < 0) {
+        const borde = Array.from({ length: NR }, (_, j) => {
+          const t = (j / NR) * Math.PI * 2;
+          return project(fin.x, fin.radio(t) * Math.cos(t), fin.radio(t) * Math.sin(t));
+        });
+        const fondo = toHex(base.map((ch) => ch * 0.5));
+        for (let j = 0; j < NR; j++) {
+          const a = borde[j]!;
+          const b2 = borde[(j + 1) % NR]!;
+          const centro = project(fin.x - 0.02, 0, 0);
+          quads.push({ pts: [[centro[0], centro[1]], [a[0], a[1]], [b2[0], b2[1]], [centro[0], centro[1]]], depth: (a[2] + b2[2] + centro[2] * 2) / 4, color: fondo });
         }
       }
       // El pie (la boca cortada): un disco más oscuro.

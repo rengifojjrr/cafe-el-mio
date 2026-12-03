@@ -49,6 +49,7 @@ export const MOVEMENT_LABEL: Record<MovementType, string> = {
   venta_reportada: 'Venta reportada',
   devolucion: 'Devolución',
   venta_firme: 'Venta en firme',
+  anulacion: 'Venta anulada (vuelve al almacén)',
   inventario_inicial: 'Inventario inicial (importado)',
   merma: 'Merma',
   ajuste: 'Ajuste',

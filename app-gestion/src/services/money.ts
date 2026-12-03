@@ -2,7 +2,7 @@
 // (efectivo, cheque, Zelle o transferencia, con su referencia).
 import { z } from 'zod';
 import type { Commission, CommissionPayout, Invoice, Payment, PaymentMethod, Product, SalesReport, Settlement, Store, User } from '../data/types';
-import { invoiceBalance, isInvoiceOverdue } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { comisionNoCuadra } from '../domain/revisar-comisiones';
 import {
   type AgingBucket,
@@ -96,7 +96,7 @@ export interface StoreAccount {
 export async function storeAccounts(ctx: Ctx): Promise<StoreAccount[]> {
   guard(ctx, 'settlement.read');
   const stores = await scopedStores(ctx);
-  const [settlements, reports, settings, invoices] = await Promise.all([ctx.repo.settlements.all(), ctx.repo.salesReports.all(), getSettings(ctx), ctx.repo.invoices.all()]);
+  const [settlements, reports, settings, invoices] = await Promise.all([ctx.repo.settlements.all(), ctx.repo.salesReports.all(), getSettings(ctx), ctx.repo.invoices.all().then((l) => l.filter(vigente))]);
   const now = ctx.now();
   return stores
     .filter((s) => s.status !== 'prospecto' && s.status !== 'contrato_enviado')

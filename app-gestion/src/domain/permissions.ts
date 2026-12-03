@@ -78,6 +78,8 @@ export type Action =
   // Ronda 3 · venta en firme y precios
   | 'invoice.read'
   | 'sale.quick'
+  /** Ronda 7: anular una venta del almacén (deja rastro: quién, cuándo y por qué). */
+  | 'sale.void'
   | 'order.phone'
   | 'store.terms'
   | 'pricelist.read'
@@ -145,6 +147,8 @@ const WRITE: ReadonlySet<Action> = new Set<Action>([
   'order.phone',
   'store.terms',
   'pricelist.manage',
+  // Ronda 7
+  'sale.void',
 ]);
 
 export function isWrite(action: Action): boolean {
@@ -189,6 +193,8 @@ const ADMIN_ONLY: ReadonlySet<Action> = new Set<Action>([
   'store.terms',
   'pricelist.read',
   'pricelist.manage',
+  // Ronda 7: anular una venta del almacén.
+  'sale.void',
 ]);
 
 /** Lo que cada rol puede hacer sin mirar el recurso. */
@@ -315,6 +321,7 @@ const ACTION_TEXT: Partial<Record<Action, string>> = {
   // Ronda 3 · venta en firme y precios
   'invoice.read': 'ver estas facturas',
   'sale.quick': 'registrar ventas rápidas',
+  'sale.void': 'anular ventas del almacén',
   'order.phone': 'tomar pedidos por teléfono o pegados',
   'store.terms': 'cambiar cómo compra el local',
   'pricelist.read': 'ver las listas de precios',

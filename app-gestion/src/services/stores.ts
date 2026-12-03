@@ -7,7 +7,7 @@ import { vendedorDelLocal } from '../domain/equipo';
 import { capasDelLocal, importeDeCapas, precioDelLocal, valorDeCapas } from '../domain/precios-local';
 import { DEFAULT_PERMIT_ISSUER, normalizeEin } from '../domain/fiscal';
 import { pointInMarket } from '../domain/markets';
-import { invoiceBalance, isInvoiceOverdue } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { WAREHOUSE, storeLoc } from '../domain/ledger';
 import { settlementBalance } from '../domain/money-rules';
 import { can } from '../domain/permissions';
@@ -88,7 +88,7 @@ export async function listStores(ctx: Ctx): Promise<StoreView[]> {
     ctx.repo.settlements.all(),
     ctx.repo.reorders.all(),
     ctx.repo.contracts.all(),
-    ctx.repo.invoices.all(),
+    ctx.repo.invoices.all().then((l) => l.filter(vigente)),
   ]);
   const now = ctx.now();
   const usersById = new Map(users.map((u) => [u.id, u]));
@@ -618,7 +618,7 @@ export async function storeDebt(ctx: Ctx, storeId: string): Promise<StoreDebt> {
     ctx.repo.settlements.where('storeId', storeId),
     ctx.repo.salesReports.where('storeId', storeId),
     ctx.repo.settings.get('settings'),
-    ctx.repo.invoices.where('storeId', storeId),
+    ctx.repo.invoices.where('storeId', storeId).then((l) => l.filter(vigente)),
   ]);
   const now = ctx.now();
   const open = settlements.filter((s) => settlementBalance(s) > 0);

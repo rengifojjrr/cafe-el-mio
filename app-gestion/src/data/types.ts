@@ -182,6 +182,8 @@ export type MovementType =
   | 'ajuste'
   /** Venta en firme (mayoreo): del almacén a vendido. */
   | 'venta_firme'
+  /** Una venta del almacén anulada: lo vendido vuelve al almacén (de vendido al almacén, lote por lote). */
+  | 'anulacion'
   /** Inventario inicial cargado al importar productos. */
   | 'inventario_inicial';
 
@@ -789,6 +791,12 @@ export interface InvoiceLine {
   qty: number;
   /** Precio por unidad o por caja, según `pack`. */
   unitPrice: number;
+  /**
+   * El precio sin descuento, si se cobró menos (hoy, el precio «desde N cajas» de la lista). La
+   * diferencia por la cantidad es el descuento de la línea. Sin esto: no hubo descuento (o la venta
+   * es de antes de la ronda 7, cuando no se anotaba).
+   */
+  precioSinDescuento?: number;
   amount: number;
   /** Costo por lote (COGS). */
   cost: number;
@@ -824,6 +832,12 @@ export interface Invoice extends Entity {
   edadComprobada?: boolean;
   createdBy: string;
   paidAt?: IsoDateTime;
+  /**
+   * Anulada (ventas del almacén): quién, cuándo y por qué. La factura no se cambia ni se borra: deja
+   * de contar en ventas, saldos y cobros, y lo vendido vuelve al almacén. Si estaba pagada, se anota
+   * que se devolvió el dinero (la app no mueve dinero).
+   */
+  anulada?: { at: IsoDateTime; by: string; byName: string; motivo: string; devuelto: number };
 }
 
 /** Trazabilidad: una caja con su número propio, de qué importación y bulto viene y a dónde fue. */

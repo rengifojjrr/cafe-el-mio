@@ -27,8 +27,15 @@ export function invoiceTotals(
   return { subtotal, taxPercent: pct, tax, total: round2(subtotal + tax) };
 }
 
-export function invoiceBalance(inv: Pick<Invoice, 'total' | 'paid'>): number {
+/** Lo que falta pagar. Una factura anulada no debe nada. */
+export function invoiceBalance(inv: Pick<Invoice, 'total' | 'paid'> & { anulada?: unknown }): number {
+  if (inv.anulada) return 0;
   return Math.max(0, round2(inv.total - inv.paid));
+}
+
+/** Una factura que cuenta: no anulada. Las anuladas no entran en ventas, saldos, cobros ni comisiones. */
+export function vigente(inv: { anulada?: unknown }): boolean {
+  return !inv.anulada;
 }
 
 export function invoiceStatus(total: number, paid: number): Invoice['status'] {
@@ -36,7 +43,7 @@ export function invoiceStatus(total: number, paid: number): Invoice['status'] {
 }
 
 /** Vencida: queda saldo y ya pasó el día de pago. */
-export function isInvoiceOverdue(inv: Pick<Invoice, 'total' | 'paid' | 'dueOn'>, now: Date): boolean {
+export function isInvoiceOverdue(inv: Pick<Invoice, 'total' | 'paid' | 'dueOn'> & { anulada?: unknown }, now: Date): boolean {
   return invoiceBalance(inv) > 0 && daysBetween(inv.dueOn as IsoDate, now) > 0;
 }
 

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { DeliveryItem, Commission, CommissionRule, Invoice, InvoiceLine, InvoiceOrigin, Movement, Payment, PaymentMethod, Product, SalePack, Store } from '../data/types';
 import { type ClaseCliente, claseDe, esLocal } from '../domain/clientes';
 import { ComplianceError, firmSaleCheck, pideEdad, supplyCheck } from '../domain/compliance';
-import { creditDaysFor, creditText, hasValidResaleCert, invoiceBalance, invoiceCommissions, invoiceDueOn, invoiceStatus, invoiceTotals, isInvoiceOverdue } from '../domain/invoices';
+import { creditDaysFor, creditText, hasValidResaleCert, invoiceBalance, invoiceCommissions, invoiceDueOn, invoiceStatus, invoiceTotals, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { WAREHOUSE, allocate } from '../domain/ledger';
 import { type AgingBucket, agingBucket } from '../domain/money-rules';
 import { baseQty, priceForStore } from '../domain/pricing';
@@ -118,6 +118,9 @@ export async function writeFirmInvoice(
     // Si la entrega ya traía su precio (fijado al prepararla), se factura a ese.
     const fijo = args.preciosFijos?.get(p.id);
     const quote = fijo ? precioFijado(fijo, it.pack, it.packQty) : priceForStore(p, store, list, { pack: it.pack, qty: it.packQty });
+    // El precio sin descuento (el de una sola caja, sin el «desde N cajas»): si se cobró menos, la
+    // diferencia es el descuento de la línea y queda anotada (ventas del almacén).
+    const regular = fijo ? precioFijado(fijo, it.pack, 1).price : priceForStore(p, store, list, { pack: it.pack, qty: 1 }).price;
     const parts = allocate(snap.balances, snap.lotsById, WAREHOUSE, p.id, qty, p.name);
     let cost = 0;
     const lots: InvoiceLine['lots'] = [];
@@ -143,7 +146,18 @@ export async function writeFirmInvoice(
       await ctx.repo.movements.put(mv);
       snap.balances.apply(mv);
     }
-    lines.push({ productId: p.id, name: p.name, pack: it.pack, packQty: it.packQty, qty, unitPrice: quote.price, amount: round2(quote.price * it.packQty), cost: round2(cost), lots });
+    lines.push({
+      productId: p.id,
+      name: p.name,
+      pack: it.pack,
+      packQty: it.packQty,
+      qty,
+      unitPrice: quote.price,
+      ...(regular > quote.price + 0.004 ? { precioSinDescuento: round2(regular) } : {}),
+      amount: round2(quote.price * it.packQty),
+      cost: round2(cost),
+      lots,
+    });
   }
   if (lines.length === 0) throw new ValidationError('Agrega al menos un producto.');
   const withoutResaleCert = !hasValidResaleCert(store, now);
@@ -317,7 +331,7 @@ export interface QuickStore {
  */
 export async function quickSaleStores(ctx: Ctx, purpose: 'venta' | 'pedido' = 'venta'): Promise<QuickStore[]> {
   guard(ctx, purpose === 'venta' ? 'sale.quick' : 'order.phone');
-  const [stores, invoices, deliveries] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all(), ctx.repo.deliveries.all()]);
+  const [stores, invoices, deliveries] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all().then((l) => l.filter(vigente)), ctx.repo.deliveries.all()]);
   const now = ctx.now();
   const since = addDays(now, -90);
   const activity = new Map<string, { lastAt: string; count: number }>();
@@ -364,7 +378,7 @@ export async function quickSaleProducts(ctx: Ctx, storeId: string | null, purpos
   guard(ctx, purpose === 'venta' ? 'sale.quick' : 'order.phone');
   const [snap, invoices, settings, store] = await Promise.all([
     loadInventory(ctx),
-    ctx.repo.invoices.all(),
+    ctx.repo.invoices.all().then((l) => l.filter(vigente)),
     getSettings(ctx),
     storeId ? ctx.repo.stores.get(storeId) : Promise.resolve(undefined),
   ]);

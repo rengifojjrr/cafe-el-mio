@@ -22,8 +22,10 @@ const SCREENS: Record<string, string[]> = {
     '/tabaco/pegar-pedido',
     '/tabaco/ajustes/precios',
     '/tabaco/locales/t-loc_f0001',
+    // Ronda 7
+    '/tabaco/ventas-almacen',
   ],
-  'tabaco:seller': ['/tabaco', '/tabaco/locales', '/tabaco/pedidos', '/tabaco/comisiones', '/tabaco/contratos'],
+  'tabaco:seller': ['/tabaco', '/tabaco/locales', '/tabaco/pedidos', '/tabaco/comisiones', '/tabaco/contratos', '/tabaco/ventas-almacen'],
   'tabaco:store': ['/tabaco', '/tabaco/catalogo', '/tabaco/cuentas', '/tabaco/entregas', '/tabaco/contratos'],
 };
 

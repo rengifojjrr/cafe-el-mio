@@ -235,3 +235,22 @@ Datos que faltan o que se pusieron de ejemplo. Nada de esto bloquea la demo.
   «Al día» y cierre su sesión.
 - **Probarlo con un teléfono de vendedor de verdad**: está probado con un servidor de mentira con las mismas reglas,
   en el navegador y con 36 comprobaciones SQL en el servidor de verdad, no con dos teléfonos.
+
+## Ronda 7: ventas del almacén y colita (3 de diciembre de 2026)
+
+- **Descuento a mano en la venta rápida: no existe.** El registro muestra el descuento por volumen («desde N cajas»),
+  que es el único que aplica la app. Si en el mostrador se hacen rebajas a mano, hay que decidir cómo (por línea o al
+  total, si hace falta un permiso, si puede quedar por debajo del precio base) antes de agregarlo.
+- **Las ventas de antes de esta ronda no anotaban el descuento**: salen con descuento 0 aunque hayan tenido precio por
+  volumen.
+- **Anular solo las ventas del almacén.** Una factura de una entrega en firme se corrige con una devolución, como hasta
+  ahora. Si se quiere anular también esas, hay que decidir qué pasa con la entrega firmada y con la comisión.
+- **El dinero de una venta anulada**: la app anota que se devolvió todo lo cobrado. Si se devolvió solo una parte o se
+  dejó a favor del cliente, hoy no se puede anotar así.
+- **Un local con cuenta no recibe aviso cuando se le anula una venta**: la ve marcada como anulada en sus cuentas.
+- **«El dueño»**: se entendió como Administración (la cuenta del dueño). Dirección (los socios) la ve en solo mirar con
+  «Ver como…» → Administración; si los socios necesitan verla directo en su pantalla, se agrega.
+- **La colita**: está hecha con la descripción y el dibujo que mandó el mayorista; conviene que la vea en el teléfono
+  (Catálogo → un Behike) y diga si el penacho debe ser más corto, más abierto o de dos puntas en vez de tres: son
+  números en `src/domain/cabeza.ts`.
+

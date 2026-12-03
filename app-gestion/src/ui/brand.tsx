@@ -2,7 +2,7 @@
 // de su capa y su anilla) y las marcas de Tabaco y de Café El Mío.
 import { useId } from 'react';
 import type { LineId } from '../data/types';
-import { type HeadShape, colitaSvg, headShape, headTaper } from '../domain/cabeza';
+import { COLITA_PROPORCION, type HeadShape, colitaPlieguesSvg, colitaSvg, headShape, headTaper } from '../domain/cabeza';
 import { marca } from '../lib/assets';
 
 const PX_PER_IN = 40;
@@ -20,15 +20,25 @@ export function fmtRing(ring: number): string {
 }
 
 /**
- * La colita (el rabito de hoja torcida de la cabeza): un trazo de la misma capa, un poco más oscuro,
- * con una raya fina que lo hace ver torcido. `d` es el camino que da `colitaSvg`.
+ * La colita (el nudito de hoja torcida en el centro de la punta, con su penacho): el contorno lleno
+ * de la misma capa, con la luz y la sombra del cuerpo (de arriba hacia abajo si el tabaco está
+ * acostado, de un lado al otro si está de pie), un borde fino más oscuro para que se lea en la
+ * miniatura y las rayas de la hoja torcida. `d` y `pliegues` salen de `colitaSvg` y `colitaPlieguesSvg`.
  */
-export function ColitaTrazo({ d, shade, grosor }: { d: string; shade: string; grosor: number }) {
+export function ColitaDibujo({ d, pliegues, shade, borde, dePie = false }: { d: string; pliegues: string; shade: string; borde: number; dePie?: boolean }) {
+  const uid = useId().replace(/:/g, '');
   return (
-    <g data-parte="colita" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} style={{ stroke: `var(--capa-${shade}, var(--capa-colorado))` }} strokeWidth={grosor} />
-      <path d={d} style={{ stroke: 'var(--capa-veta)' }} strokeWidth={grosor} />
-      <path d={d} style={{ stroke: 'var(--capa-veta)' }} strokeWidth={grosor * 0.38} strokeDasharray={`${grosor * 0.55} ${grosor * 0.75}`} />
+    <g data-parte="colita">
+      <defs>
+        <linearGradient id={`colita-${uid}`} x1="0" y1="0" x2={dePie ? '1' : '0'} y2={dePie ? '0' : '1'}>
+          <stop offset="0" style={{ stopColor: 'var(--capa-brillo)' }} />
+          <stop offset="0.4" style={{ stopColor: 'var(--capa-brillo)', stopOpacity: 0 }} />
+          <stop offset="1" style={{ stopColor: 'var(--capa-veta)' }} />
+        </linearGradient>
+      </defs>
+      <path d={d} style={{ fill: `var(--capa-${shade}, var(--capa-colorado))`, stroke: 'var(--capa-veta)' }} strokeWidth={borde} strokeLinejoin="round" />
+      <path d={d} fill={`url(#colita-${uid})`} />
+      <path d={pliegues} fill="none" style={{ stroke: 'var(--capa-veta)' }} strokeWidth={borde} strokeLinecap="round" />
     </g>
   );
 }
@@ -59,17 +69,21 @@ export function CigarSilhouette({
   const L = Math.max(3, Math.min(lengthIn, maxIn)) * PX_PER_IN;
   const D = Math.max(20, Math.min(ringGauge, 70)) / 64 * PX_PER_IN;
   const pad = 14;
-  const width = maxIn * PX_PER_IN + pad * 2;
+  const cabeza = head ?? headShape({ attrs: { vitola } });
+  // La colita sobresale de la cabeza (no cuenta en el largo): si no entra en el margen, se agranda el dibujo.
+  const sobra = cabeza === 'colita' ? COLITA_PROPORCION * L + 2 : 0;
+  const width = maxIn * PX_PER_IN + pad * 2 + Math.max(0, L + sobra - maxIn * PX_PER_IN - pad);
   const top = 18;
   const height = top + D + (ruler ? 34 : 14);
   const cy = top + D / 2;
   const x0 = pad;
   const x1 = pad + L;
   const r = D / 2;
-  const cabeza = head ?? headShape({ attrs: { vitola } });
   const taper = headTaper(cabeza, vitola) * PX_PER_IN;
-  // La colita sale del centro de la cabeza y se enrosca hacia arriba (no cuenta en el largo).
-  const colita = cabeza === 'colita' ? colitaSvg(r / PX_PER_IN, (x, y) => [x1 + x * PX_PER_IN, cy - y * PX_PER_IN]) : '';
+  // La colita: en el centro de la punta, sobre el eje del tabaco (no sube ni se dobla).
+  const enPantalla = (x: number, y: number): [number, number] => [x1 + x * PX_PER_IN, cy - y * PX_PER_IN];
+  const colita = cabeza === 'colita' ? colitaSvg(L / PX_PER_IN, r / PX_PER_IN, enPantalla) : '';
+  const pliegues = cabeza === 'colita' ? colitaPlieguesSvg(L / PX_PER_IN, r / PX_PER_IN, enPantalla) : '';
   // Cuerpo: pie plano a la izquierda, cabeza redonda (o en punta) a la derecha.
   const body = taper
     ? `M${x0} ${top} H${x1 - taper} C${x1 - taper * 0.35} ${top}, ${x1} ${cy - r * 0.32}, ${x1} ${cy} C${x1} ${cy + r * 0.32}, ${x1 - taper * 0.35} ${top + D}, ${x1 - taper} ${top + D} H${x0} Z`
@@ -101,7 +115,9 @@ export function CigarSilhouette({
           <path d={body} />
         </clipPath>
       </defs>
-      <path d={body} style={{ fill: `var(--capa-${shade}, var(--capa-colorado))` }} />
+      {/* La colita va detrás: la cabeza tapa donde nace y parece salir de ella. */}
+      {colita ? <ColitaDibujo d={colita} pliegues={pliegues} shade={shade} borde={Math.max(0.9, D * 0.035)} /> : null}
+      <path d={body} data-parte="cuerpo" style={{ fill: `var(--capa-${shade}, var(--capa-colorado))` }} />
       <g clipPath={`url(#clip-${uid})`}>
         {veins.map((vx) => (
           <path key={vx} d={`M${vx} ${top} q8 ${D * 0.5} 2 ${D}`} style={{ stroke: 'var(--capa-veta)' }} strokeWidth="1" fill="none" />
@@ -111,7 +127,6 @@ export function CigarSilhouette({
         <rect x={bandX + bandW * 0.36} y={top - 1} width={bandW * 0.28} height={D + 2} style={{ fill: 'var(--anilla-tinta)' }} opacity="0.55" />
       </g>
       <ellipse cx={x0} cy={cy} rx={3} ry={r} style={{ fill: 'var(--capa-veta)' }} />
-      {colita ? <ColitaTrazo d={colita} shade={shade} grosor={Math.max(3.4, D * 0.13)} /> : null}
       {ruler ? (
         <g style={{ color: 'var(--faint)' }}>
           <line x1={pad} x2={pad + maxIn * PX_PER_IN} y1={top + D + 12} y2={top + D + 12} stroke="currentColor" strokeWidth="1" />

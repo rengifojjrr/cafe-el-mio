@@ -1,6 +1,6 @@
 // Facturas de venta en firme: su estado, la fila de una lista, el detalle con el PDF (factura o
 // recibo), compartirlo (WhatsApp, correo o el menú del teléfono) y registrar un pago (solo el apunte).
-import { Download, FileText, HandCoins, Mail, MessageCircle, Share2 } from 'lucide-react';
+import { Ban, Download, FileText, HandCoins, Mail, MessageCircle, Share2 } from 'lucide-react';
 import { CLASE_LABEL } from '../../domain/clientes';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { PaymentMethod } from '../../data/types';
@@ -15,7 +15,8 @@ import { Button, Money, NumberInput, Pill, SelectInput, Sheet, TextInput } from 
 import { errorText, useAction, useToast } from '../../ui/toast';
 import { Facts, METHOD_OPTIONS } from '../money/shared';
 
-export function InvoiceStatusPill({ inv }: { inv: Pick<InvoiceView, 'status' | 'overdue'> }) {
+export function InvoiceStatusPill({ inv }: { inv: Pick<InvoiceView, 'status' | 'overdue' | 'anulada'> }) {
+  if (inv.anulada) return <Pill tone="danger">Anulada</Pill>;
   if (inv.status === 'pagada') return <Pill tone="ok">Pagada</Pill>;
   if (inv.overdue) return <Pill tone="danger">Vencida</Pill>;
   if (inv.status === 'parcial') return <Pill tone="warn">Pago parcial</Pill>;
@@ -35,7 +36,7 @@ export function InvoiceItem({ inv, showStore, onOpen, onPay }: { inv: InvoiceVie
         </span>
         <span className="mt-0.5 block text-sm text-muted">
           {showStore ? `${inv.code} · ` : ''}
-          {fmtDate(inv.issuedAt)} · {inv.balance > 0 ? `vence el ${fmtDate(inv.dueOn)}` : 'pagada'} · {INVOICE_ORIGIN_LABEL[inv.origin]}
+          {fmtDate(inv.issuedAt)} · {inv.anulada ? 'anulada' : inv.balance > 0 ? `vence el ${fmtDate(inv.dueOn)}` : 'pagada'} · {INVOICE_ORIGIN_LABEL[inv.origin]}
         </span>
       </button>
       <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
@@ -79,8 +80,13 @@ export function pdfData(doc: InvoiceDocument, line: string): InvoicePdfData {
           : 'Venta solo a mayores de 21 años, con identificación.',
     );
   }
+  if (inv.anulada) {
+    notes.unshift(
+      `ANULADA el ${fmtDate(inv.anulada.at)} por ${inv.anulada.byName}: ${inv.anulada.motivo}.${inv.anulada.devuelto > 0 ? ` Se devolvieron ${fmtMoney(inv.anulada.devuelto)}.` : ''} No vale como factura ni como recibo.`,
+    );
+  }
   return {
-    title: `${inv.balance > 0 ? 'Factura' : 'Factura y recibo'} ${inv.code}`,
+    title: `${inv.anulada ? 'Factura anulada' : inv.balance > 0 ? 'Factura' : 'Factura y recibo'} ${inv.code}`,
     company: doc.companyName,
     warehouse: doc.warehouseName,
     issued: fmtDate(inv.issuedAt),
@@ -155,8 +161,8 @@ export function InvoiceDocButtons({ invoiceId, code }: { invoiceId: string; code
   );
 }
 
-/** El detalle de una factura: lo que se llevó, los pagos y su PDF. */
-export function InvoiceSheet({ invoice, onClose, onPay }: { invoice: InvoiceView | null; onClose: () => void; onPay?: (inv: InvoiceView) => void }) {
+/** El detalle de una factura: lo que se llevó, los pagos y su PDF. `onAnular`: «Anular venta» (ventas del almacén). */
+export function InvoiceSheet({ invoice, onClose, onPay, onAnular }: { invoice: InvoiceView | null; onClose: () => void; onPay?: (inv: InvoiceView) => void; onAnular?: (inv: InvoiceView) => void }) {
   const inv = invoice;
   return (
     <Sheet open={Boolean(inv)} onClose={onClose} title={inv ? `Factura ${inv.code}` : 'Factura'} wide>
@@ -169,6 +175,17 @@ export function InvoiceSheet({ invoice, onClose, onPay }: { invoice: InvoiceView
             {inv.withoutResaleCert && inv.clase === 'local' ? <Pill tone="warn">Sin certificado de reventa</Pill> : null}
             {inv.edadComprobada ? <Pill tone="ok">Edad comprobada (21+)</Pill> : null}
           </div>
+          {inv.anulada ? (
+            <div className="rounded-2xl border border-danger p-3 text-sm" role="note" data-testid="anulacion">
+              <p className="font-bold text-danger">
+                Anulada el {fmtDateTime(inv.anulada.at)} por {inv.anulada.byName}
+              </p>
+              <p className="mt-1 text-ink">Motivo: {inv.anulada.motivo}</p>
+              <p className="mt-1 text-muted">
+                Lo vendido volvió al almacén.{inv.anulada.devuelto > 0 ? ` Se anotó que se devolvieron ${fmtMoney(inv.anulada.devuelto)}.` : ''} No cuenta en ventas, saldos ni cobros.
+              </p>
+            </div>
+          ) : null}
           <Facts
             items={[
               [inv.clase === 'local' ? 'Local' : CLASE_LABEL[inv.clase], inv.storeName],
@@ -223,6 +240,11 @@ export function InvoiceSheet({ invoice, onClose, onPay }: { invoice: InvoiceView
           {onPay && inv.balance > 0 ? (
             <Button variant="primary" icon={HandCoins} onClick={() => onPay(inv)}>
               Registrar pago
+            </Button>
+          ) : null}
+          {onAnular && !inv.anulada && inv.origin === 'venta_rapida' ? (
+            <Button variant="danger" icon={Ban} onClick={() => onAnular(inv)}>
+              Anular venta
             </Button>
           ) : null}
         </div>

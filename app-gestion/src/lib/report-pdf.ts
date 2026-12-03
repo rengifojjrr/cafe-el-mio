@@ -15,6 +15,8 @@ export interface TablePdfInput {
   columns: PdfColumn[];
   rows: string[][];
   totals?: string[];
+  /** Una segunda tabla al final, con sus propias columnas (por ejemplo, un resumen por producto). */
+  anexo?: { title: string; columns: PdfColumn[]; rows: string[][]; totals?: string[] };
   footnote?: string;
 }
 
@@ -51,19 +53,30 @@ export async function tablePdf(input: TablePdfInput): Promise<Uint8Array> {
   const size = 7.2;
   const rowH = 13;
   const gray = grayscale(0.45);
-  const totalW = input.columns.reduce((a, c) => a + c.width, 0);
-  const widths = input.columns.map((c) => ((W - 2 * M) * c.width) / totalW);
-  const xs = widths.map((_, i) => M + widths.slice(0, i).reduce((a, b) => a + b, 0));
+  // Las columnas de la tabla que se está dibujando (la principal o el anexo).
+  const layout = (columns: PdfColumn[]) => {
+    const totalW = columns.reduce((a, c) => a + c.width, 0);
+    const widths = columns.map((c) => ((W - 2 * M) * c.width) / totalW);
+    return { columns, widths, xs: widths.map((_, i) => M + widths.slice(0, i).reduce((a, b) => a + b, 0)) };
+  };
+  let tabla = layout(input.columns);
   let page = doc.addPage([W, H]);
   let y = H - M;
   let pageNo = 1;
 
   const cell = (text: string, i: number, font: PDFFont) => {
+    const { widths, xs, columns } = tabla;
     const w = widths[i]! - 6;
     const t = fit(font, text, size, w);
-    const align = input.columns[i]!.align ?? 'left';
+    const align = columns[i]!.align ?? 'left';
     const x = align === 'right' ? xs[i]! + widths[i]! - 3 - font.widthOfTextAtSize(t, size) : xs[i]! + 3;
     page.drawText(t, { x, y, size, font });
+  };
+  const columnHeader = () => {
+    tabla.columns.forEach((c, i) => cell(c.label, i, bold));
+    y -= 4;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6 });
+    y -= rowH - 4;
   };
   const header = () => {
     page.drawText(encodable(bold, input.title), { x: M, y: y - 14, size: 14, font: bold });
@@ -73,10 +86,7 @@ export async function tablePdf(input: TablePdfInput): Promise<Uint8Array> {
       y -= 12;
     }
     y -= 8;
-    input.columns.forEach((c, i) => cell(c.label, i, bold));
-    y -= 4;
-    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6 });
-    y -= rowH - 4;
+    columnHeader();
   };
   const footer = () => {
     page.drawText(`Página ${pageNo}`, { x: W - M - 40, y: M - 14, size: 8, font: regular, color: gray });
@@ -104,6 +114,38 @@ export async function tablePdf(input: TablePdfInput): Promise<Uint8Array> {
     page.drawLine({ start: { x: M, y: y + rowH - 3 }, end: { x: W - M, y: y + rowH - 3 }, thickness: 0.6 });
     input.totals.forEach((v, i) => cell(v, i, bold));
     y -= rowH;
+  }
+  if (input.anexo) {
+    const anexo = input.anexo;
+    const nuevaPagina = () => {
+      footer();
+      page = doc.addPage([W, H]);
+      pageNo += 1;
+      y = H - M - 4;
+    };
+    if (y < M + rowH * 5) nuevaPagina();
+    y -= 10;
+    page.drawText(encodable(bold, anexo.title), { x: M, y: y - 4, size: 11, font: bold });
+    y -= 18;
+    tabla = layout(anexo.columns);
+    columnHeader();
+    for (const row of anexo.rows) {
+      if (y < M + rowH * 2) {
+        nuevaPagina();
+        columnHeader();
+      }
+      row.forEach((v, i) => cell(v, i, regular));
+      y -= rowH;
+    }
+    if (anexo.totals) {
+      if (y < M + rowH * 3) {
+        nuevaPagina();
+        columnHeader();
+      }
+      page.drawLine({ start: { x: M, y: y + rowH - 3 }, end: { x: W - M, y: y + rowH - 3 }, thickness: 0.6 });
+      anexo.totals.forEach((v, i) => cell(v, i, bold));
+      y -= rowH;
+    }
   }
   if (input.footnote) {
     y -= 8;

@@ -14,6 +14,7 @@ import {
   resolveCommissionRule,
   schemeProblem,
 } from '../domain/commission-scheme';
+import { vigente } from '../domain/invoices';
 import { type Ctx, NotFoundError, ValidationError, audit, getSettings, guard, mutate } from './context';
 
 export interface SellerCommissionContext {
@@ -44,7 +45,7 @@ export async function sellerCommissionContext(ctx: Ctx, sellerId: string | null 
   const [stores, reports, invoices, products] = await Promise.all([
     ctx.repo.stores.all(),
     ctx.repo.salesReports.where('sellerId', seller.id),
-    ctx.repo.invoices.where('sellerId', seller.id),
+    ctx.repo.invoices.where('sellerId', seller.id).then((l) => l.filter(vigente)),
     ctx.repo.products.all(),
   ]);
   const pack = new Map(products.map((p) => [p.id, p.packSize]));

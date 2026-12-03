@@ -190,3 +190,15 @@ una línea real y empezar de nuevo.
 | Las personas y el mostrador con lo que compraron | Tabaco · Administración | Más → Clientes |
 | El precio por mazo según la medida | Tabaco · Administración | Ajustes → «Precio por mazo»; después Catálogo → nuevo tabaco de mazo 7 × 70 |
 
+## Ronda 7: ventas del almacén y la colita como el dibujo
+
+| Quiero ver | Cuenta | Dónde |
+|---|---|---|
+| El registro de las ventas del almacén (venta rápida), con filtros y totales | Tabaco · Administración | Más → «Ventas del almacén» (en la computadora, en el menú de la izquierda, debajo de «Venta rápida») |
+| Hoy, esta semana, este mes o unas fechas; por cliente, producto, vendedor o forma de pago | Tabaco · Administración | Ventas del almacén → «Hoy · Semana · Mes · Fechas» y «Más filtros» |
+| El detalle de una venta y su recibo en PDF | Tabaco · Administración | Ventas del almacén → toca una venta → «Factura en PDF» |
+| Exportar lo filtrado | Tabaco · Administración | Ventas del almacén → «Exportar CSV» o «Exportar PDF» (con el resumen por producto) |
+| Anular una venta (pide el motivo; queda quién, cuándo y por qué) | Tabaco · Administración | Ventas del almacén → la venta → «Anular venta» |
+| Lo que sus locales compraron en el almacén | Tabaco · Vendedor | Más → «Ventas del almacén» → «Fechas» (Gasolinera Doral 41) |
+| La colita nueva del Behike (pellizco y penacho, sin gancho) | Tabaco · Administración | Catálogo → «Nuevo producto» → De mazo, familia «Behike», Toro 6 × 52; también «Ver en 3D» y «Comparar» |
+

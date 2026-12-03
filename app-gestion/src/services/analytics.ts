@@ -1,7 +1,7 @@
 // Contabilidad por línea (nunca mezclada), rentabilidad, reportes y datos del mapa.
 import type { Invoice, Market, Product, Store } from '../data/types';
 import { CLASE_PLURAL, type ClaseCliente, claseDe, esLocal } from '../domain/clientes';
-import { invoiceBalance, isInvoiceOverdue } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { WAREHOUSE, storeLoc } from '../domain/ledger';
 import { aging, settlementBalance } from '../domain/money-rules';
 import { capasDelLocal, valorDeCapas } from '../domain/precios-local';
@@ -54,7 +54,21 @@ async function loadMoney(ctx: Ctx) {
     ctx.repo.unmetDemand.all(),
     ctx.repo.invoices.all(),
   ]);
-  return { reports, commissions, returns, settlements, payments, stores, users, zones, reorders, unmet, invoices };
+  // Una venta anulada no cuenta, y lo que se había cobrado de ella se devolvió.
+  const anuladas = new Set(invoices.filter((i) => !vigente(i)).map((i) => i.id));
+  return {
+    reports,
+    commissions,
+    returns,
+    settlements,
+    payments: payments.filter((p) => !p.invoiceId || !anuladas.has(p.invoiceId)),
+    stores,
+    users,
+    zones,
+    reorders,
+    unmet,
+    invoices: invoices.filter(vigente),
+  };
 }
 
 /** Estado de resultados por mes: ventas (en consignación y en firme), costo por lote, comisiones y mermas. */
@@ -575,7 +589,7 @@ export async function mapData(ctx: Ctx): Promise<MapData> {
     ctx.repo.warehouses.get('almacen'),
     ctx.repo.settlements.all(),
     loadMarketIndex(ctx),
-    ctx.repo.invoices.all(),
+    ctx.repo.invoices.all().then((l) => l.filter(vigente)),
   ]);
   const now = ctx.now();
   const since = addDays(now, -30);

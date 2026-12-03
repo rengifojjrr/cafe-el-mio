@@ -63,11 +63,18 @@ test('un Behike de mazo (Toro 6 × 52) lleva la colita en la ficha y en la lista
   await expect(toro).toHaveAttribute('data-cabeza', 'redonda');
   await expect(toro).not.toHaveAttribute('aria-label', /con colita/);
   await expect(miniatura(page, /^Ver Torpedo 6⅛ × 52$/)).toHaveAttribute('data-cabeza', 'punta');
-  // La colita se ve de verdad en la miniatura: sobresale de la cabeza, hacia arriba.
-  const caja = await behike.boundingBox();
+  // La colita se ve de verdad en la miniatura (ronda 7: como en el dibujo del mayorista): sale del
+  // centro de la cabeza sobre el eje, sobresale del 6 al 8 % del largo y no sube ni baja más que
+  // el tabaco (sin gancho).
+  const cuerpo = await behike.locator('[data-parte="cuerpo"]').boundingBox();
   const rabito = await behike.locator('[data-parte="colita"]').boundingBox();
-  expect(caja && rabito).toBeTruthy();
-  expect(rabito!.height).toBeGreaterThan(8);
+  expect(cuerpo && rabito).toBeTruthy();
+  const sobresale = rabito!.x + rabito!.width - (cuerpo!.x + cuerpo!.width);
+  expect(sobresale / cuerpo!.width).toBeGreaterThan(0.05);
+  expect(sobresale / cuerpo!.width).toBeLessThan(0.09);
+  expect(sobresale).toBeGreaterThan(4);
+  expect(rabito!.y).toBeGreaterThanOrEqual(cuerpo!.y - 1);
+  expect(rabito!.y + rabito!.height).toBeLessThanOrEqual(cuerpo!.y + cuerpo!.height + 1);
 });
 
 test.describe('captura para el cliente', () => {

@@ -108,6 +108,7 @@ const router = createHashRouter([
           { path: 'pedido-telefono', element: page(sales, 'PhoneOrderPage') },
           { path: 'pegar-pedido', element: page(sales, 'PasteOrderPage') },
           { path: 'clientes', element: page(sales, 'ClientesPage') },
+          { path: 'ventas-almacen', element: page(sales, 'VentasAlmacenPage') },
           { path: 'ajustes/precios', element: page(sales, 'PriceListsPage') },
           { path: 'cobros', element: page(money, 'CollectionsPage') },
           { path: 'cuentas', element: page(money, 'StoreAccountsPage') },

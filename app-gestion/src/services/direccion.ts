@@ -5,7 +5,7 @@ import { claseDe, esLocal } from '../domain/clientes';
 import { getLineRepo } from '../data';
 import { Balances } from '../domain/ledger';
 import { marketsOf, storeMarketId } from '../domain/markets';
-import { invoiceBalance, isInvoiceOverdue } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { isOverdue, settlementBalance } from '../domain/money-rules';
 import { ensure, type Actor } from '../domain/permissions';
 import { allocateRouteCost } from '../domain/routes';
@@ -56,7 +56,7 @@ export async function lineOverview(actor: Actor, line: LineId, now = new Date(),
     repo.zones.all(),
     repo.routes.all(),
     repo.deliveries.all(),
-    repo.invoices.all(),
+    repo.invoices.all().then((l) => l.filter(vigente)),
   ]);
   const markets = marketsOf(settings);
   const zonesById = new Map(zones.map((z) => [z.id, z]));

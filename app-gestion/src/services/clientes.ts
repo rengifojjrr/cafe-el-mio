@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import type { Invoice, Store } from '../data/types';
 import { CLASES, type ClaseCliente, ID_MOSTRADOR, NOMBRE_MOSTRADOR, claseDe, claveNombre, limpiarNombre } from '../domain/clientes';
-import { invoiceBalance } from '../domain/invoices';
+import { invoiceBalance, vigente } from '../domain/invoices';
 import { round2 } from '../lib/money';
 import { type Ctx, ForbiddenError, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
 
@@ -73,7 +73,7 @@ function compraPorCliente(invoices: readonly Invoice[]): Map<string, { compras: 
 export async function buscarPersonas(ctx: Ctx, texto: string, max = 6): Promise<{ sugerencias: PersonaSugerida[]; exacta?: PersonaSugerida }> {
   guard(ctx, 'invoice.read');
   soloAdministracion(ctx);
-  const [stores, invoices] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all()]);
+  const [stores, invoices] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all().then((l) => l.filter(vigente))]);
   const compras = compraPorCliente(invoices);
   const clave = claveNombre(texto);
   const todas = stores
@@ -173,7 +173,7 @@ export interface Clientes {
 export async function listarClientes(ctx: Ctx): Promise<Clientes> {
   guard(ctx, 'invoice.read');
   soloAdministracion(ctx);
-  const [stores, invoices] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all()]);
+  const [stores, invoices] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all().then((l) => l.filter(vigente))]);
   const porCliente = new Map<string, { compras: number; total: number; saldo: number; ultima: string }>();
   for (const i of invoices) {
     const cur = porCliente.get(i.storeId) ?? { compras: 0, total: 0, saldo: 0, ultima: '' };
