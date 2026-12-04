@@ -31,6 +31,9 @@ async function tocarMapa(page: Page) {
 /** Registra una tienda sin zona, con el vendedor elegido por Administración. */
 async function registrar(page: Page, info: TestInfo, t: { nombre: string; ciudad: string; zip: string; estado?: { buscar: string; elegir: string }; aviso?: string }) {
   await go(page, '/tabaco/locales/nuevo');
+  // El aviso de la tienda anterior, si sigue, se cierra (en el teléfono queda encima de la hoja de estados).
+  const aviso = page.getByRole('status').getByRole('button', { name: 'Cerrar aviso' });
+  while ((await aviso.count()) > 0) await aviso.first().click({ timeout: 2_000 }).catch(() => undefined);
   await page.getByLabel('Nombre de la tienda').fill(t.nombre);
   await page.getByLabel('Dirección').fill('100 Calle Prueba (dirección de ejemplo)');
   const estado = page.getByTestId('elegir-estado');
