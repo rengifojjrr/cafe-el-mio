@@ -111,7 +111,7 @@ for line in MAZOS.splitlines():
     typo = DESIGN_TYPO.get(sku) or {'big': f'{L} × {ring}', 'small': ' · '.join([x for x in [vit, wrapper, fmt] if x]) or 'Mazo'}
     out.append({'sku':sku,'category':'mazos','name':name,'storeName':name,'presentation':{'es':'Mazo','en':'Bundle'},
       'measure':f'{L} × {ring}','lengthLabel':L,'lengthIn':largo(L),'ring':ring,'vitola':vit,'wrapper':wrapper,'format':fmt,
-      'brands':[],'collection':None,'pieces':None,'priceCents':4000,'odooId':odoo[sku]['odooId'],'odooSlug':odoo[sku]['slugEs'],
+      'brands':[],'collection':None,'pieces':None,'priceCents':4000,
       'image':img,'imageSource':kind,'typo':typo,
       'featuredDesktop': FEATURED_DESKTOP.index(sku) if sku in FEATURED_DESKTOP else None,
       'featuredMobile': FEATURED_MOBILE.index(sku) if sku in FEATURED_MOBILE else None})
@@ -123,7 +123,7 @@ for sku,store,pes,pen,price,measure,vit,wrapper,brands,col,pieces in PREMIUM:
     typo = DESIGN_TYPO.get(sku) or {'big': measure or store, 'small': ' · '.join([x for x in [vit, wrapper] if x]) or 'Puros premium'}
     out.append({'sku':sku,'category':'premium','name':store,'storeName':store,'presentation':{'es':pes,'en':pen},
       'measure':measure,'lengthLabel':L,'lengthIn':largo(L) if L else None,'ring':ring,'vitola':vit,'wrapper':wrapper,'format':None,
-      'brands':brands,'collection':col,'pieces':pieces,'priceCents':price*100,'odooId':odoo[sku]['odooId'],'odooSlug':odoo[sku]['slugEs'],
+      'brands':brands,'collection':col,'pieces':pieces,'priceCents':price*100,
       'image':img,'imageSource':kind,'typo':typo,
       'featuredDesktop': FEATURED_DESKTOP.index(sku) if sku in FEATURED_DESKTOP else None,
       'featuredMobile': FEATURED_MOBILE.index(sku) if sku in FEATURED_MOBILE else None})

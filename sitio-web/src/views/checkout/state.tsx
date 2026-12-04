@@ -153,7 +153,8 @@ export function CheckoutProvider({ initialQuote, children }: { initialQuote: Quo
     const saved = readStore<Partial<CheckoutValues>>(FORM_STORE);
     if (saved) {
       // Un borrador guardado por la versión anterior puede traer la fecha de nacimiento: ya no se usa.
-      const { dob: _old, ...rest } = saved as Partial<CheckoutValues> & { dob?: unknown };
+      const rest: Partial<CheckoutValues> & { dob?: unknown } = { ...saved };
+      delete rest.dob;
       setValues((v) => ({ ...v, ...rest, ageConfirm: rest.ageConfirm === true }));
     }
     setReady(true);
@@ -316,7 +317,6 @@ export function CheckoutProvider({ initialQuote, children }: { initialQuote: Quo
           window.scrollTo({ top: 0 });
           break;
         case 'payment_unavailable':
-        case 'pricing_unavailable':
           setNotice({ kind: 'payment_unavailable' });
           break;
         default:

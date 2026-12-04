@@ -1,6 +1,7 @@
 // Antes de cada página:
-// 1) URLs actuales de Odoo (/es/shop, fichas /es/shop/<slug>-<id>, /es/inventary, /es/premium-brands,
-//    /es/contactus…) → su destino nuevo, con el mapa real ID → SKU del catálogo público.
+// 1) Direcciones de la tienda anterior en Odoo (/es/shop, fichas /es/shop/<slug>-<id>, /es/inventary,
+//    /es/premium-brands, /es/contactus…) → su destino nuevo, con el mapa ID → SKU guardado de aquella tienda.
+//    No llama a Odoo: así los enlaces viejos (Google, favoritos, mensajes) siguen funcionando sin él.
 // 2) Segmentos por idioma: /es/catalogo se sirve desde la carpeta interna /es/catalog; el segmento del
 //    otro idioma redirige al canónico (/es/catalog → /es/catalogo, /en/catalogo → /en/catalog).
 // 3) Acceso 21+: sin la confirmación de esta sesión, cualquier página del sitio lleva a /<lang>/acceso
@@ -26,7 +27,7 @@ function redirect(req: NextRequest, to: string, status = 308): NextResponse {
   return NextResponse.redirect(new URL(to, req.url), status);
 }
 
-/** Rutas antiguas de la tienda Odoo → destino nuevo (null si no es una ruta antigua). */
+/** Rutas de la tienda anterior (Odoo) → destino nuevo (null si no es una ruta antigua). */
 export function legacyTarget(path: string, search: URLSearchParams, fallbackLang: Lang): string | null {
   const m = /^\/(?:(es|en)(?:_[A-Z]{2})?\/)?(.*)$/.exec(path);
   if (!m) return null;

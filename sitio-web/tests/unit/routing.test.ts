@@ -25,7 +25,7 @@ describe('rutas por idioma', () => {
   });
 });
 
-describe('URLs actuales de Odoo', () => {
+describe('Direcciones de la tienda anterior (Odoo), sin llamar a Odoo', () => {
   const t = (p: string, s = '') => legacyTarget(p, new URLSearchParams(s), 'es');
   it('páginas', () => {
     expect(t('/es/shop')).toBe('/es/catalogo');

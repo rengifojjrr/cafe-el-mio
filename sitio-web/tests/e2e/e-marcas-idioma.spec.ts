@@ -96,7 +96,7 @@ test('E · enlaces de cabecera, pie y menú móvil sin rotos ni recursos externo
   expect(res.external).toEqual([]);
 });
 
-test('E · redirecciones de Odoo y 404', async ({ request }, info) => {
+test('E · direcciones de la tienda anterior y 404', async ({ request }, info) => {
   test.skip(isMobile(info), 'Comprobación de servidor: una vez basta.');
   const r1 = await request.get('/es/shop', { maxRedirects: 0 });
   expect(r1.status()).toBe(308);

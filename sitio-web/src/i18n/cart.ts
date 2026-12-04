@@ -41,9 +41,8 @@ const dict: Dict = {
     'Resumen del Pedido': 'Order Summary',
     'Subtotal:': 'Subtotal:',
     'antes de impuestos y envío': 'before taxes and shipping',
-    'La edad y el destino de envío se verifican al comprar; en producción, el pedido y el pago se confirman a través de':
-      'Age and shipping destination are verified at checkout; in production, the order and payment are confirmed through',
-    Odoo: 'Odoo',
+    'La edad y el destino de envío se verifican al comprar. No se cobra en línea: antes de entregar, confirmamos con usted el pedido y la forma de pago.':
+      'Age and shipping destination are verified at checkout. Nothing is charged online: before delivery, we confirm the order and the payment method with you.',
     'Continuar al envío': 'Continue to shipping',
     'Su cesta está vacía': 'Your cart is empty',
     'Explore el catálogo y añada las referencias que desee para preparar su pedido.': 'Browse the catalog and add the items you want to prepare your order.',

@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (!key) return json({ error: 'idempotency_key_required' }, 400);
   const expected = typeof b.expectedTotalCents === 'number' ? b.expectedTotalCents : undefined;
   const r = await placeOrder({ cartId: await currentCartId(), idempotencyKey: key, lang, data: b.data, expectedTotalCents: expected });
-  if (!r.ok) return json(r, r.code === 'payment_unavailable' || r.code === 'pricing_unavailable' ? 503 : 422);
+  if (!r.ok) return json(r, r.code === 'payment_unavailable' ? 503 : 422);
   const res = json({ ok: true, ref: r.ref, redirectUrl: r.redirectUrl, existed: r.existed });
   if (r.accessToken) res.cookies.set(orderCookie(r.ref), r.accessToken, { ...cookieBase, maxAge: 60 * 60 * 24 * 90 });
   return res;

@@ -9,7 +9,7 @@ function list(v: string | undefined, fallback: string[]): string[] {
 }
 
 /** manual: el pedido se registra «por confirmar» y el equipo confirma entrega y forma de pago (no se cobra en línea). */
-export type PaymentProvider = 'sandbox' | 'odoo' | 'manual' | 'none';
+export type PaymentProvider = 'sandbox' | 'manual' | 'none';
 export type MailTransport = 'local-inbox' | 'smtp' | 'none';
 
 /** Con SUPABASE_URL y la llave pública, cestas, pedidos y solicitudes viven en el servidor del programa. */
@@ -23,24 +23,12 @@ export const config = {
   backend,
   supabase: { url: supabaseUrl, key: supabaseKey },
   siteUrl: (env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
-  /** seed = semilla verificada (local); odoo = productos, precios y disponibilidad vivos del ERP. */
-  productSource: (env.PRODUCT_SOURCE === 'odoo' ? 'odoo' : 'seed') as 'seed' | 'odoo',
-  priceTtlMs: Number(env.PRICE_TTL_SECONDS || 60) * 1000,
-  odoo: {
-    url: (env.ODOO_URL || '').replace(/\/$/, ''),
-    db: env.ODOO_DB || '',
-    apiKey: env.ODOO_API_KEY || '',
-    /** Portal de clientes de Odoo (inicio de sesión, recuperación y «Mis pedidos»). */
-    portalUrl: (env.ODOO_PORTAL_URL || '').replace(/\/$/, ''),
-    timeoutMs: Number(env.ODOO_TIMEOUT_MS || 10000),
-    websiteId: env.ODOO_WEBSITE_ID ? Number(env.ODOO_WEBSITE_ID) : undefined,
-  },
   payment: {
     provider: ((): PaymentProvider => {
       const p = env.PAYMENT_PROVIDER;
       // Con el servidor del programa no hay pasarela conectada: los pedidos quedan por confirmar (o apagados con none).
       if (backend === 'supabase') return p === 'none' ? 'none' : 'manual';
-      if (p === 'odoo' || p === 'sandbox' || p === 'manual' || p === 'none') return p;
+      if (p === 'sandbox' || p === 'manual' || p === 'none') return p;
       return isProd ? 'none' : 'sandbox';
     })(),
     /** El pago de prueba nunca corre en producción salvo que se active a propósito (entorno de ensayo). */
@@ -60,8 +48,6 @@ export const config = {
     localInboxDir: env.LOCAL_INBOX_DIR || 'data/inbox',
     maxAttempts: Number(env.OUTBOX_MAX_ATTEMPTS || 8),
   },
-  /** Canal comercial de las solicitudes: correo, oportunidad en Odoo CRM, o ambos. */
-  salesChannels: (env.SALES_CHANNELS || 'email').split(',').map((s) => s.trim()).filter((s) => s === 'email' || s === 'odoo_lead') as ('email' | 'odoo_lead')[],
   checkout: {
     minAge: Number(env.CHECKOUT_MIN_AGE || 21),
     allowedStates: list(env.SHIP_ALLOWED_STATES, ['FL']),
@@ -78,13 +64,8 @@ export function sandboxEnabled(): boolean {
   return config.payment.provider === 'sandbox' && (!config.isProd || config.payment.allowSandboxInProd) && Boolean(config.payment.sandboxSecret);
 }
 
-export function odooConfigured(): boolean {
-  return Boolean(config.odoo.url && config.odoo.apiKey);
-}
-
 /** ¿Hay un medio de pago habilitado para confirmar pedidos? */
 export function paymentAvailable(): boolean {
   if (config.payment.provider === 'sandbox') return sandboxEnabled();
-  if (config.payment.provider === 'odoo') return odooConfigured();
   return config.payment.provider === 'manual';
 }

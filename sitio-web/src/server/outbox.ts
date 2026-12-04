@@ -6,9 +6,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { config } from './config';
 import { db, getSetting, logSync, nowIso } from './db';
-import { createLead } from './odoo';
 
-export type Channel = 'email' | 'odoo_lead';
+export type Channel = 'email';
 
 export interface OutboxRow {
   id: number;
@@ -36,8 +35,6 @@ export interface Enqueue {
   to?: string;
   subject: string;
   body: string;
-  /** Datos estructurados para Odoo CRM (canal odoo_lead). */
-  lead?: Record<string, string>;
 }
 
 /** Encola (idempotente: la misma clave no crea un segundo aviso). */
@@ -46,7 +43,7 @@ export function enqueue(e: Enqueue): void {
   db()
     .prepare(`INSERT INTO outbox (dedupe_key, channel, request_ref, order_ref, to_addr, subject, body, status, attempts, next_attempt_at, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?) ON CONFLICT(dedupe_key) DO NOTHING`)
-    .run(e.dedupeKey, e.channel, e.requestRef ?? null, e.orderRef ?? null, e.to ?? null, e.subject, e.lead ? JSON.stringify({ text: e.body, lead: e.lead }) : e.body, at, at);
+    .run(e.dedupeKey, e.channel, e.requestRef ?? null, e.orderRef ?? null, e.to ?? null, e.subject, e.body, at, at);
 }
 
 /** Interruptor de desarrollo para la prueba D: simula que el correo no está disponible. */
@@ -74,12 +71,6 @@ async function sendEmail(row: OutboxRow): Promise<string> {
   }
 }
 
-async function sendLead(row: OutboxRow): Promise<string> {
-  const { lead } = JSON.parse(row.body) as { lead: { name: string; contact_name?: string; partner_name?: string; email_from: string; phone?: string; description: string } };
-  const id = await createLead(row.request_ref ?? row.dedupe_key, lead);
-  return `crm.lead:${id}`;
-}
-
 function backoffMs(attempts: number): number {
   return Math.min(30_000 * 2 ** Math.max(0, attempts - 1), 6 * 3600_000);
 }
@@ -93,9 +84,9 @@ async function attempt(row: OutboxRow, force: boolean): Promise<boolean> {
     .run(lease, row.id, force ? 1 : 0, now).changes;
   if (claimed !== 1) return false;
   try {
-    const providerId = row.channel === 'email' ? await sendEmail(row) : await sendLead(row);
+    const providerId = await sendEmail(row);
     db().prepare("UPDATE outbox SET status = 'sent', attempts = attempts + 1, sent_at = ?, provider_id = ?, last_error = NULL WHERE id = ?").run(nowIso(), providerId, row.id);
-    logSync(row.channel === 'email' ? 'mail' : 'odoo', `outbox/${row.channel}`, row.request_ref ?? row.order_ref, true, providerId);
+    logSync('mail', `outbox/${row.channel}`, row.request_ref ?? row.order_ref, true, providerId);
     return true;
   } catch (e) {
     const attempts = row.attempts + 1;
@@ -103,7 +94,7 @@ async function attempt(row: OutboxRow, force: boolean): Promise<boolean> {
     db()
       .prepare('UPDATE outbox SET status = ?, attempts = ?, last_error = ?, next_attempt_at = ? WHERE id = ?')
       .run(status, attempts, (e as Error).message.slice(0, 500), new Date(Date.now() + backoffMs(attempts)).toISOString(), row.id);
-    logSync(row.channel === 'email' ? 'mail' : 'odoo', `outbox/${row.channel}`, row.request_ref ?? row.order_ref, false, (e as Error).message);
+    logSync('mail', `outbox/${row.channel}`, row.request_ref ?? row.order_ref, false, (e as Error).message);
     return false;
   }
 }

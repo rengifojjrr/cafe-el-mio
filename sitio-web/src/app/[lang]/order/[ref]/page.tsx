@@ -1,7 +1,7 @@
 // /es/pedido/<ref> · /en/order/<ref> — el pedido. Solo con la cookie de ese pedido (la deja la compra o
 // la consulta referencia + correo) o con el enlace firmado ?t=…; si no, 404: nadie ve pedidos ajenos.
-// La página solo lee: el estado «pagado» lo pone el webhook firmado del entorno de prueba o la
-// transacción confirmada en Odoo (que se consulta aquí antes de leer), nunca la visita a esta URL.
+// La página solo lee: el estado «pagado» (solo en local) lo pone el webhook firmado del entorno de prueba,
+// nunca la visita a esta URL.
 // Un pedido «por confirmar» muestra lo que el equipo marcó en la app de gestión.
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -10,7 +10,7 @@ import { Responsive } from '@/components/Responsive';
 import { isLang, makeT } from '@/lib/i18n';
 import { href } from '@/lib/paths';
 import { presentationOf } from '@/lib/products';
-import { canView, orderCookie, refreshOdooPayment } from '@/server/orders';
+import { canView, orderCookie } from '@/server/orders';
 import { getProduct } from '@/server/products';
 import ClearAttempt from '@/views/order/ClearAttempt';
 import OrderDesktop from '@/views/order/Desktop';
@@ -32,13 +32,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   // Primero la cookie de este navegador; si no abre el pedido, el enlace firmado.
   const byCookie = cookieToken ? await canView(ref, cookieToken) : null;
   const token = byCookie ? cookieToken : queryToken;
-  let order = byCookie ?? (await canView(ref, token));
+  const order = byCookie ?? (await canView(ref, token));
   if (!order) notFound();
-  if (order.paymentProvider === 'odoo') {
-    await refreshOdooPayment(ref);
-    order = await canView(ref, token);
-    if (!order) notFound();
-  }
 
   const t = makeT(lang);
   const lines: ViewLine[] = await Promise.all(

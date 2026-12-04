@@ -1,4 +1,4 @@
-// npm run outbox:retry → reintenta los avisos pendientes (correo / Odoo CRM) llamando al sitio en marcha.
+// npm run outbox:retry → reintenta los avisos pendientes (correo) llamando al sitio en marcha.
 // Usa SITE_URL (por defecto http://localhost:3000) y ADMIN_TOKEN si está configurado (obligatorio en producción).
 // Para un cron: */10 * * * * cd /ruta/al/sitio && npm run outbox:retry
 const base = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');

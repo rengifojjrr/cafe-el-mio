@@ -1,6 +1,6 @@
--- Esquema local (SQLite). En producción, Odoo sigue siendo la fuente operativa: esta base guarda la
--- cesta del visitante, la copia de pedidos y solicitudes del sitio, la cola de avisos y la traza de
--- sincronización. Los importes van en centavos (enteros).
+-- Esquema local (SQLite) para desarrollo y pruebas: cesta del visitante, pedidos y solicitudes del sitio,
+-- cola de avisos y traza. Los importes van en centavos (enteros). Las columnas de Odoo que crea este
+-- archivo las quita 002_sin_odoo.sql.
 CREATE TABLE products (
   sku TEXT PRIMARY KEY,
   category TEXT NOT NULL CHECK (category IN ('mazos','premium')),

@@ -27,25 +27,14 @@ export function newRef(prefix: string): string {
 
 const KIND_LABEL: Record<RequestKind, string> = { wholesale: 'Solicitud mayorista', product: 'Consulta de producto', contact: 'Contacto' };
 
-function describe(kind: RequestKind, ref: string, lang: Lang, data: Record<string, string>): { subject: string; text: string; lead: Record<string, string> } {
+function describe(kind: RequestKind, ref: string, lang: Lang, data: Record<string, string>): { subject: string; text: string } {
   const lines = Object.entries(data)
     .filter(([, v]) => v)
     .map(([k, v]) => `${k}: ${v}`);
   const who = data.company || data.name || data.email || '';
   const subject = `[${ref}] ${KIND_LABEL[kind]}${data.sku ? ` · ${data.sku}` : ''} · ${who}`.slice(0, 200);
   const text = `${KIND_LABEL[kind]} recibida en el sitio (${lang.toUpperCase()}).\nReferencia: ${ref}\n\n${lines.join('\n')}\n`;
-  return {
-    subject,
-    text,
-    lead: {
-      name: `${KIND_LABEL[kind]}${data.sku ? ` ${data.sku}` : ''} · ${who}`,
-      ...(data.name ? { contact_name: data.name } : {}),
-      ...(data.company ? { partner_name: data.company } : {}),
-      email_from: data.email ?? '',
-      ...(data.phone ? { phone: data.phone } : {}),
-      description: text,
-    },
-  };
+  return { subject, text };
 }
 
 export type CreateRequestResult = { ok: true; result: RequestResult } | { ok: false; errors: FieldErrors; busy?: true };
@@ -85,7 +74,7 @@ export async function createRequest(input: { kind: RequestKind; idempotencyKey: 
   if (prev) return { ok: true, result: { ...prev, created: false } };
 
   const ref = newRef('SOL');
-  const { subject, text, lead } = describe(input.kind, ref, input.lang, data);
+  const { subject, text } = describe(input.kind, ref, input.lang, data);
   db()
     .prepare(`INSERT INTO requests (ref, idempotency_key, kind, lang, sku, payload, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'registered', ?)
       ON CONFLICT(idempotency_key) DO NOTHING`)
@@ -93,9 +82,7 @@ export async function createRequest(input: { kind: RequestKind; idempotencyKey: 
   const saved = db().prepare('SELECT ref, status FROM requests WHERE idempotency_key = ?').get(input.idempotencyKey) as { ref: string; status: RequestResult['status'] };
   if (saved.ref !== ref) return { ok: true, result: { ...saved, created: false } };
 
-  for (const ch of config.salesChannels) {
-    enqueue({ dedupeKey: `req:${ref}:${ch}`, channel: ch, requestRef: ref, to: config.mail.salesInbox, subject, body: text, ...(ch === 'odoo_lead' ? { lead } : {}) });
-  }
+  enqueue({ dedupeKey: `req:${ref}:email`, channel: 'email', requestRef: ref, to: config.mail.salesInbox, subject, body: text });
   await deliverPending({ requestRef: ref });
   const after = db().prepare('SELECT status FROM requests WHERE ref = ?').get(ref) as { status: RequestResult['status'] };
   return { ok: true, result: { ref, status: after.status, created: true } };

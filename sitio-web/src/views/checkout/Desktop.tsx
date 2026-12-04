@@ -2,7 +2,7 @@
 // Compra en escritorio (vista derivada: no hay pantalla de compra en el export). Se construye con las
 // piezas ya visibles: cabecera, título, tabla y resumen de la cesta (08) y los campos del formulario
 // mayorista de escritorio (06). Paso 1: contacto, entrega y edad; paso 2: revisión y confirmación;
-// paso 3: el pago (entorno de prueba u Odoo) al que redirige el servidor.
+// paso 3: el pedido «por confirmar» (o, en local, el pago de prueba al que redirige el servidor).
  
 import { useI18n } from '@/components/providers';
 import { US_STATES } from '@/lib/forms';

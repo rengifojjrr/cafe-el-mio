@@ -1,9 +1,9 @@
 // Estado de las integraciones (sin secretos): para el arranque y la monitorización.
-import { config, odooConfigured, paymentAvailable } from '@/server/config';
+import { config, paymentAvailable } from '@/server/config';
 import { db } from '@/server/db';
 import { json } from '@/server/http';
 import { outboxSummary } from '@/server/outbox';
-import { allProducts, pricingStatus } from '@/server/products';
+import { allProducts } from '@/server/products';
 import { serverSettings } from '@/server/remote';
 
 export async function GET() {
@@ -26,10 +26,8 @@ export async function GET() {
     ok: true,
     backend: 'sqlite',
     products,
-    pricing: pricingStatus(),
-    odoo: { configured: odooConfigured() },
     payment: { provider: config.payment.provider, available: paymentAvailable(), testMode: config.payment.provider === 'sandbox' },
-    mail: { transport: config.mail.transport, channels: config.salesChannels },
+    mail: { transport: config.mail.transport },
     outbox: outboxSummary(),
   });
 }

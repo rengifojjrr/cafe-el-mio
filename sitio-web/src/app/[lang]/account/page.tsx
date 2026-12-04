@@ -1,9 +1,8 @@
-// Cuenta: portal de clientes de Odoo (si ODOO_PORTAL_URL está configurado) y consulta de pedidos sin
-// cuenta. /api/orders/lookup vuelve aquí con ?consulta=no-encontrado si la referencia y el correo no casan.
+// Cuenta: consulta de pedidos sin usuario (referencia + correo), atención a clientes y entrada del equipo.
+// /api/orders/lookup vuelve aquí con ?consulta=no-encontrado si la referencia y el correo no casan.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, makeT } from '@/lib/i18n';
-import { config } from '@/server/config';
 import { AccountPage } from '@/views/legal/AccountPage';
 
 type Params = Promise<{ lang: string }>;
@@ -13,8 +12,7 @@ export default async function Page({ params, searchParams }: { params: Params; s
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const sp = await searchParams;
-  const portalUrl = /^https?:\/\//i.test(config.odoo.portalUrl) ? config.odoo.portalUrl : '';
-  return <AccountPage lang={lang} notFoundLookup={sp.consulta === 'no-encontrado'} portalUrl={portalUrl} />;
+  return <AccountPage lang={lang} notFoundLookup={sp.consulta === 'no-encontrado'} />;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {

@@ -1,35 +1,13 @@
-// Cuenta (/[lang]/cuenta) con el aspecto de la pantalla 07: enlaces al portal de clientes de Odoo si
-// está configurado (ODOO_PORTAL_URL) y, siempre, «consultar un pedido» con referencia y correo
-// (formulario nativo a /api/orders/lookup, funciona sin JavaScript). Al final, la entrada del equipo a la
+// Cuenta (/[lang]/cuenta) con el aspecto de la pantalla 07: «consultar un pedido» con referencia y correo
+// (formulario nativo a /api/orders/lookup, funciona sin JavaScript) y la atención a clientes. Los clientes
+// no tienen usuario ni contraseña: su pedido se consulta con la referencia y el correo. Al final, la entrada del equipo a la
 // app de gestión (SITE.teamAppUrl).
 import { type Lang, makeT } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { LegalLayout, type Variant, ui } from './Layout';
 
-export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; portalUrl: string; notFoundLookup: boolean }) {
+export function AccountPage({ lang, notFoundLookup }: { lang: Lang; notFoundLookup: boolean }) {
   const t = makeT(lang);
-
-  const portal = (v: Variant) =>
-    portalUrl ? (
-      <div className={ui.card[v]}>
-        <h2 className={ui.cardTitle[v]}>{t('Portal de clientes')}</h2>
-        <p className={`${ui.p} mb-5`}>{t('Inicie sesión en el portal de clientes para ver sus pedidos y los datos de su cuenta.')}</p>
-        <div className={v === 'd' ? 'flex flex-wrap gap-3' : 'flex flex-col gap-3'}>
-          <a className={ui.button[v]} href={`${portalUrl}/web/login`}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{'login'}</span>
-            <span>{t('Iniciar sesión')}</span>
-          </a>
-          <a className={ui.outline[v]} href={`${portalUrl}/my/orders`}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{'receipt_long'}</span>
-            <span>{t('Mis pedidos')}</span>
-          </a>
-          <a className={ui.outline[v]} href={`${portalUrl}/web/reset_password`}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{'lock_reset'}</span>
-            <span>{t('Recuperar contraseña')}</span>
-          </a>
-        </div>
-      </div>
-    ) : null;
 
   const help = (v: Variant) => (
     <div className={ui.card[v]}>
@@ -100,7 +78,6 @@ export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; p
       desktop={
         <>
           <div className="lg:col-span-5 space-y-6">
-            {portal('d')}
             {help('d')}
             {team('d')}
           </div>
@@ -111,7 +88,6 @@ export function AccountPage({ lang, portalUrl, notFoundLookup }: { lang: Lang; p
       mobile={
         <>
           {lookup('m')}
-          {portal('m')}
           {help('m')}
           {team('m')}
         </>

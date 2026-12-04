@@ -273,12 +273,7 @@ export default function CartDesktop() {
 {" "}
 <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
 {" "}
-{t("La edad y el destino de envío se verifican al comprar; en producción, el pedido y el pago se confirman a través de")}
-{" "}
-<span className="font-medium text-on-surface">
-{t("Odoo")}
-</span>
-{"."}
+{t("La edad y el destino de envío se verifican al comprar. No se cobra en línea: antes de entregar, confirmamos con usted el pedido y la forma de pago.")}
 {" "}
 </p>
 {" "}

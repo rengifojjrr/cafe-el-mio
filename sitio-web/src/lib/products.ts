@@ -1,5 +1,5 @@
-// La ficha de una referencia, tal como la guarda la semilla verificada (db/seed-products.json) o la
-// completa Odoo en producción. No hay existencias, capas, unidades de caja ni notas de cata inventadas:
+// La ficha de una referencia, tal como la guarda la semilla verificada (db/seed-products.json); el precio
+// vigente lo pone el servidor del programa. No hay existencias, capas, unidades de caja ni notas de cata inventadas:
 // lo que no está confirmado vale null.
 import type { Lang } from './i18n';
 
@@ -11,7 +11,7 @@ export interface Product {
   category: Category;
   /** Nombre con el que se muestra en el sitio (la medida para los mazos; el de la tienda para premium). */
   name: string;
-  /** Nombre en la tienda Odoo. */
+  /** Nombre en la tienda anterior. */
   storeName: string;
   presentation: { es: string; en: string };
   measure: string | null;
@@ -26,8 +26,6 @@ export interface Product {
   collection: string | null;
   pieces: number | null;
   priceCents: number;
-  odooId: number;
-  odooSlug: string;
   /** Ruta local de la foto aprobada o verificada; null = tratamiento tipográfico del diseño. */
   image: string | null;
   imageSource: ImageSource;

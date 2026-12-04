@@ -254,3 +254,20 @@ Datos que faltan o que se pusieron de ejemplo. Nada de esto bloquea la demo.
   (Catálogo → un Behike) y diga si el penacho debe ser más corto, más abierto o de dos puntas en vez de tres: son
   números en `src/domain/cabeza.ts`.
 
+
+## Dejar Odoo (4 de diciembre de 2026)
+
+La empresa deja Odoo: el sitio web ya no tiene conector (ni precios, ni pagos, ni CRM, ni portal de clientes).
+Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes de darlo de baja:
+
+- **El dominio.** Si `tobacconationalcompany.com` todavía apunta a la tienda de Odoo, dar de baja Odoo apaga la
+  web pública. Primero se apunta el dominio al sitio nuevo (Vercel); las direcciones viejas (`/es/shop/…`)
+  ya redirigen sin Odoo.
+- **Los datos que solo están en Odoo.** Por confirmar con el equipo qué se usa allí además del inventario y la
+  tienda: clientes y sus contactos, pedidos o facturas abiertas, cuentas por cobrar, historial contable. Lo que no
+  se exporte antes de la baja se pierde.
+- **Clientes con usuario en el portal de Odoo.** Pierden su acceso y su historial de pedidos. En el sitio nuevo
+  no hay cuentas: el pedido se consulta con referencia + correo.
+- **El importador de la app** (Excel de Odoo) es la vía de salida de los productos. Si el archivo no trae precios,
+  el formulario **propone** $25 por mazo y $40 premium, con costo 0: se pueden cambiar, pero si nadie los mira
+  entran así (ver «Sin datos de ejemplo»). Exportar desde Odoo **con** precio y costo evita el problema.

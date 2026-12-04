@@ -1,7 +1,7 @@
 // Compra: el servidor vuelve a calcular todo en centavos con el precio vigente, comprueba
 // disponibilidad, edad mínima y destino, y guarda el pedido con una clave de idempotencia (reintentar o
-// hacer doble clic devuelve el mismo pedido). «Pagado» solo lo marca una confirmación auténtica del
-// proveedor: el webhook firmado del entorno de prueba o la transacción confirmada en Odoo.
+// hacer doble clic devuelve el mismo pedido). En producción el pedido queda «por confirmar» (no se cobra
+// en línea). «Pagado» solo existe en local: lo marca el webhook firmado del entorno de prueba.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { type CheckoutData, checkoutSchema, type FieldErrors, validate } from '@/lib/forms';
 import type { Lang } from '@/lib/i18n';
@@ -10,16 +10,15 @@ import { formatUSD } from '@/lib/products';
 import { readCart } from './cart';
 import { config, paymentAvailable, sandboxEnabled } from './config';
 import { db, logSync, nowIso, tx } from './db';
-import { createSaleOrder, portalPaymentUrl, saleOrderPayment } from './odoo';
 import { deliverPending, enqueue } from './outbox';
-import { allProducts, pricingStatus } from './products';
+import { allProducts } from './products';
 import { rpc, serverSettings } from './remote';
 import { newRef } from './requests';
 
 export type OrderStatus = 'pending_payment' | 'payment_failed' | 'paid' | 'cancelled';
 /** Estado que el equipo le da al pedido en la app de gestión (pedidos «por confirmar», sin pago en línea). */
 export type TeamStatus = 'nuevo' | 'en_curso' | 'resuelto' | 'descartado';
-export type OrderPaymentProvider = 'sandbox' | 'odoo' | 'manual';
+export type OrderPaymentProvider = 'sandbox' | 'manual';
 
 export interface OrderLine {
   sku: string;
@@ -46,7 +45,6 @@ export interface Order {
   currency: 'USD';
   paymentProvider: OrderPaymentProvider;
   paymentAttempts: number;
-  syncStatus: string;
   createdAt: string;
   paidAt: string | null;
   /** Solo pedidos «por confirmar»: lo que el equipo marcó en la app (null = aún no lo ve nadie). */
@@ -75,8 +73,6 @@ interface OrderRow {
   payment_session: string | null;
   payment_attempts: number;
   access_hash: string;
-  odoo_order_id: number | null;
-  sync_status: string;
   created_at: string;
   paid_at: string | null;
 }
@@ -86,7 +82,7 @@ function toOrder(r: OrderRow): Order {
     ref: r.ref, env: r.env, status: r.status, lang: r.lang, customer: JSON.parse(r.customer), shipping: JSON.parse(r.shipping),
     lines: JSON.parse(r.lines), units: r.units, subtotalCents: r.subtotal_cents, shippingCents: r.shipping_cents, taxCents: r.tax_cents,
     totalCents: r.total_cents, currency: r.currency, paymentProvider: r.payment_provider, paymentAttempts: r.payment_attempts,
-    syncStatus: r.sync_status, createdAt: r.created_at, paidAt: r.paid_at,
+    createdAt: r.created_at, paidAt: r.paid_at,
   };
 }
 
@@ -116,7 +112,7 @@ function fromRemote(o: RemoteOrder): Order {
     ref: o.ref, env: o.test ? 'test' : 'live', status: o.teamStatus === 'descartado' ? 'cancelled' : 'pending_payment', lang: o.lang,
     customer: o.customer, shipping: { ...o.shipping, line2: o.shipping.line2 ?? '', country: 'US' }, lines: o.lines, units: o.units,
     subtotalCents: o.subtotalCents, shippingCents: o.shippingCents, taxCents: 0, totalCents: o.totalCents, currency: 'USD',
-    paymentProvider: 'manual', paymentAttempts: 0, syncStatus: 'synced', createdAt: o.createdAt, paidAt: null,
+    paymentProvider: 'manual', paymentAttempts: 0, createdAt: o.createdAt, paidAt: null,
     teamStatus: o.teamStatus ?? 'nuevo', teamStatusAt: o.teamStatusAt,
   };
 }
@@ -149,16 +145,16 @@ function lookupToken(ref: string): string | null {
 }
 
 export type CheckoutError =
-  | 'validation' | 'cart_empty' | 'unavailable' | 'price_changed' | 'destination' | 'payment_unavailable' | 'pricing_unavailable';
+  | 'validation' | 'cart_empty' | 'unavailable' | 'price_changed' | 'destination' | 'payment_unavailable';
 
 export type PlaceOrderResult =
   | { ok: true; ref: string; accessToken: string | null; redirectUrl: string; existed: boolean }
   | { ok: false; code: CheckoutError; errors?: FieldErrors; skus?: string[]; totalCents?: number; ref?: string };
 
-/** Quote: precios vigentes (Odoo forzado en producción) de las líneas de la cesta. */
+/** Quote: precios vigentes de las líneas de la cesta. */
 export async function quoteCart(cartId: string | null): Promise<{ lines: OrderLine[]; units: number; subtotalCents: number; unavailable: string[] }> {
   const cart = await readCart(cartId);
-  const products = new Map((await allProducts({ forceLive: config.productSource === 'odoo' })).map((p) => [p.sku, p]));
+  const products = new Map((await allProducts()).map((p) => [p.sku, p]));
   const lines: OrderLine[] = [];
   const unavailable: string[] = [];
   for (const l of cart.lines) {
@@ -176,7 +172,7 @@ export interface CheckoutSettings {
   allowedStates: string[];
   minAge: number;
   shippingCents: number;
-  /** ¿Se pueden confirmar pedidos ahora? (medio de pago o pedidos «por confirmar» abiertos, y precios vigentes). */
+  /** ¿Se pueden confirmar pedidos ahora? (pedidos «por confirmar» abiertos, o en local el pago de prueba). */
   paymentAvailable: boolean;
   testMode: boolean;
   /** Pedido «por confirmar»: no se cobra en línea, el equipo confirma entrega y forma de pago. */
@@ -198,7 +194,7 @@ export async function checkoutSettings(): Promise<CheckoutSettings> {
   }
   return {
     ...config.checkout,
-    paymentAvailable: paymentAvailable() && pricingStatus().live,
+    paymentAvailable: paymentAvailable(),
     testMode: config.payment.provider === 'sandbox',
     manual: config.payment.provider === 'manual',
   };
@@ -260,7 +256,6 @@ export async function placeOrder(input: { cartId: string | null; idempotencyKey:
   if (!paymentAvailable()) return { ok: false, code: 'payment_unavailable' };
 
   const q = await quoteCart(input.cartId);
-  if (config.productSource === 'odoo' && !pricingStatus().live) return { ok: false, code: 'pricing_unavailable' };
   if (q.unavailable.length) return { ok: false, code: 'unavailable', skus: q.unavailable };
   if (!q.lines.length) return { ok: false, code: 'cart_empty' };
   const shippingCents = config.checkout.shippingCents;
@@ -276,14 +271,13 @@ export async function placeOrder(input: { cartId: string | null; idempotencyKey:
   const inserted = tx(() =>
     db()
       .prepare(`INSERT INTO orders (ref, idempotency_key, cart_id, env, status, lang, customer, shipping, lines, units, subtotal_cents, shipping_cents,
-        tax_cents, total_cents, currency, payment_provider, access_hash, sync_status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'pending_payment', ?, ?, ?, ?, ?, ?, ?, 0, ?, 'USD', ?, ?, ?, ?, ?) ON CONFLICT(idempotency_key) DO NOTHING`)
+        tax_cents, total_cents, currency, payment_provider, access_hash, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'pending_payment', ?, ?, ?, ?, ?, ?, ?, 0, ?, 'USD', ?, ?, ?, ?) ON CONFLICT(idempotency_key) DO NOTHING`)
       .run(
         ref, input.idempotencyKey, input.cartId, env, input.lang,
         JSON.stringify({ name: d.name, email: d.email, phone: d.phone }),
         JSON.stringify({ line1: d.line1, line2: d.line2, city: d.city, state: d.state, zip: d.zip, country: 'US' }),
-        JSON.stringify(q.lines), q.units, q.subtotalCents, shippingCents, totalCents, provider, sha(token),
-        provider === 'odoo' ? 'pending' : 'not_required', at, at,
+        JSON.stringify(q.lines), q.units, q.subtotalCents, shippingCents, totalCents, provider, sha(token), at, at,
       ).changes,
   );
   const row = db().prepare('SELECT * FROM orders WHERE idempotency_key = ?').get(input.idempotencyKey) as unknown as OrderRow;
@@ -307,8 +301,7 @@ async function resumePayment(r: OrderRow, token: string | null, existed: boolean
     const url = await startPayment(r);
     return { ok: true, ref: r.ref, accessToken: token, redirectUrl: url, existed };
   } catch (e) {
-    logSync(r.payment_provider === 'odoo' ? 'odoo' : 'payment', 'payment/start', r.ref, false, (e as Error).message);
-    db().prepare("UPDATE orders SET sync_status = CASE WHEN payment_provider = 'odoo' THEN 'failed' ELSE sync_status END, updated_at = ? WHERE ref = ?").run(nowIso(), r.ref);
+    logSync('payment', 'payment/start', r.ref, false, (e as Error).message);
     return { ok: false, code: 'payment_unavailable', ref: r.ref };
   }
 }
@@ -319,27 +312,10 @@ const REOPEN_PAYMENT =
   "UPDATE orders SET payment_session = ?, payment_attempts = payment_attempts + 1, status = CASE WHEN status = 'payment_failed' THEN 'pending_payment' ELSE status END, updated_at = ? WHERE ref = ? AND status IN ('pending_payment', 'payment_failed')";
 
 async function startPayment(r: OrderRow): Promise<string> {
-  if (r.payment_provider === 'sandbox') {
-    if (!sandboxEnabled()) throw new Error('Pago de prueba deshabilitado.');
-    const session = `ps_${randomBytes(12).toString('base64url')}`;
-    db().prepare(REOPEN_PAYMENT).run(session, nowIso(), r.ref);
-    return href(r.lang, 'sandboxPay', session);
-  }
-  // Odoo: el pedido de venta (una sola vez por referencia) y su enlace de pago en el portal.
-  const o = toOrder(r);
-  let soId = r.odoo_order_id;
-  if (!soId) {
-    const so = await createSaleOrder({
-      ref: r.ref,
-      partner: { name: o.customer.name, email: o.customer.email, phone: o.customer.phone, street: o.shipping.line1, street2: o.shipping.line2, city: o.shipping.city, stateCode: o.shipping.state, zip: o.shipping.zip },
-      lines: o.lines.map((l) => ({ sku: l.sku, qty: l.qty })),
-    });
-    soId = so.id;
-    db().prepare("UPDATE orders SET odoo_order_id = ?, sync_status = 'synced', updated_at = ? WHERE ref = ?").run(soId, nowIso(), r.ref);
-  }
-  const url = await portalPaymentUrl(soId);
-  db().prepare(REOPEN_PAYMENT).run(`odoo:${soId}`, nowIso(), r.ref);
-  return url;
+  if (r.payment_provider !== 'sandbox' || !sandboxEnabled()) throw new Error('Pago de prueba deshabilitado.');
+  const session = `ps_${randomBytes(12).toString('base64url')}`;
+  db().prepare(REOPEN_PAYMENT).run(session, nowIso(), r.ref);
+  return href(r.lang, 'sandboxPay', session);
 }
 
 /** Pedido «por confirmar» en modo local: aviso al canal comercial (en el servidor lo hace la app). */
@@ -466,20 +442,6 @@ export function simulateSandboxPayment(session: string, outcome: 'approve' | 'de
   const raw = JSON.stringify(ev);
   const res = handleSandboxWebhook(raw, signSandbox(raw));
   return { ok: res.status === 200, ref: r.ref, lang: r.lang };
-}
-
-/** Con Odoo: consulta en el ERP si el pago se confirmó (o falló). Nunca por el solo hecho de volver. */
-export async function refreshOdooPayment(ref: string): Promise<void> {
-  const r = rowByRef(ref);
-  if (!r || r.payment_provider !== 'odoo' || !r.odoo_order_id || r.status === 'paid') return;
-  try {
-    const p = await saleOrderPayment(r.odoo_order_id);
-    if (p.paid) markPaid(r, 'transacción confirmada en Odoo');
-    else if (p.failed) db().prepare("UPDATE orders SET status = 'payment_failed', updated_at = ? WHERE ref = ? AND status = 'pending_payment'").run(nowIso(), ref);
-    logSync('odoo', 'sale.order/payment', ref, true, p.state);
-  } catch (e) {
-    logSync('odoo', 'sale.order/payment', ref, false, (e as Error).message);
-  }
 }
 
 /** «Mis pedidos» sin cuenta: referencia + correo del pedido. Devuelve un enlace de acceso nuevo. */

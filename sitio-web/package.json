@@ -2,7 +2,7 @@
   "name": "tobacco-national-company-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Sitio web de Tobacco National Company: catálogo, fichas, cesta, compra, mayoristas y contacto (Next.js + SQLite local + conector Odoo).",
+  "description": "Sitio web de Tobacco National Company: catálogo, fichas, cesta, compra, mayoristas y contacto (Next.js + servidor del programa en Supabase; SQLite local para desarrollo).",
   "engines": {
     "node": ">=22.13"
   },
@@ -20,7 +20,6 @@
     "smoke:servidor": "node scripts/smoke-servidor.mjs",
     "reference:capture": "node scripts/capture-reference.mjs",
     "visual:compare": "node scripts/visual-compare.mjs",
-    "odoo:check": "node scripts/odoo-check.mjs",
     "check": "tsc --noEmit && eslint . && vitest run"
   },
   "dependencies": {

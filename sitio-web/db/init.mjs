@@ -15,17 +15,17 @@ export function readSeed() {
   return JSON.parse(readFileSync(join(ROOT, 'db/seed-products.json'), 'utf8'));
 }
 
-/** Inserta o actualiza las 64 referencias de la semilla (no toca las que vengan de Odoo). */
+/** Inserta o actualiza las 64 referencias de la semilla. */
 export function seedProducts(db) {
   const now = new Date().toISOString();
-  const up = db.prepare(`INSERT INTO products (sku, category, price_cents, active, odoo_id, data, source, sort_index, updated_at)
-    VALUES (?, ?, ?, 1, ?, ?, 'seed', ?, ?)
-    ON CONFLICT(sku) DO UPDATE SET category=excluded.category, price_cents=excluded.price_cents, odoo_id=excluded.odoo_id,
-      data=excluded.data, sort_index=excluded.sort_index, updated_at=excluded.updated_at WHERE products.source='seed'`);
+  const up = db.prepare(`INSERT INTO products (sku, category, price_cents, active, data, sort_index, updated_at)
+    VALUES (?, ?, ?, 1, ?, ?, ?)
+    ON CONFLICT(sku) DO UPDATE SET category=excluded.category, price_cents=excluded.price_cents,
+      data=excluded.data, sort_index=excluded.sort_index, updated_at=excluded.updated_at`);
   const seed = readSeed();
   db.exec('BEGIN');
   try {
-    seed.forEach((p, i) => up.run(p.sku, p.category, p.priceCents, p.odooId ?? null, JSON.stringify(p), i, now));
+    seed.forEach((p, i) => up.run(p.sku, p.category, p.priceCents, JSON.stringify(p), i, now));
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');
