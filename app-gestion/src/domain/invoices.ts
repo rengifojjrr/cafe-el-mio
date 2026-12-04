@@ -2,7 +2,7 @@
 // comisiones que genera. Funciones puras: las usan los servicios y la semilla.
 import type { Commission, CommissionRule, Invoice, InvoiceLine, IsoDate, LineSettings, Product, Store, User } from '../data/types';
 import { round2 } from '../lib/money';
-import { addDaysToDate, daysBetween } from '../lib/time';
+import { addDaysToDate, daysBetween, toIsoDate } from '../lib/time';
 import { effectiveRule, settlementStatus } from './money-rules';
 
 /** ¿El local tiene certificado de reventa vigente hoy? */
@@ -42,9 +42,29 @@ export function invoiceStatus(total: number, paid: number): Invoice['status'] {
   return settlementStatus(total, paid);
 }
 
-/** Vencida: queda saldo y ya pasó el día de pago. */
-export function isInvoiceOverdue(inv: Pick<Invoice, 'total' | 'paid' | 'dueOn'> & { anulada?: unknown }, now: Date): boolean {
-  return invoiceBalance(inv) > 0 && daysBetween(inv.dueOn as IsoDate, now) > 0;
+export type FacturaConVencimiento = Pick<Invoice, 'dueOn' | 'issuedAt' | 'origin' | 'creditDays'> & { anulada?: unknown; cobro?: Invoice['cobro'] };
+
+/** Los días que se le dan a una venta de contado de antes (ver `esContadoViejo`). Fijo: no cambia con Ajustes. */
+export const DIAS_CONTADO_VIEJO = 7;
+
+/**
+ * Ronda 8 · Venta del almacén «de contado» de antes que quedó sin pagar (como la F-0053): se hizo «a
+ * cuenta» a alguien sin días de crédito, así que vencía el mismo día y salía «Vencida» al siguiente. No
+ * se da por pagada: cuenta como pendiente hasta la fecha de la venta + 7 días. No se cambia nada
+ * guardado: es solo cómo se lee esa fecha.
+ */
+export function esContadoViejo(inv: FacturaConVencimiento): boolean {
+  return !inv.cobro && inv.origin === 'venta_rapida' && (inv.creditDays ?? 0) <= 0 && inv.dueOn <= toIsoDate(inv.issuedAt);
+}
+
+/** El día en que vence de verdad: el anotado, salvo en las ventas de contado de antes (la venta + 7). */
+export function venceEl(inv: FacturaConVencimiento): IsoDate {
+  return esContadoViejo(inv) ? addDaysToDate(toIsoDate(inv.issuedAt), DIAS_CONTADO_VIEJO) : inv.dueOn;
+}
+
+/** Vencida: queda saldo y ya pasó el día de pago (desde el día siguiente: nunca el mismo día). */
+export function isInvoiceOverdue(inv: Pick<Invoice, 'total' | 'paid'> & FacturaConVencimiento, now: Date): boolean {
+  return invoiceBalance(inv) > 0 && daysBetween(venceEl(inv), now) > 0;
 }
 
 /** Vence el día de la entrega más los días de crédito del local (0 = de contado). */

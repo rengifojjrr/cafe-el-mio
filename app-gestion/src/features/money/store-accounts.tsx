@@ -90,7 +90,7 @@ function AccountView({ account }: { account: StoreAccount }) {
   const open = list.filter((s) => s.balance > 0);
   const openInv = invList.filter((i) => i.balance > 0);
   const nextDue = [...open].sort((a, b) => a.dueOn.localeCompare(b.dueOn))[0];
-  const nextInvDue = [...openInv].sort((a, b) => a.dueOn.localeCompare(b.dueOn))[0];
+  const nextInvDue = [...openInv].sort((a, b) => a.vence.localeCompare(b.vence))[0];
   const payments = [
     ...list.flatMap((s) => s.payments.map((pmt) => ({ ...pmt, code: s.code }))),
     ...invList.flatMap((i) => i.payments.map((pmt) => ({ ...pmt, code: i.code }))),
@@ -115,7 +115,7 @@ function AccountView({ account }: { account: StoreAccount }) {
               {account.invoiceBalance > 0 ? (
                 <div className="flex flex-wrap justify-between gap-2">
                   <dt className="text-muted">
-                    Facturas por pagar ({account.openInvoices}){nextInvDue ? ` · la próxima vence el ${fmtDate(nextInvDue.dueOn)}` : ''}
+                    Facturas por pagar ({account.openInvoices}){nextInvDue ? ` · la próxima vence el ${fmtDate(nextInvDue.vence)}` : ''}
                   </dt>
                   <dd className="font-semibold tabular">{fmtMoney(account.invoiceBalance)}</dd>
                 </div>
@@ -162,7 +162,7 @@ function AccountView({ account }: { account: StoreAccount }) {
           )}
           {nextInvDue ? (
             <p className="mt-2 text-sm text-muted">
-              Próximo pago: {fmtMoney(nextInvDue.balance)} de la factura {nextInvDue.code}, el {fmtDate(nextInvDue.dueOn)} ({fmtRelativeDays(nextInvDue.dueOn, now)}).
+              Próximo pago: {fmtMoney(nextInvDue.balance)} de la factura {nextInvDue.code}, el {fmtDate(nextInvDue.vence)} ({fmtRelativeDays(nextInvDue.vence, now)}).
             </p>
           ) : nextDue ? (
             <p className="mt-2 text-sm text-muted">

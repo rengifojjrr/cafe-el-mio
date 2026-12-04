@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import type { Invoice, Store } from '../data/types';
 import { CLASES, type ClaseCliente, ID_MOSTRADOR, NOMBRE_MOSTRADOR, claseDe, claveNombre, limpiarNombre } from '../domain/clientes';
-import { invoiceBalance, vigente } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
 import { round2 } from '../lib/money';
 import { type Ctx, ForbiddenError, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
 
@@ -161,6 +161,8 @@ export interface ClienteFila {
   compras: number;
   total: number;
   saldo: number;
+  /** Ronda 8: lo que ya pasó del día en que prometió pagar. */
+  vencido: number;
   ultima?: string;
 }
 
@@ -174,12 +176,14 @@ export async function listarClientes(ctx: Ctx): Promise<Clientes> {
   guard(ctx, 'invoice.read');
   soloAdministracion(ctx);
   const [stores, invoices] = await Promise.all([ctx.repo.stores.all(), ctx.repo.invoices.all().then((l) => l.filter(vigente))]);
-  const porCliente = new Map<string, { compras: number; total: number; saldo: number; ultima: string }>();
+  const now = ctx.now();
+  const porCliente = new Map<string, { compras: number; total: number; saldo: number; vencido: number; ultima: string }>();
   for (const i of invoices) {
-    const cur = porCliente.get(i.storeId) ?? { compras: 0, total: 0, saldo: 0, ultima: '' };
+    const cur = porCliente.get(i.storeId) ?? { compras: 0, total: 0, saldo: 0, vencido: 0, ultima: '' };
     cur.compras += 1;
     cur.total += i.total;
     cur.saldo += invoiceBalance(i);
+    if (isInvoiceOverdue(i, now)) cur.vencido += invoiceBalance(i);
     if (i.issuedAt > cur.ultima) cur.ultima = i.issuedAt;
     porCliente.set(i.storeId, cur);
   }
@@ -188,7 +192,7 @@ export async function listarClientes(ctx: Ctx): Promise<Clientes> {
     const c = porCliente.get(s.id);
     const clase = claseDe(s);
     if (clase === 'local' && s.status === 'cerrado' && !c) continue;
-    porClase[clase].push({ store: s, clase, compras: c?.compras ?? 0, total: round2(c?.total ?? 0), saldo: round2(c?.saldo ?? 0), ultima: c?.ultima || undefined });
+    porClase[clase].push({ store: s, clase, compras: c?.compras ?? 0, total: round2(c?.total ?? 0), saldo: round2(c?.saldo ?? 0), vencido: round2(c?.vencido ?? 0), ultima: c?.ultima || undefined });
   }
   for (const k of CLASES) porClase[k].sort((a, b) => (b.ultima ?? '').localeCompare(a.ultima ?? '') || a.store.name.localeCompare(b.store.name, 'es'));
   const totales = Object.fromEntries(

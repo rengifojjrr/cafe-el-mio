@@ -301,18 +301,7 @@ function Collections() {
         }
       />
       <PaymentSheet settlement={paying} onClose={() => setPaying(null)} />
-      <InvoiceSheet
-        invoice={invDetail}
-        onClose={() => setInvDetail(null)}
-        onPay={
-          actor.readOnly
-            ? undefined
-            : (i) => {
-                setInvDetail(null);
-                setInvPaying(i);
-              }
-        }
-      />
+      <InvoiceSheet invoice={invDetail} onClose={() => setInvDetail(null)} />
       <InvoicePaymentSheet invoice={invPaying} onClose={() => setInvPaying(null)} />
     </>
   );

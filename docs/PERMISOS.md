@@ -43,7 +43,9 @@ prohibido y comprueban que falla.
 | Pedir más (`reorder.create`) | ✔ | si es suyo | el suyo | — |
 | Confirmar pedido del local (`reorder.confirm`) | ✔ | si es suyo | — | — |
 | Ver liquidaciones (`settlement.read`) | todas | de sus locales | las suyas | — |
-| Generar liquidación, registrar pago | ✔ | — | — | — |
+| Generar liquidación, registrar el pago de una liquidación | ✔ | — | — | — |
+| Registrar el pago o un abono de una venta (`invoice.pay`) | todas | de sus ventas (con el servidor, desde la migración 9) | — | — |
+| Anular un pago mal anotado, con el motivo (`payment.void`) | ✔ | — | — | — |
 | Ver comisiones (`commission.read`) | todas | las suyas | — | — |
 | Pagar comisiones (`commission.pay`), con las que no cuadran marcadas («Comisiones por revisar») | ✔ | — | — | — |
 | Contabilidad y reportes | ✔ | — | — | — |

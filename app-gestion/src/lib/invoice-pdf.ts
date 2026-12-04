@@ -9,11 +9,13 @@ export interface InvoicePdfData {
   warehouse: string;
   issued: string;
   due: string;
+  /** Ronda 8: «Paga el 11 dic 2026», «Pagada el 4 dic 2026», «Venció el…» (si falta: «Vence el…»). */
+  dueText?: string;
   terms: string;
   store: { name: string; address: string; manager: string; phone: string; taxId?: string };
   lines: { name: string; qty: string; price: string; amount: string }[];
   totals: [string, string][];
-  /** «Pagada: efectivo», «A cuenta: vence el…». */
+  /** «PAGADA · efectivo», «Pendiente de pago: debe $50.00 · paga el…». */
   payment: string;
   notes: string[];
 }
@@ -67,7 +69,7 @@ export async function invoicePdf(d: InvoicePdfData): Promise<Uint8Array> {
   text(`Desde ${d.warehouse}`, M, 9.5, regular, 0.35);
   right(`Emitida el ${d.issued}`, W - M, 9.5);
   y -= 13;
-  right(`Vence el ${d.due} · ${d.terms}`, W - M, 9.5);
+  right(`${d.dueText ?? `Vence el ${d.due}`} · ${d.terms}`, W - M, 9.5);
   y -= 22;
   rule();
   y -= 18;

@@ -231,6 +231,13 @@ const settingsSchema = z.object({
     .int('Los días son un número entero.')
     .min(0, 'Los días para pagar no pueden ser negativos.')
     .max(60, 'Máximo 60 días para pagar.'),
+  /** Ronda 8: días que se le dan para pagar a una venta que queda pendiente (si falta, se queda como estaba). */
+  diasPendiente: z
+    .number({ error: 'Escribe los días para pagar una venta pendiente.' })
+    .int('Los días son un número entero.')
+    .min(1, 'Mínimo 1 día.')
+    .max(120, 'Máximo 120 días.')
+    .optional(),
   commissionPayableOn: z.enum(['venta', 'cobro']),
   defaultSellerCommission: ruleSchema,
   defaultLowStock: z

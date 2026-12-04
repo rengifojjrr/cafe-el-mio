@@ -80,6 +80,10 @@ export type Action =
   | 'sale.quick'
   /** Ronda 7: anular una venta del almacén (deja rastro: quién, cuándo y por qué). */
   | 'sale.void'
+  /** Ronda 8: registrar el pago de una venta (Administración, todas; un vendedor, las suyas). */
+  | 'invoice.pay'
+  /** Ronda 8: anular un pago mal anotado (queda el rastro, con el motivo). */
+  | 'payment.void'
   | 'order.phone'
   | 'store.terms'
   | 'pricelist.read'
@@ -152,6 +156,9 @@ const WRITE: ReadonlySet<Action> = new Set<Action>([
   'pricelist.manage',
   // Ronda 7
   'sale.void',
+  // Ronda 8
+  'invoice.pay',
+  'payment.void',
   // Sitio web: cambiar el estado y la nota interna.
   'web.manage',
 ]);
@@ -200,6 +207,8 @@ const ADMIN_ONLY: ReadonlySet<Action> = new Set<Action>([
   'pricelist.manage',
   // Ronda 7: anular una venta del almacén.
   'sale.void',
+  // Ronda 8: anular un pago (el vendedor que se equivoca se lo pide a Administración).
+  'payment.void',
   // Sitio web: datos de clientes (correo, teléfono, dirección). Dirección los mira dentro de la
   // línea, que entra como Administración en solo lectura.
   'web.read',
@@ -239,6 +248,8 @@ const ROLE_ACTIONS: Record<Exclude<Role, 'admin'>, ReadonlySet<Action>> = {
     'invitation.create',
     // Ronda 3 · venta en firme y precios: las facturas de sus locales.
     'invoice.read',
+    // Ronda 8: el pago de sus ventas (el servicio pide al vendedor de la venta como recurso).
+    'invoice.pay',
   ]),
   store: new Set<Action>([
     'product.read',
@@ -331,6 +342,8 @@ const ACTION_TEXT: Partial<Record<Action, string>> = {
   'invoice.read': 'ver estas facturas',
   'sale.quick': 'registrar ventas rápidas',
   'sale.void': 'anular ventas del almacén',
+  'invoice.pay': 'registrar el pago de esta venta (un vendedor, solo las suyas)',
+  'payment.void': 'anular pagos',
   'order.phone': 'tomar pedidos por teléfono o pegados',
   'store.terms': 'cambiar cómo compra el local',
   'pricelist.read': 'ver las listas de precios',

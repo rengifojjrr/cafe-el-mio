@@ -6,6 +6,7 @@ import type { IsoDate, IsoDateTime, PaymentMethod } from '../data/types';
 import { round2 } from '../lib/money';
 import { ny, toIsoDate } from '../lib/time';
 import type { ClaseCliente } from './clientes';
+import { ESTADO_PAGO_LABEL, type EstadoPago, debe } from './estado-pago';
 
 export type Periodo = 'hoy' | 'semana' | 'mes' | 'rango';
 /** Cómo se pagó: una forma de pago, o «a cuenta» (no se cobró en el momento). */
@@ -46,9 +47,15 @@ export interface VentaAlmacen {
   total: number;
   /** Las formas de pago de lo cobrado, en orden; vacío si no se cobró nada. */
   formas: PaymentMethod[];
-  /** «Efectivo», «Zelle + efectivo», «A cuenta»… */
+  /** «Efectivo», «Zelle + efectivo», «Pendiente de pago»… */
   pago: string;
   saldo: number;
+  /** Ronda 8: el estado de pago, el día en que paga (o venció) y los días que lleva vencida. */
+  estado: EstadoPago;
+  vence: IsoDate;
+  diasVencida: number;
+  /** Ronda 8: la nota del cobro («pasa el viernes»), si quedó pendiente. */
+  notaCobro?: string;
   anulada?: { at: IsoDateTime; byName: string; motivo: string; devuelto: number };
 }
 
@@ -61,9 +68,22 @@ export interface FiltroVentas {
   productId?: string;
   vendedorId?: string;
   pago?: FormaDePago | '';
+  /** Ronda 8: el estado de pago; «debe»: pendiente, parcial o vencida. */
+  estado?: EstadoPago | 'debe' | '';
   /** Mostrar también las anuladas en la lista (los totales nunca las cuentan). */
   anuladas?: boolean;
 }
+
+/** Las opciones del filtro «Estado de pago». */
+export const FILTRO_ESTADO: { value: NonNullable<FiltroVentas['estado']>; label: string }[] = [
+  { value: '', label: 'Todos' },
+  { value: 'debe', label: 'Debe (pendiente, parcial o vencida)' },
+  { value: 'pendiente', label: ESTADO_PAGO_LABEL.pendiente },
+  { value: 'parcial', label: ESTADO_PAGO_LABEL.parcial },
+  { value: 'vencida', label: ESTADO_PAGO_LABEL.vencida },
+  { value: 'pagada', label: ESTADO_PAGO_LABEL.pagada },
+  { value: 'anulada', label: ESTADO_PAGO_LABEL.anulada },
+];
 
 /** El nombre con su medida, sin repetirla si el nombre ya la trae («Toro 6 × 52 · Habano»). */
 export function conMedida(nombre: string, medida: string): string {
@@ -92,7 +112,10 @@ export function filtrarVentas(ventas: readonly VentaAlmacen[], f: FiltroVentas, 
       const dia = toIsoDate(v.at);
       if (desde && dia < desde) return false;
       if (dia > hasta) return false;
-      if (v.anulada && !f.anuladas) return false;
+      // Las anuladas solo si se piden (o si el filtro es justo «Anulada»).
+      if (v.anulada && !f.anuladas && f.estado !== 'anulada') return false;
+      if (f.estado === 'debe' && !debe(v.estado)) return false;
+      if (f.estado && f.estado !== 'debe' && v.estado !== f.estado) return false;
       if (f.clienteId && v.clienteId !== f.clienteId) return false;
       if (f.productId && !v.lineas.some((l) => l.productId === f.productId)) return false;
       if (f.vendedorId && v.vendedorId !== f.vendedorId) return false;
@@ -112,6 +135,11 @@ export interface TotalesVentas {
   ticket: number;
   /** Ventas anuladas en la lista (no cuentan en lo de arriba). */
   anuladas: number;
+  /** Ronda 8: lo que todavía se debe de lo filtrado, y de eso, lo vencido. */
+  porCobrar: number;
+  vencido: number;
+  /** Cuántas de lo filtrado todavía deben. */
+  conSaldo: number;
 }
 
 /** Los totales de lo filtrado, sin las anuladas. */
@@ -125,6 +153,9 @@ export function totalesVentas(ventas: readonly VentaAlmacen[]): TotalesVentas {
     total,
     ticket: vivas.length ? round2(total / vivas.length) : 0,
     anuladas: ventas.length - vivas.length,
+    porCobrar: round2(vivas.reduce((a, v) => a + v.saldo, 0)),
+    vencido: round2(vivas.filter((v) => v.estado === 'vencida').reduce((a, v) => a + v.saldo, 0)),
+    conSaldo: vivas.filter((v) => v.saldo > 0).length,
   };
 }
 
@@ -179,6 +210,8 @@ export const COLUMNAS_CSV = [
   'Estado',
   'Anulada por',
   'Motivo',
+  'Debe',
+  'Paga el',
 ] as const;
 
 /** Las filas del CSV (sin el encabezado): dinero con dos decimales y punto, para la hoja de cálculo. */
@@ -204,9 +237,88 @@ export function filasCsv(
       l.importe.toFixed(2),
       v.total.toFixed(2),
       v.pago,
-      v.anulada ? 'Anulada' : v.saldo > 0 ? 'Por cobrar' : 'Pagada',
+      ESTADO_PAGO_LABEL[v.estado],
       v.anulada?.byName ?? '',
       v.anulada?.motivo ?? '',
+      v.saldo.toFixed(2),
+      debe(v.estado) ? v.vence : '',
     ]),
   );
+}
+
+// ---------- Ronda 8 · Por cobrar ----------
+
+/** Una venta que todavía debe algo (de la venta rápida o de un pedido entregado). */
+export interface FilaPorCobrar {
+  id: string;
+  code: string;
+  at: IsoDateTime;
+  clienteId: string;
+  cliente: string;
+  clase: ClaseCliente;
+  /** «Venta rápida», «Pedido entregado», «Entrega». */
+  origen: string;
+  total: number;
+  pagado: number;
+  saldo: number;
+  /** Días desde la venta. */
+  dias: number;
+  vence: IsoDate;
+  estado: EstadoPago;
+  diasVencida: number;
+  nota?: string;
+}
+
+export interface DeudaCliente {
+  clienteId: string;
+  cliente: string;
+  clase: ClaseCliente;
+  saldo: number;
+  vencido: number;
+  ventas: number;
+  /** La venta más vieja que debe. */
+  desde: IsoDateTime;
+}
+
+/** Lo que se debe: de la venta más vieja a la más nueva, con el total, lo vencido y lo de cada cliente. */
+export function resumenPorCobrar(filas: readonly FilaPorCobrar[], f: { clienteId?: string } = {}): { filas: FilaPorCobrar[]; total: number; vencido: number; porCliente: DeudaCliente[] } {
+  const lista = filas
+    .filter((r) => r.saldo > 0 && debe(r.estado))
+    .filter((r) => !f.clienteId || r.clienteId === f.clienteId)
+    .sort((a, b) => a.at.localeCompare(b.at) || a.code.localeCompare(b.code));
+  const m = new Map<string, DeudaCliente>();
+  for (const r of lista) {
+    const cur = m.get(r.clienteId) ?? { clienteId: r.clienteId, cliente: r.cliente, clase: r.clase, saldo: 0, vencido: 0, ventas: 0, desde: r.at };
+    cur.saldo = round2(cur.saldo + r.saldo);
+    if (r.estado === 'vencida') cur.vencido = round2(cur.vencido + r.saldo);
+    cur.ventas += 1;
+    if (r.at < cur.desde) cur.desde = r.at;
+    m.set(r.clienteId, cur);
+  }
+  return {
+    filas: lista,
+    total: round2(lista.reduce((a, r) => a + r.saldo, 0)),
+    vencido: round2(lista.filter((r) => r.estado === 'vencida').reduce((a, r) => a + r.saldo, 0)),
+    porCliente: [...m.values()].sort((a, b) => b.saldo - a.saldo || a.cliente.localeCompare(b.cliente, 'es')),
+  };
+}
+
+export const COLUMNAS_POR_COBRAR = ['Cliente', 'Tipo de cliente', 'Venta', 'Origen', 'Fecha', 'Días', 'Total', 'Pagado', 'Debe', 'Paga el', 'Estado', 'Nota'] as const;
+
+/** Las filas del CSV de «Por cobrar» (sin el encabezado), de la más vieja a la más nueva. */
+export function filasCsvPorCobrar(filas: readonly FilaPorCobrar[], fmt: { fecha: (at: IsoDateTime | IsoDate) => string; clase: (c: ClaseCliente) => string }): (string | number)[][] {
+  return filas.map((r) => [
+    r.cliente,
+    fmt.clase(r.clase),
+    r.code,
+    r.origen,
+    fmt.fecha(r.at),
+    r.dias,
+    r.total.toFixed(2),
+    r.pagado.toFixed(2),
+    r.saldo.toFixed(2),
+    fmt.fecha(r.vence),
+    r.estado === 'vencida' ? `Vencida (${r.diasVencida} ${r.diasVencida === 1 ? 'día' : 'días'})` : ESTADO_PAGO_LABEL[r.estado],
+    r.nota ?? '',
+  ]);
 }

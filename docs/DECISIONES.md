@@ -535,3 +535,53 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
   que la colita no entraría en el dibujo, el dibujo se agranda lo justo. En el 3D, anillos sobre el eje que se angostan
   en el pellizco y se abren en tres lóbulos un poco torcidos; gira con el tabaco.
 
+
+## Ronda 8: ventas pendientes de pago (4 de diciembre de 2026)
+
+- **El estado de pago se calcula, no se guarda.** Pagada (verde), Pendiente de pago (ámbar), Pago parcial (ámbar,
+  con lo que debe), Vencida (rojo) y Anulada (gris) salen de un solo lugar (`src/domain/estado-pago.ts`): el total, lo
+  pagado (solo los pagos no anulados), el día de pago y si está anulada. El `status` guardado de la factura (pendiente,
+  parcial, pagada) sigue igual que antes, para no romper el servidor ni lo ya guardado.
+- **Vencida desde el día siguiente** al día de pago, en la hora de Miami: una venta que se deja pendiente hoy nunca
+  sale vencida el mismo día, ni el día en que prometió pagar.
+- **El día de pago que se propone:** si el local compra en firme con días de crédito, esos días; si no, los de Ajustes
+  («Días para pagar una venta pendiente», 7 si no dice nada, de 1 a 120). Se puede cambiar al vender, desde hoy y hasta
+  un año.
+- **Las ventas de contado de antes que quedaron sin pagar (como la F-0053)** no se dan por pagadas. Eran ventas rápidas
+  «a cuenta» a alguien sin días de crédito: vencían el mismo día y salían «Vencida» al siguiente. Ahora cuentan como
+  Pendiente de pago hasta la fecha de la venta + 7 días, y Vencida después (`esContadoViejo` y `venceEl` en
+  `src/domain/invoices.ts`). **No se reescribió ningún dato**: es solo cómo se lee esa fecha. Los 7 días son fijos (no
+  los de Ajustes) para que esas ventas no cambien de estado si se cambia Ajustes.
+- **Registrar pago:** un botón grande arriba del detalle de la venta, encima de «Pagos registrados». Monto (viene puesto
+  lo que debe; menos es un abono, nunca más de lo que debe), cómo pagó, el día (desde el día de la venta hasta hoy; un
+  día anterior se guarda a mediodía de Miami) y una nota. Queda quién lo anotó y cuándo. La app solo anota: no cobra, no
+  se conecta a bancos y no mueve dinero.
+- **Un pago mal anotado se anula, no se borra:** queda en la lista tachado, con quién, cuándo y por qué (al menos 5
+  letras). Deja de contar en lo pagado, la venta vuelve a deber ese monto y, si con eso deja de estar pagada, las
+  comisiones «al cobrar» que se habían liberado (y no se pagaron) vuelven a quedar devengadas. Solo Administración
+  (`payment.void`).
+- **Quién registra pagos (`invoice.pay`):** Administración, de todas las ventas; un vendedor, solo de sus ventas (las
+  que llevan su nombre de vendedor); el dueño de un local, nunca. Con el servidor, el vendedor lo puede hacer recién
+  cuando se aplique la migración 9 (la app le pregunta al servidor con `tabaco_capacidades`).
+- **«¿Cómo paga?» antes de confirmar** en la venta rápida, el pedido por teléfono y el pegado. «Pagado ahora»: cómo
+  pagó (el pago queda anotado). «Pendiente de pago»: el día en que promete pagar, una nota corta y, si quiere, un abono
+  («Pago parcial · debe X»). Al mostrador no se le deja pendiente. En los pedidos solo se pregunta si el cliente compra
+  en firme (en consignación se cobra con la liquidación); la venta nace al entregar, y ahí queda anotado el pago o el
+  abono si entrega Administración (si no, queda pendiente con una nota, ver `PENDIENTES.md`).
+- **Dónde arranca la pregunta:** en la venta rápida, en «Pagado ahora» (se cobra en el momento); en un pedido por
+  teléfono o pegado, en «Pendiente de pago» con el día de crédito del local (o el de Ajustes). Así, si nadie toca la
+  pregunta, un pedido a crédito nunca queda pagado por descuido; anotar «Pagado ahora» es siempre una decisión.
+- **El PDF y el recibo** dicen «PAGADA · método», «Pago parcial: pagó X, debe Y · paga el Z», «Pendiente de pago: debe
+  Y · paga el Z» o «VENCIDA el X: debe Y», con una fila de saldo en los totales.
+- **Lo que se debe, en «Ventas del almacén»:** filtro «Estado de pago» (con «Debe algo») y lo que hay por cobrar de lo
+  filtrado; pestaña «Por cobrar» con cliente, venta, fecha, saldo y días, de la más vieja a la más nueva, el total, lo
+  vencido y lo de cada cliente (tocar un cliente filtra; tocar una venta la abre), y «Exportar CSV/PDF». Incluye las
+  ventas rápidas y los pedidos entregados en firme que deben. En «Clientes», cada tarjeta dice lo que debe y lo vencido.
+- **Las otras pantallas usan el mismo día de pago** (Cobros, la cuenta del local, Contabilidad, Inicio del local y el
+  buscador de códigos): una sola regla (`venceEl`, `isInvoiceOverdue`).
+- **Servidor (`tabaco_9_pagos_de_vendedor.sql`, sin aplicar):** un vendedor puede guardar un pago NUEVO de una venta
+  suya, a su nombre, por más de 0 y sin pasar de lo que se debe; no puede cambiar, borrar ni anular un pago, ni anotar
+  pagos de la venta rápida, de liquidaciones o de otro vendedor. Puede guardar su factura cambiando solo lo pagado, y el
+  servidor no le cree el número: al final de la tanda lo vuelve a sacar de los pagos que cuentan. La revisión de la
+  ronda de vendedores queda tal cual (renombrada `revisar_vendedor_r5`); la nueva mira primero los pagos. Probada en el
+  Postgres local (18 comprobaciones), también corriéndola dos veces.

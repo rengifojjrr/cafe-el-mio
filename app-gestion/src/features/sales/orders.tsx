@@ -11,6 +11,7 @@ import { type PasteLine, parsePastedOrder } from '../../domain/paste-order';
 import { baseQty } from '../../domain/pricing';
 import { mixedUnitsText, normalize, searchText, stockText, unitNames } from '../../domain/products';
 import { fmtMoney } from '../../lib/money';
+import { toIsoDate } from '../../lib/time';
 import { precioDelLocal } from '../../domain/precios-local';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
@@ -20,6 +21,7 @@ import { type QuickProduct, type QuickStore, packQtyText, quickSaleProducts, qui
 import { Button, Card, ErrorBox, LinkButton, Loading, PageHeader, Pill, Section, SelectInput, TextArea } from '../../ui/kit';
 import { useAction } from '../../ui/toast';
 import { RoleGate } from '../common';
+import { ComoPaga, type ElegirCobro, cobroDelPedido, cobroInicialPedido, cobroListo, useVenceSugerido } from './como-paga';
 import { ClientePicker, PackQty, PickedStore, clienteRapido, defaultPack } from './parts';
 
 export function PhoneOrderPage() {
@@ -67,6 +69,29 @@ function useOrderData() {
 }
 
 /** En tabaco, a una persona o al mostrador: tiene 21 o más (se comprueba con su identificación al entregar). */
+/**
+ * Ronda 8 · «¿Cómo paga?» en un pedido. Solo si el cliente compra en firme (la factura nace al
+ * entregar); en consignación se cobra con la liquidación. Al mostrador no se le deja pendiente.
+ */
+function CobroDelPedido({ store, total, value, onChange }: { store: QuickStore['store']; total: number; value: ElegirCobro; onChange: (c: ElegirCobro) => void }) {
+  const { ctx } = useLine();
+  const venceSugerido = useVenceSugerido(store);
+  if (store.saleMode !== 'firme') return <p className="mt-4 text-sm text-muted">Trabaja en consignación: se cobra con la liquidación, no al pedir.</p>;
+  return <ComoPaga value={value} onChange={onChange} total={total} mostrador={store.clase === 'almacen'} venceSugerido={venceSugerido} hoy={toIsoDate(ctx.now())} alEntregar />;
+}
+
+/** Lo que va a `createPhoneOrder` (nada si no compra en firme). */
+function cobroParaPedido(store: QuickStore['store'], c: ElegirCobro) {
+  if (store.saleMode !== 'firme') return undefined;
+  return cobroDelPedido(store.clase === 'almacen' ? { ...c, modo: 'ahora' } : c, '');
+}
+
+/** ¿Se puede crear el pedido con lo elegido en «¿Cómo paga?»? */
+function cobroDelPedidoListo(store: QuickStore['store'], c: ElegirCobro, total: number): boolean {
+  if (store.saleMode !== 'firme') return true;
+  return cobroListo(store.clase === 'almacen' ? { ...c, modo: 'ahora' } : c, total);
+}
+
 function EdadCheck({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="mt-4 flex items-start gap-3 rounded-2xl border border-warn bg-warn-soft p-3">
@@ -115,6 +140,7 @@ function PhoneOrder() {
   const [qty, setQty] = useState<Record<string, { pack: SalePack; packQty: number }>>({});
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
+  const [cobro, setCobro] = useState<ElegirCobro>(cobroInicialPedido);
   const [done, setDone] = useState<string | null>(null);
   const products = catalog.data?.products ?? [];
   const term = normalize(q);
@@ -127,6 +153,7 @@ function PhoneOrder() {
   const reset = () => {
     setQty({});
     setNote('');
+    setCobro(cobroInicialPedido);
     setDone(null);
   };
 
@@ -168,9 +195,14 @@ function PhoneOrder() {
             e.preventDefault();
             void run(
               async () => {
-                const r = await createPhoneOrder(ctx, { storeId: picked.store.id, items: items.map((i) => ({ productId: i.x.product.id, qty: i.base })), note, edadComprobada: pide ? edad : undefined }, 'telefono');
+                const r = await createPhoneOrder(
+                  ctx,
+                  { storeId: picked.store.id, items: items.map((i) => ({ productId: i.x.product.id, qty: i.base })), note, edadComprobada: pide ? edad : undefined, cobro: cobroParaPedido(picked.store, cobro) },
+                  'telefono',
+                );
                 setQty({});
                 setEdad(false);
+                setCobro(cobroInicialPedido);
                 setDone(r.reorder.code);
                 return r;
               },
@@ -204,6 +236,7 @@ function PhoneOrder() {
           <Card className="mt-4 p-4">
             <TextArea label="Nota (opcional)" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Por ejemplo: lo recoge el sábado" />
             {pide ? <EdadCheck checked={edad} onChange={setEdad} /> : null}
+            <CobroDelPedido store={picked.store} total={total} value={cobro} onChange={setCobro} />
           </Card>
           <div className="sticky bottom-[76px] z-20 mt-5 flex flex-wrap items-center justify-end gap-3 lg:bottom-4 lg:justify-start">
             {items.length ? (
@@ -211,7 +244,7 @@ function PhoneOrder() {
                 {mixedUnitsText(items.map((i) => ({ product: i.x.product, qty: i.base })))} · <span className="glow tabular">{fmtMoney(total)}</span>
               </p>
             ) : null}
-            <Button type="submit" variant="primary" big icon={Phone} busy={busy} disabled={items.length === 0 || actor.readOnly || (pide && !edad)}>
+            <Button type="submit" variant="primary" big icon={Phone} busy={busy} disabled={items.length === 0 || actor.readOnly || (pide && !edad) || !cobroDelPedidoListo(picked.store, cobro, total)}>
               Crear pedido
             </Button>
           </div>
@@ -240,6 +273,7 @@ function PasteOrder() {
   const [ignored, setIgnored] = useState<string[]>([]);
   const [changing, setChanging] = useState<number | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [cobro, setCobro] = useState<ElegirCobro>(cobroInicialPedido);
   const products = useMemo(() => catalog.data?.products ?? [], [catalog.data]);
   const byId = useMemo(() => new Map(products.map((x) => [x.product.id, x])), [products]);
   const options = useMemo(() => [...products].sort((a, b) => a.product.name.localeCompare(b.product.name, 'es')).map((x) => ({ value: x.product.id, label: x.product.name })), [products]);
@@ -266,14 +300,18 @@ function PasteOrder() {
   const ready = (lines ?? []).filter((l) => l.productId && l.qty > 0);
   const pending = (lines ?? []).filter((l) => !l.productId).length;
   const merged = new Map<string, number>();
+  let total = 0;
   for (const l of ready) {
     const x = byId.get(l.productId!);
-    if (x) merged.set(x.product.id, (merged.get(x.product.id) ?? 0) + baseQty(x.product, l.pack, l.qty));
+    if (!x) continue;
+    merged.set(x.product.id, (merged.get(x.product.id) ?? 0) + baseQty(x.product, l.pack, l.qty));
+    total += l.pack === 'caja' && x.product.packSize > 1 ? x.price.box * l.qty : x.price.unit * baseQty(x.product, l.pack, l.qty);
   }
   const reset = () => {
     setText('');
     setLines(null);
     setIgnored([]);
+    setCobro(cobroInicialPedido);
     setDone(null);
   };
 
@@ -372,6 +410,11 @@ function PasteOrder() {
                 })}
               </ul>
               {ignored.length ? <p className="mt-2 text-sm text-muted">No se usó: {ignored.map((t) => `«${t}»`).join(', ')}.</p> : null}
+              {merged.size ? (
+                <Card className="mt-4 p-4">
+                  <CobroDelPedido store={picked.store} total={total} value={cobro} onChange={setCobro} />
+                </Card>
+              ) : null}
               <div className="sticky bottom-[76px] z-20 mt-5 flex flex-wrap items-center justify-end gap-3 lg:bottom-4 lg:justify-start">
                 {pending ? <p className="glass px-4 py-2 text-sm font-semibold text-warn">Falta elegir el producto en {pending} línea{pending === 1 ? '' : 's'}</p> : null}
                 {pide ? <EdadCheck checked={edad} onChange={setEdad} /> : null}
@@ -380,16 +423,17 @@ function PasteOrder() {
                   big
                   icon={Send}
                   busy={busy}
-                  disabled={pending > 0 || merged.size === 0 || actor.readOnly || (pide && !edad)}
+                  disabled={pending > 0 || merged.size === 0 || actor.readOnly || (pide && !edad) || !cobroDelPedidoListo(picked.store, cobro, total)}
                   onClick={() =>
                     void run(
                       async () => {
                         const r = await createPhoneOrder(
                           ctx,
-                          { storeId: picked.store.id, items: [...merged].map(([productId, qty]) => ({ productId, qty })), note: `«${text.trim().replace(/\s*\n+\s*/g, ' · ').slice(0, 200)}»`, edadComprobada: pide ? edad : undefined },
+                          { storeId: picked.store.id, items: [...merged].map(([productId, qty]) => ({ productId, qty })), note: `«${text.trim().replace(/\s*\n+\s*/g, ' · ').slice(0, 200)}»`, edadComprobada: pide ? edad : undefined, cobro: cobroParaPedido(picked.store, cobro) },
                           'pegado',
                         );
                         setEdad(false);
+                        setCobro(cobroInicialPedido);
                         setDone(r.reorder.code);
                         setLines(null);
                         return r;

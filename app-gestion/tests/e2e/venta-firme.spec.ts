@@ -37,6 +37,8 @@ test('local en firme: pedido por teléfono → preparar → firma del dueño →
   await page.locator('[data-store]').filter({ hasText: 'Bodega El Primo' }).click();
   await expect(page.getByText(/En firme · a crédito, 15 días/).first()).toBeVisible();
   await page.getByLabel('Cantidad de Toro 6 × 52 · Habano').fill('10');
+  // Un pedido arranca «Pendiente de pago»: si nadie toca la pregunta, el local a crédito sigue debiendo.
+  await expect(page.getByTestId('como-paga').getByRole('button', { name: 'Pendiente de pago' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Crear pedido' }).click();
   await toast(page, /Pedido P-\d{4} anotado para Bodega El Primo/);
   const order = (await page.getByRole('status').innerText()).match(/P-\d{4}/)![0];

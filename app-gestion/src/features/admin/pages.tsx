@@ -6,6 +6,7 @@ import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import { ROLE_LABEL } from '../../app/nav';
 import type { AuditEntry, CommissionRule, LineSettings, ProductCommissionRule, Store as StoreRecord, User, Zone } from '../../data/types';
+import { DIAS_PENDIENTE_POR_DEFECTO } from '../../domain/estado-pago';
 import { cambiosAlAsignar } from '../../domain/equipo';
 import { ReglaPrecioSettings } from './precio-medida';
 import { CONTRACT_DISCLAIMER, CONTRACT_VARIABLES, annexText, parseContract, renderTemplate, type ContractBlock } from '../../domain/contract';
@@ -536,6 +537,7 @@ function SettingsForm({ settings, products }: { settings: LineSettings; products
   const [warehouseName, setWarehouseName] = useState(settings.warehouseName);
   const [settlementEveryDays, setSettlementEveryDays] = useState<number | ''>(settings.settlementEveryDays);
   const [paymentTermsDays, setPaymentTermsDays] = useState<number | ''>(settings.paymentTermsDays);
+  const [diasPendiente, setDiasPendiente] = useState<number | ''>(settings.diasPendiente ?? DIAS_PENDIENTE_POR_DEFECTO);
   const [payableOn, setPayableOn] = useState<LineSettings['commissionPayableOn']>(settings.commissionPayableOn);
   const [ruleType, setRuleType] = useState<ProductCommissionRule['type']>(settings.defaultSellerCommission.type);
   const [ruleValue, setRuleValue] = useState<number | ''>(settings.defaultSellerCommission.value);
@@ -605,6 +607,7 @@ function SettingsForm({ settings, products }: { settings: LineSettings; products
         companyName,
         settlementEveryDays: num(settlementEveryDays),
         paymentTermsDays: num(paymentTermsDays),
+        diasPendiente: num(diasPendiente),
         commissionPayableOn: payableOn,
         defaultSellerCommission: { type: ruleType, value: num(ruleValue) },
         defaultLowStock: num(defaultLowStock),
@@ -642,6 +645,15 @@ function SettingsForm({ settings, products }: { settings: LineSettings; products
           <Card className="grid gap-4 p-5 md:grid-cols-2">
             <NumberInput label="Liquidar cada (días)" value={settlementEveryDays} onValue={setSettlementEveryDays} min={7} max={60} step={1} hint="Lo vendido se liquida con esta frecuencia." />
             <NumberInput label="Días para pagar cada liquidación" value={paymentTermsDays} onValue={setPaymentTermsDays} min={0} max={60} step={1} hint="Pasado este plazo, el saldo queda vencido." />
+            <NumberInput
+              label="Días para pagar una venta pendiente"
+              value={diasPendiente}
+              onValue={setDiasPendiente}
+              min={1}
+              max={120}
+              step={1}
+              hint="Al vender, «Pendiente de pago» propone este plazo (a un local con días de crédito, los suyos). Se puede cambiar en cada venta."
+            />
           </Card>
         </Section>
 

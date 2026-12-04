@@ -466,6 +466,19 @@ export interface ReturnRecord extends Entity {
 // ---------- Pedidos de los locales ----------
 export type ReorderStatus = 'enviado' | 'confirmado' | 'preparado' | 'entregado' | 'cancelado';
 
+/** Ronda 8: cómo paga un pedido por teléfono o pegado (ver `Reorder.cobro`). */
+export interface CobroPedido {
+  modo: 'ahora' | 'pendiente';
+  /** «ahora»: cómo pagó; «pendiente» con abono: cómo dejó el abono. */
+  metodo?: PaymentMethod;
+  referencia?: string;
+  /** «pendiente»: el día que promete pagar. */
+  vence?: IsoDate;
+  nota?: string;
+  /** «pendiente»: lo que dejó a cuenta al pedir. */
+  abono?: number;
+}
+
 export interface Reorder extends Entity {
   code: string;
   storeId: string;
@@ -481,6 +494,11 @@ export interface Reorder extends Entity {
   origin?: 'local' | 'vendedor' | 'telefono' | 'pegado';
   /** Pedido de tabaco a nombre de una persona o del mostrador: se anotó que tiene 21 o más (se comprueba al entregar). */
   edadComprobada?: boolean;
+  /**
+   * Ronda 8: cómo paga lo que pidió (si compra en firme). Se aplica a la factura cuando nace, al entregar:
+   * «ahora» deja anotado el pago; «pendiente», el día que promete pagar, la nota y el abono si dejó uno.
+   */
+  cobro?: CobroPedido;
   history: { status: ReorderStatus; at: IsoDateTime; by: string }[];
 }
 
@@ -524,8 +542,19 @@ export interface Payment extends Entity {
   amount: number;
   method: PaymentMethod;
   reference: string;
+  /** El día en que se pagó (lo que se anota; puede ser antes de cuando se registró). */
   at: IsoDateTime;
   recordedBy: string;
+  /** Ronda 8: quién lo registró (el nombre, para la lista de pagos) y cuándo se registró. */
+  recordedByName?: string;
+  recordedAt?: IsoDateTime;
+  /** Ronda 8: una nota corta («pagó su hijo», «queda el resto el viernes»). */
+  nota?: string;
+  /**
+   * Ronda 8: un pago mal anotado no se borra: se anula con el motivo (queda en la lista, tachado) y deja
+   * de contar en lo pagado, en el saldo y en los cobros.
+   */
+  anulado?: { at: IsoDateTime; by: string; byName: string; motivo: string };
 }
 
 export type CommissionStatus = 'devengada' | 'pagable' | 'pagada';
@@ -710,6 +739,8 @@ export interface LineSettings extends Entity {
    * y otro para las medidas anotadas aparte. Vacío: sin regla.
    */
   precioMazo?: { precio: number; especiales: { medidas: { largo: number; cepo: number }[]; precio: number }[] };
+  /** Ronda 8: días que se le dan para pagar a una venta que queda pendiente (si falta, 7). */
+  diasPendiente?: number;
   /** El último «Aplicar a los productos de mazo», para poder deshacerlo. */
   ultimoAjustePrecio?: { at: IsoDateTime; by: string; cambios: { productId: string; antes: number; despues: number }[] };
 }
@@ -808,6 +839,13 @@ export interface InvoiceLine {
 export type InvoiceOrigin = 'entrega' | 'venta_rapida';
 
 /** Factura de una venta en firme (mayoreo). Los pagos se apuntan en `payments` con `invoiceId`. */
+/** Ronda 8: cómo quedó el cobro de una venta al hacerla (ver `Invoice.cobro`). */
+export interface InvoiceCobro {
+  modo: 'ahora' | 'pendiente';
+  /** «Pasa el viernes», «paga su hermano»… (solo si quedó pendiente). */
+  nota?: string;
+}
+
 export interface Invoice extends Entity {
   code: string;
   storeId: string;
@@ -840,6 +878,11 @@ export interface Invoice extends Entity {
    * que se devolvió el dinero (la app no mueve dinero).
    */
   anulada?: { at: IsoDateTime; by: string; byName: string; motivo: string; devuelto: number };
+  /**
+   * Ronda 8: cómo quedó el cobro al vender. «ahora»: pagó en el momento; «pendiente»: queda por pagar
+   * hasta `dueOn` (el día que prometió pagar), con una nota corta. Las ventas de antes no lo tienen.
+   */
+  cobro?: InvoiceCobro;
 }
 
 /** Trazabilidad: una caja con su número propio, de qué importación y bulto viene y a dónde fue. */

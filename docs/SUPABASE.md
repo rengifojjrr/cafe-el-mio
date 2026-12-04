@@ -178,6 +178,8 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
    probados con un servidor de mentira y con pruebas SQL en el de verdad).
 3. **Mudanza** al proyecto propio cuando el cliente pague (`MUDANZA.md`).
 4. Lo demás de la fase 2 que quedó afuera está en `docs/PENDIENTES.md` («Vendedores con cuenta»).
+5. **Aplicar `tabaco_9_pagos_de_vendedor.sql`** (ronda 8, espera «aplica»): un vendedor anota pagos de sus ventas y el
+   servidor saca lo pagado de los pagos. No toca datos. Hasta entonces la app no le ofrece «Registrar pago» al vendedor.
 
 ## Riesgos que conviene tener presentes
 
@@ -221,6 +223,13 @@ pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue ha
   casilla 21+ no hay pedido; con ella y sin fecha, sí; no se guarda ni se pasa a la app ninguna fecha; la fecha que
   mande un sitio viejo se ignora; doble clic, destino, total cambiado, correo de prueba y permisos de `anon`). Se
   comprobó que la del 8 falla con la función anterior.
+- **Ronda 8, en el Postgres local** (`tabaco_9_pagos_de_vendedor.sql`, 18 comprobaciones, sin aplicar en el servidor de
+  verdad): el servidor dice que acepta pagos de vendedor; un abono de su venta deja la factura en «parcial» y le
+  devuelve el costo a las líneas; la factura antes que el pago también cuadra; si dice «pagada» con un pago de 10,
+  queda en lo que dicen los pagos; se rechazan el pago de más, el de la venta de otro vendedor, el de una venta rápida,
+  el anotado a nombre de otro, cambiar o anular un pago, borrarlo, el de una venta anulada y cambiar el total; pagar lo
+  que falta la deja «pagada» con su día; un pago anulado por Administración deja de contar y no se borra; una factura
+  nueva que llega pagada se sigue rechazando. La migración entra limpia también si se corre dos veces.
 - **En el servidor de verdad** (con usuarios simulados y todo deshecho al final): alguien con sesión de otra app no ve ni
   escribe nada y no puede leer las tablas directo; sin sesión, solo responden «ver» y «aceptar» una invitación; el
   vendedor queda afuera en la fase 1; Administración guarda y lee; Dirección solo lee, no invita ni sube; la auditoría

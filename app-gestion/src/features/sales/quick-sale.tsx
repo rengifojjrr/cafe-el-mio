@@ -1,24 +1,27 @@
 // «Venta rápida»: alguien viene al almacén y se lleva lo suyo: el dueño de un local, una persona (a su
 // nombre) o cualquiera en el mostrador. Tres toques para un mazo: el cliente → el producto (va 1
 // mazo) → «Cobrar». Baja el stock, sale la factura (o el recibo) en PDF para compartir y queda el
-// pago anotado. La app no cobra: la tarjeta se cobra aparte. En tabaco, a una persona o en el
-// mostrador se anota que se comprobó su edad (21 o más).
-import { CheckCircle2, CreditCard, HandCoins, Plus, Search, Trash2, Wallet, Zap } from 'lucide-react';
+// pago anotado. Ronda 8: antes de confirmar, «¿Cómo paga?»: pagado ahora (y cómo) o pendiente de
+// pago (el día que promete pagar, una nota y, si quiere, un abono). La app no cobra: la tarjeta se
+// cobra aparte. En tabaco, a una persona o en el mostrador se anota que se comprobó su edad (21 o más).
+import { CheckCircle2, Clock, Search, Trash2, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Invoice, SalePack } from '../../data/types';
 import { type ClaseCliente, esLocal } from '../../domain/clientes';
 import { AVISO_EDAD, pideEdad } from '../../domain/compliance';
+import { textoEstadoPago } from '../../domain/estado-pago';
 import { baseQty } from '../../domain/pricing';
 import { normalize, searchText, stockText, unitNames } from '../../domain/products';
 import { fmtMoney } from '../../lib/money';
-import { fmtDate } from '../../lib/time';
+import { fmtDate, toIsoDate } from '../../lib/time';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import { findByCode } from '../../services/codes';
-import { type QuickPayment, type QuickProduct, type QuickStore, packQtyText, quickSale, quickSaleProducts, quickSaleStores } from '../../services/invoices';
+import { type QuickProduct, type QuickStore, packQtyText, quickSale, quickSaleProducts, quickSaleStores } from '../../services/invoices';
 import { PAYMENT_METHOD_LABEL } from '../../services/money';
 import { Button, Card, EmptyState, ErrorBox, Loading, PageHeader, Section, TextInput } from '../../ui/kit';
+import { ComoPaga, type ElegirCobro, cobroInicial, cobroListo, useVenceSugerido } from './como-paga';
 import { ScanButton } from '../../ui/scanner';
 import { useAction, useToast } from '../../ui/toast';
 import { RoleGate } from '../common';
@@ -39,13 +42,6 @@ interface CartLine {
   packQty: number;
 }
 
-const PAY_OPTIONS: { value: QuickPayment; label: string; icon: typeof Wallet }[] = [
-  { value: 'efectivo', label: 'Efectivo', icon: Wallet },
-  { value: 'tarjeta', label: PAYMENT_METHOD_LABEL.tarjeta, icon: CreditCard },
-  { value: 'zelle', label: 'Zelle', icon: HandCoins },
-  { value: 'cuenta', label: 'A cuenta', icon: Plus },
-];
-
 function QuickSale() {
   const { ctx, actor } = useLine();
   const { push } = useToast();
@@ -56,8 +52,7 @@ function QuickSale() {
   const catalog = useAsync(() => quickSaleProducts(ctx, storeId), [ctx, storeId]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [q, setQ] = useState('');
-  const [method, setMethod] = useState<QuickPayment>('efectivo');
-  const [reference, setReference] = useState('');
+  const [cobro, setCobro] = useState<ElegirCobro>(cobroInicial);
   const [done, setDone] = useState<Invoice | null>(null);
   const [clase, setClase] = useState<ClaseCliente>('local');
   // Una persona o el mostrador (no están en la lista de locales).
@@ -68,8 +63,7 @@ function QuickSale() {
   const picked = otro && otro.store.id === storeId ? otro : stores.data?.find((s) => s.store.id === storeId && !s.blocked);
   const pide = pideEdad(ctx.line, picked?.store);
   const mostrador = picked?.store.clase === 'almacen';
-  // Al mostrador no se le fía: no hay a quién cobrarle después.
-  const metodos = mostrador ? PAY_OPTIONS.filter((o) => o.value !== 'cuenta') : PAY_OPTIONS;
+  const venceSugerido = useVenceSugerido(picked?.store);
   const products = useMemo(() => catalog.data?.products ?? [], [catalog.data]);
   const byId = useMemo(() => new Map(products.map((x) => [x.product.id, x])), [products]);
   const term = normalize(q);
@@ -119,15 +113,26 @@ function QuickSale() {
     void run(
       async () => {
         if (!storeId) throw new Error('Elige quién compra.');
+        // Al mostrador no se le fía: siempre «Pagado ahora».
+        const c = mostrador ? { ...cobro, modo: 'ahora' as const } : cobro;
         const r = await quickSale(ctx, {
           storeId,
           items: cart.map((l) => ({ productId: l.productId, pack: l.pack, packQty: l.packQty })),
-          payment: { method: mostrador && method === 'cuenta' ? 'efectivo' : method, reference },
+          payment:
+            c.modo === 'ahora'
+              ? { method: c.metodo, reference: c.referencia }
+              : {
+                  method: 'cuenta',
+                  reference: '',
+                  vence: c.vence || venceSugerido,
+                  nota: c.nota,
+                  ...(c.abono ? { abono: { amount: c.abono, method: c.metodoAbono, reference: c.referencia } } : {}),
+                },
           note: mostrador ? nota : '',
           edadComprobada: pide ? edad : false,
         });
         setCart([]);
-        setReference('');
+        setCobro(cobroInicial);
         setNota('');
         // La edad se comprueba en cada venta.
         setEdad(false);
@@ -137,9 +142,9 @@ function QuickSale() {
       (r) => {
         const first = lines[0];
         const what = lines.length === 1 && first ? packQtyText(first.x.product, first.pack, first.packQty) : `${lines.length} productos`;
-        return method === 'cuenta'
-          ? `Venta ${r.invoice.code} anotada a cuenta: ${what} · ${fmtMoney(r.invoice.total)}, vence el ${fmtDate(r.invoice.dueOn)}.`
-          : `Venta ${r.invoice.code} cobrada: ${what} · ${fmtMoney(r.invoice.total)} (${PAYMENT_METHOD_LABEL[method].toLowerCase()}).`;
+        const inv = r.invoice;
+        if (inv.status === 'pagada') return `Venta ${inv.code} cobrada: ${what} · ${fmtMoney(inv.total)} (${PAYMENT_METHOD_LABEL[r.payment?.method ?? 'efectivo'].toLowerCase()}).`;
+        return `Venta ${inv.code} pendiente de pago: ${what} · ${fmtMoney(inv.total)}${r.payment ? `, abonó ${fmtMoney(r.payment.amount)}` : ''}; paga el ${fmtDate(inv.dueOn)}.`;
       },
     );
 
@@ -174,7 +179,7 @@ function QuickSale() {
               setCart([]);
               setDone(null);
               setEdad(false);
-              if (s.store.clase === 'almacen' && method === 'cuenta') setMethod('efectivo');
+              if (s.store.clase === 'almacen') setCobro((c) => ({ ...c, modo: 'ahora' }));
             }}
           />
         )}
@@ -226,7 +231,7 @@ function QuickSale() {
             <CheckCircle2 className="h-6 w-6" aria-hidden /> Venta {done.code} registrada
           </p>
           <p className="text-ink">
-            {fmtMoney(done.total)} · {done.status === 'pagada' ? 'pagada' : `a cuenta, vence el ${fmtDate(done.dueOn)}`}
+            {fmtMoney(done.total)} · {textoEstadoPago(done, ctx.now()).toLowerCase()}
             {done.withoutResaleCert && picked && esLocal(picked.store) ? ' · sin certificado de reventa vigente' : ''}
             {done.edadComprobada ? ' · edad comprobada (21+)' : ''}
           </p>
@@ -258,20 +263,7 @@ function QuickSale() {
               </li>
             ))}
           </ul>
-          <fieldset className="mt-4 grid gap-2">
-            <legend className="field-label mb-1.5">Cómo paga</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {metodos.map((o) => (
-                <button key={o.value} type="button" className={`btn ${method === o.value ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={method === o.value} onClick={() => setMethod(o.value)}>
-                  <o.icon aria-hidden />
-                  {o.label}
-                </button>
-              ))}
-            </div>
-            {method === 'tarjeta' ? <p className="text-sm text-muted">Se cobra aparte, en el datáfono. Aquí solo se anota; nunca escribas el número de la tarjeta.</p> : null}
-            {method === 'cuenta' ? <p className="text-sm text-muted">Queda por cobrar con los días de crédito del cliente ({picked.terms.toLowerCase()}).</p> : null}
-            {method === 'zelle' ? <TextInput label="Número de confirmación de Zelle" value={reference} onChange={(e) => setReference(e.target.value)} autoComplete="off" /> : null}
-          </fieldset>
+          <ComoPaga value={cobro} onChange={setCobro} total={total} mostrador={mostrador} venceSugerido={venceSugerido} hoy={toIsoDate(ctx.now())} />
           {mostrador ? (
             <div className="mt-4">
               <TextInput label="Nota (opcional)" hint="Si quiere, el nombre de quien compra: queda en la factura." value={nota} onChange={(e) => setNota(e.target.value)} maxLength={200} autoComplete="off" />
@@ -287,8 +279,16 @@ function QuickSale() {
             </label>
           ) : null}
           <div className="sticky bottom-[76px] z-20 mt-5 flex flex-wrap items-center justify-end gap-3 lg:bottom-4 lg:justify-start">
-            <Button type="button" variant="primary" big icon={Zap} busy={busy} disabled={actor.readOnly || lines.length === 0 || (pide && !edad)} onClick={charge}>
-              {method === 'cuenta' ? `Anotar a cuenta ${fmtMoney(total)}` : `Cobrar ${fmtMoney(total)}`}
+            <Button
+              type="button"
+              variant="primary"
+              big
+              icon={cobro.modo === 'pendiente' && !mostrador ? Clock : Zap}
+              busy={busy}
+              disabled={actor.readOnly || lines.length === 0 || (pide && !edad) || !cobroListo(mostrador ? { ...cobro, modo: 'ahora' } : cobro, total)}
+              onClick={charge}
+            >
+              {cobro.modo === 'pendiente' && !mostrador ? `Dejar pendiente ${fmtMoney(total)}` : `Cobrar ${fmtMoney(total)}`}
             </Button>
           </div>
         </Section>

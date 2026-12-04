@@ -108,7 +108,7 @@ function Accounting() {
     const [list, invoices] = await Promise.all([listSettlements(ctx, { open: true }), listInvoices(ctx, { open: true })]);
     downloadCsv(csvName(line, 'por-cobrar', now), [
       ['Tipo', 'Número', 'Cliente', 'Tipo de cliente', 'Emitida', 'Vence', 'Monto', 'Pagado', 'Saldo', 'Días', 'Vencida'],
-      ...invoices.map((i) => ['Factura (en firme)', i.code, i.storeName, CLASE_LABEL[i.clase], i.issuedAt.slice(0, 10), i.dueOn, i.total, i.paid, i.balance, i.daysOld, i.overdue ? 'sí' : 'no']),
+      ...invoices.map((i) => ['Factura (en firme)', i.code, i.storeName, CLASE_LABEL[i.clase], i.issuedAt.slice(0, 10), i.vence, i.total, i.paid, i.balance, i.daysOld, i.overdue ? 'sí' : 'no']),
       ...list.map((s) => ['Liquidación (consignación)', s.code, s.storeName, CLASE_LABEL.local, s.issuedAt.slice(0, 10), s.dueOn, s.amount, s.paid, s.balance, s.daysOld, s.overdue ? 'sí' : 'no']),
     ]);
   };

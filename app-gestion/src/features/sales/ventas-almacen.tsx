@@ -1,24 +1,32 @@
 // «Ventas del almacén» (ronda 7): el registro detallado de lo vendido con «Venta rápida», a un local,
-// a una persona o en el mostrador. Filtros por periodo, cliente, producto, vendedor y forma de pago;
-// totales y resumen por producto; exportar a CSV y PDF. Tocar una venta abre su detalle con la
-// factura o recibo. Nada de lo vendido se edita aquí: anular deja rastro (quién, cuándo y por qué).
-// Administración ve todas; un vendedor, las de sus locales.
-import { Ban, FileSpreadsheet, FileText, ReceiptText, SlidersHorizontal, X, Zap } from 'lucide-react';
+// a una persona o en el mostrador. Filtros por periodo, estado de pago, cliente, producto, vendedor y
+// forma de pago; totales (con lo que falta cobrar) y resumen por producto; exportar a CSV y PDF. Tocar
+// una venta abre su detalle con la factura o recibo y «Registrar pago». Nada de lo vendido se edita
+// aquí: anular deja rastro (quién, cuándo y por qué). Ronda 8: «Por cobrar», todo lo que se debe, de
+// lo más viejo a lo más nuevo, con su total y lo de cada cliente. Administración ve todas; un
+// vendedor, las de sus locales.
+import { Ban, FileSpreadsheet, FileText, HandCoins, ReceiptText, SlidersHorizontal, X, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useAsync, useBackState } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import type { PaymentMethod } from '../../data/types';
 import { CLASE_LABEL } from '../../domain/clientes';
+import { ESTADO_PAGO_LABEL, debe } from '../../domain/estado-pago';
 import {
   COLUMNAS_CSV,
+  COLUMNAS_POR_COBRAR,
+  FILTRO_ESTADO,
+  type FilaPorCobrar,
   type FiltroVentas,
   type FormaDePago,
   type Periodo,
   type VentaAlmacen,
   conMedida,
   filasCsv,
+  filasCsvPorCobrar,
   filtrarVentas,
   rangoDelPeriodo,
+  resumenPorCobrar,
   resumenPorProducto,
   totalesVentas,
 } from '../../domain/ventas-almacen';
@@ -27,11 +35,11 @@ import { fmtDate, fmtDateTime, fmtTime } from '../../lib/time';
 import type { InvoiceView } from '../../services/invoices';
 import { PAYMENT_METHOD_LABEL } from '../../services/money';
 import { anularVenta, ventasDelAlmacen } from '../../services/ventas-almacen';
-import { Button, Card, EmptyState, ErrorBox, LinkButton, Loading, PageHeader, Pill, Section, SelectInput, Sheet, Stat, Tabs, TextArea, TextInput } from '../../ui/kit';
+import { Button, Card, EmptyState, ErrorBox, LinkButton, Loading, PageHeader, Section, SelectInput, Sheet, Stat, Tabs, TextArea, TextInput } from '../../ui/kit';
 import { useAction } from '../../ui/toast';
 import { RoleGate } from '../common';
 import { TableWrap, csvName, downloadCsv } from '../money/shared';
-import { InvoiceSheet } from './invoices';
+import { EstadoPagoPill, InvoiceSheet } from './invoices';
 
 export function VentasAlmacenPage() {
   return (
@@ -62,12 +70,14 @@ function VentasAlmacen() {
   const [anular, setAnular] = useState<InvoiceView | null>(null);
   const { run, busy } = useAction();
   const esVendedor = actor.role === 'seller';
+  const [vista, setVista] = useBackState<'ventas' | 'cobrar'>(`ventas-almacen-vista:${actor.accountId}`, 'ventas');
 
   const ventas = data.data?.ventas;
   const lista = useMemo(() => filtrarVentas(ventas ?? [], f, ctx.now()), [ventas, f, ctx]);
   const totales = useMemo(() => totalesVentas(lista), [lista]);
   const porProducto = useMemo(() => resumenPorProducto(lista, f.productId), [lista, f.productId]);
   const opciones = useMemo(() => opcionesDeFiltro(ventas ?? []), [ventas]);
+  const deudas = useMemo(() => resumenPorCobrar(data.data?.porCobrar ?? []), [data.data]);
 
   if (data.error) return <ErrorBox error={data.error} />;
   if (data.loading && !data.data) return <Loading rows={4} />;
@@ -85,7 +95,8 @@ function VentasAlmacen() {
     f.clienteId ? `Cliente: ${opciones.clientes.find((o) => o.value === f.clienteId)?.label ?? ''}` : '',
     f.productId ? `Producto: ${opciones.productos.find((o) => o.value === f.productId)?.label ?? ''}` : '',
     f.vendedorId ? `Vendió: ${opciones.vendedores.find((o) => o.value === f.vendedorId)?.label ?? ''}` : '',
-    f.pago ? `Pago: ${f.pago === 'cuenta' ? 'A cuenta' : PAYMENT_METHOD_LABEL[f.pago]}` : '',
+    f.pago ? `Pago: ${f.pago === 'cuenta' ? 'sin pagos' : PAYMENT_METHOD_LABEL[f.pago]}` : '',
+    f.estado ? `Estado: ${FILTRO_ESTADO.find((o) => o.value === f.estado)?.label ?? ''}` : '',
   ].filter(Boolean);
 
   const titulo = 'Ventas del almacén';
@@ -98,7 +109,7 @@ function VentasAlmacen() {
       [...COLUMNAS_CSV],
       ...filasCsv(lista, { fecha: (at) => fmtDate(at), hora: (at) => fmtTime(at), clase: (c) => CLASE_LABEL[c] }),
       [],
-      ['Ventas', totales.ventas, 'Unidades', totales.unidades, 'Descuentos', totales.descuento.toFixed(2), 'Total vendido', totales.total.toFixed(2), 'Ticket promedio', totales.ticket.toFixed(2)],
+      ['Ventas', totales.ventas, 'Unidades', totales.unidades, 'Descuentos', totales.descuento.toFixed(2), 'Total vendido', totales.total.toFixed(2), 'Ticket promedio', totales.ticket.toFixed(2), 'Por cobrar', totales.porCobrar.toFixed(2)],
       ...(totales.anuladas ? [[`Anuladas en la lista (no cuentan en los totales): ${totales.anuladas}`]] : []),
       [],
       ['Resumen por producto'],
@@ -138,10 +149,10 @@ function VentasAlmacen() {
             fmtMoney(l.precioUnitario),
             l.descuento ? fmtMoney(l.descuento) : '',
             fmtMoney(l.importe),
-            k ? '' : v.pago,
+            k ? '' : `${ESTADO_PAGO_LABEL[v.estado]}${v.saldo > 0 && !v.anulada ? ` · debe ${fmtMoney(v.saldo)}` : ''} · ${v.pago}`,
           ]),
         ),
-        totals: ['Total', '', `${fmtNumber(totales.ventas)} ventas`, '', '', '', '', `${fmtNumber(totales.unidades)} u.`, '', totales.descuento ? fmtMoney(totales.descuento) : '', fmtMoney(totales.total), `Ticket ${fmtMoney(totales.ticket)}`],
+        totals: ['Total', '', `${fmtNumber(totales.ventas)} ventas`, '', '', '', '', `${fmtNumber(totales.unidades)} u.`, '', totales.descuento ? fmtMoney(totales.descuento) : '', fmtMoney(totales.total), totales.porCobrar ? `Debe ${fmtMoney(totales.porCobrar)}` : `Ticket ${fmtMoney(totales.ticket)}`],
         anexo: {
           title: 'Resumen por producto',
           columns: [
@@ -167,6 +178,77 @@ function VentasAlmacen() {
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     }, 'PDF descargado.');
 
+  const nombreCobrar = csvName(line, 'por-cobrar', ctx.now()).replace(/\.csv$/, '');
+  const exportarCobrarCsv = () =>
+    downloadCsv(`${nombreCobrar}.csv`, [
+      [`Por cobrar · ${config.name}`],
+      [`Al ${fmtDate(ctx.now())}: ventas en firme que todavía deben, de la más vieja a la más nueva.`],
+      [],
+      [...COLUMNAS_POR_COBRAR],
+      ...filasCsvPorCobrar(deudas.filas, { fecha: (d) => fmtDate(d), clase: (c) => CLASE_LABEL[c] }),
+      [],
+      ['Total por cobrar', deudas.total.toFixed(2), 'Vencido', deudas.vencido.toFixed(2), 'Ventas', deudas.filas.length],
+      [],
+      ['Por cliente'],
+      ['Cliente', 'Tipo de cliente', 'Ventas', 'Debe', 'Vencido', 'Desde'],
+      ...deudas.porCliente.map((c) => [c.cliente, CLASE_LABEL[c.clase], c.ventas, c.saldo.toFixed(2), c.vencido.toFixed(2), fmtDate(c.desde)]),
+    ]);
+  const exportarCobrarPdf = () =>
+    run(async () => {
+      const { tablePdf } = await import('../../lib/report-pdf');
+      const bytes = await tablePdf({
+        title: 'Por cobrar',
+        subtitle: [`${config.name} · al ${fmtDate(ctx.now())}`, `Generado el ${fmtDateTime(ctx.now())}`],
+        columns: [
+          { label: 'Cliente', width: 16 },
+          { label: 'Venta', width: 7 },
+          { label: 'Origen', width: 10 },
+          { label: 'Fecha', width: 8 },
+          { label: 'Días', width: 5, align: 'right' },
+          { label: 'Total', width: 8, align: 'right' },
+          { label: 'Pagado', width: 8, align: 'right' },
+          { label: 'Debe', width: 8, align: 'right' },
+          { label: 'Paga el', width: 8 },
+          { label: 'Estado', width: 12 },
+        ],
+        rows: deudas.filas.map((r) => [
+          r.cliente,
+          r.code,
+          r.origen,
+          fmtDate(r.at),
+          fmtNumber(r.dias),
+          fmtMoney(r.total),
+          fmtMoney(r.pagado),
+          fmtMoney(r.saldo),
+          fmtDate(r.vence),
+          r.estado === 'vencida' ? `Vencida (${r.diasVencida} d)` : ESTADO_PAGO_LABEL[r.estado],
+        ]),
+        totals: ['Total', `${fmtNumber(deudas.filas.length)} ventas`, '', '', '', '', '', fmtMoney(deudas.total), '', deudas.vencido ? `Vencido ${fmtMoney(deudas.vencido)}` : ''],
+        anexo: {
+          title: 'Por cliente',
+          columns: [
+            { label: 'Cliente', width: 30 },
+            { label: 'Ventas', width: 10, align: 'right' },
+            { label: 'Debe', width: 12, align: 'right' },
+            { label: 'Vencido', width: 12, align: 'right' },
+            { label: 'Desde', width: 12 },
+          ],
+          rows: deudas.porCliente.map((c) => [c.cliente, fmtNumber(c.ventas), fmtMoney(c.saldo), c.vencido ? fmtMoney(c.vencido) : '', fmtDate(c.desde)]),
+          totals: ['Total', fmtNumber(deudas.filas.length), fmtMoney(deudas.total), deudas.vencido ? fmtMoney(deudas.vencido) : '', ''],
+        },
+        footnote: 'Ventas en firme (venta rápida en el almacén y pedidos entregados) que todavía deben. Vencida: ya pasó el día en que prometió pagar. La app no cobra: solo anota lo que se registró.',
+      });
+      const blob = new Blob([bytes.slice()], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${nombreCobrar}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'PDF descargado.');
+
   return (
     <>
       <PageHeader
@@ -181,119 +263,149 @@ function VentasAlmacen() {
         }
       />
 
-      <Card className="mb-4 grid grid-cols-[minmax(0,1fr)] gap-3 p-4" aria-label="Filtros de las ventas">
-        <Tabs<Periodo> label="Periodo" value={f.periodo} onChange={(periodo) => cambiar({ periodo })} options={PERIODOS} />
-        {f.periodo === 'rango' ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 sm:max-w-md [&_input]:min-w-0">
-            <TextInput label="Desde" type="date" value={f.desde ?? ''} onChange={(e) => cambiar({ desde: e.target.value as FiltroVentas['desde'] })} />
-            <TextInput label="Hasta" type="date" value={f.hasta ?? ''} onChange={(e) => cambiar({ hasta: e.target.value as FiltroVentas['hasta'] })} />
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button variant="ghost" icon={SlidersHorizontal} aria-expanded={masFiltros} onClick={() => setMasFiltros((v) => !v)}>
-            {masFiltros ? 'Menos filtros' : 'Más filtros'}
-            {activos ? ` (${activos})` : ''}
-          </Button>
-          {conFiltros ? (
-            <Button variant="ghost" icon={X} onClick={() => cambiar({ clienteId: '', productId: '', vendedorId: '', pago: '', anuladas: false })}>
-              Quitar filtros
-            </Button>
-          ) : null}
-        </div>
-        {masFiltros ? (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-3" role="group" aria-label="Más filtros de las ventas">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <SelectInput label="Cliente" value={f.clienteId ?? ''} onChange={(e) => cambiar({ clienteId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.clientes]} />
-              <SelectInput label="Producto" value={f.productId ?? ''} onChange={(e) => cambiar({ productId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.productos]} />
-              <SelectInput label="Vendedor" value={f.vendedorId ?? ''} onChange={(e) => cambiar({ vendedorId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.vendedores]} />
-              <SelectInput
-                label="Forma de pago"
-                value={f.pago ?? ''}
-                onChange={(e) => cambiar({ pago: e.target.value as FormaDePago | '' })}
-                options={[{ value: '', label: 'Todas' }, ...opciones.pagos]}
+      <div className="mb-4">
+        <Tabs<'ventas' | 'cobrar'>
+          label="Qué ver"
+          value={vista}
+          onChange={setVista}
+          options={[
+            { value: 'ventas', label: 'Ventas' },
+            { value: 'cobrar', label: 'Por cobrar', count: deudas.filas.length },
+          ]}
+        />
+      </div>
+
+      {vista === 'cobrar' ? (
+        <PorCobrar deudas={deudas} onOpen={(id) => setAbiertaId(id)} onCsv={exportarCobrarCsv} onPdf={() => void exportarCobrarPdf()} busy={busy} esVendedor={esVendedor} />
+      ) : (
+        <>
+          <Card className="mb-4 grid grid-cols-[minmax(0,1fr)] gap-3 p-4" aria-label="Filtros de las ventas">
+            <Tabs<Periodo> label="Periodo" value={f.periodo} onChange={(periodo) => cambiar({ periodo })} options={PERIODOS} />
+            {f.periodo === 'rango' ? (
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 sm:max-w-md [&_input]:min-w-0">
+                <TextInput label="Desde" type="date" value={f.desde ?? ''} onChange={(e) => cambiar({ desde: e.target.value as FiltroVentas['desde'] })} />
+                <TextInput label="Hasta" type="date" value={f.hasta ?? ''} onChange={(e) => cambiar({ hasta: e.target.value as FiltroVentas['hasta'] })} />
+              </div>
+            ) : null}
+            <div className="sm:max-w-sm">
+              <SelectInput label="Estado de pago" value={f.estado ?? ''} onChange={(e) => cambiar({ estado: e.target.value as FiltroVentas['estado'] })} options={FILTRO_ESTADO} />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button variant="ghost" icon={SlidersHorizontal} aria-expanded={masFiltros} onClick={() => setMasFiltros((v) => !v)}>
+                {masFiltros ? 'Menos filtros' : 'Más filtros'}
+                {activos ? ` (${activos})` : ''}
+              </Button>
+              {conFiltros ? (
+                <Button variant="ghost" icon={X} onClick={() => cambiar({ clienteId: '', productId: '', vendedorId: '', pago: '', anuladas: false })}>
+                  Quitar filtros
+                </Button>
+              ) : null}
+            </div>
+            {masFiltros ? (
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3" role="group" aria-label="Más filtros de las ventas">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <SelectInput label="Cliente" value={f.clienteId ?? ''} onChange={(e) => cambiar({ clienteId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.clientes]} />
+                  <SelectInput label="Producto" value={f.productId ?? ''} onChange={(e) => cambiar({ productId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.productos]} />
+                  <SelectInput label="Vendedor" value={f.vendedorId ?? ''} onChange={(e) => cambiar({ vendedorId: e.target.value })} options={[{ value: '', label: 'Todos' }, ...opciones.vendedores]} />
+                  <SelectInput
+                    label="Forma de pago"
+                    value={f.pago ?? ''}
+                    onChange={(e) => cambiar({ pago: e.target.value as FormaDePago | '' })}
+                    options={[{ value: '', label: 'Todas' }, ...opciones.pagos]}
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={Boolean(f.anuladas)} onChange={(e) => cambiar({ anuladas: e.target.checked })} />
+                  Mostrar también las anuladas
+                </label>
+              </div>
+            ) : null}
+          </Card>
+
+          <p className="mb-3 text-sm text-muted" data-testid="periodo-ventas">
+            {periodoTexto}
+            {filtrosTexto.length ? ` · ${filtrosTexto.join(' · ')}` : ''}
+          </p>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="totales-ventas">
+            <Stat label="Ventas" value={totales.ventas} tone="ink" hint={totales.anuladas ? `${totales.anuladas} anulada${totales.anuladas === 1 ? '' : 's'} (no cuentan)` : undefined} />
+            <Stat label="Unidades" value={totales.unidades} tone="ink" />
+            <Stat label="Total vendido" value={totales.total} format="money" hint={totales.descuento ? `Descuentos: ${fmtMoney(totales.descuento)}` : undefined} />
+            <Stat label="Ticket promedio" value={totales.ticket} format="money" tone="ink" />
+            <div className="col-span-2 lg:col-span-4" data-testid="por-cobrar-filtro">
+              <Stat
+                label="Por cobrar de estas ventas"
+                value={totales.porCobrar}
+                format="money"
+                tone={totales.vencido > 0 ? 'danger' : totales.porCobrar > 0 ? 'warn' : 'ink'}
+                hint={totales.conSaldo ? `${totales.conSaldo} ${totales.conSaldo === 1 ? 'venta debe' : 'ventas deben'}${totales.vencido ? ` · vencido ${fmtMoney(totales.vencido)}` : ''}` : 'Nada por cobrar'}
               />
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={Boolean(f.anuladas)} onChange={(e) => cambiar({ anuladas: e.target.checked })} />
-              Mostrar también las anuladas
-            </label>
           </div>
-        ) : null}
-      </Card>
 
-      <p className="mb-3 text-sm text-muted" data-testid="periodo-ventas">
-        {periodoTexto}
-        {filtrosTexto.length ? ` · ${filtrosTexto.join(' · ')}` : ''}
-      </p>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="totales-ventas">
-        <Stat label="Ventas" value={totales.ventas} tone="ink" hint={totales.anuladas ? `${totales.anuladas} anulada${totales.anuladas === 1 ? '' : 's'} (no cuentan)` : undefined} />
-        <Stat label="Unidades" value={totales.unidades} tone="ink" />
-        <Stat label="Total vendido" value={totales.total} format="money" hint={totales.descuento ? `Descuentos: ${fmtMoney(totales.descuento)}` : undefined} />
-        <Stat label="Ticket promedio" value={totales.ticket} format="money" tone="ink" />
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button icon={FileSpreadsheet} onClick={exportarCsv} disabled={!lista.length}>
-          Exportar CSV
-        </Button>
-        <Button icon={FileText} onClick={() => void exportarPdf()} busy={busy} disabled={!lista.length}>
-          Exportar PDF
-        </Button>
-      </div>
-
-      <Section title={`Ventas (${fmtNumber(lista.length)})`}>
-        {lista.length === 0 ? (
-          <EmptyState icon={ReceiptText} title="No hay ventas con estos filtros">
-            {ventas?.length ? 'Prueba con otro periodo o quita los filtros.' : esVendedor ? 'Cuando un local tuyo compre en el almacén, aquí sale la venta.' : 'Cuando se venda algo con «Venta rápida», aquí sale con su detalle.'}
-          </EmptyState>
-        ) : (
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Ventas del almacén">
-            {lista.slice(0, mostrar).map((v) => (
-              <li key={v.id}>
-                <VentaFila v={v} onOpen={() => setAbiertaId(v.id)} />
-              </li>
-            ))}
-          </ul>
-        )}
-        {lista.length > mostrar ? (
-          <div className="mt-3">
-            <Button variant="ghost" onClick={() => setMostrar((n) => n + POR_PAGINA)}>
-              Ver {fmtNumber(Math.min(POR_PAGINA, lista.length - mostrar))} más
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button icon={FileSpreadsheet} onClick={exportarCsv} disabled={!lista.length}>
+              Exportar CSV
+            </Button>
+            <Button icon={FileText} onClick={() => void exportarPdf()} busy={busy} disabled={!lista.length}>
+              Exportar PDF
             </Button>
           </div>
-        ) : null}
-      </Section>
 
-      {porProducto.length ? (
-        <Section title="Resumen por producto">
-          <TableWrap label="Resumen por producto" min={420}>
-            <thead>
-              <tr>
-                <th scope="col">Producto</th>
-                <th scope="col" className="num">
-                  Unidades
-                </th>
-                <th scope="col" className="num">
-                  Ventas
-                </th>
-                <th scope="col" className="num">
-                  Importe
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {porProducto.map((r) => (
-                <tr key={r.productId}>
-                  <td className="font-semibold">{conMedida(r.nombre, r.medida)}</td>
-                  <td className="num">{fmtNumber(r.unidades)}</td>
-                  <td className="num">{fmtNumber(r.ventas)}</td>
-                  <td className="num font-bold">{fmtMoney(r.importe)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </TableWrap>
-        </Section>
-      ) : null}
+          <Section title={`Ventas (${fmtNumber(lista.length)})`}>
+            {lista.length === 0 ? (
+              <EmptyState icon={ReceiptText} title="No hay ventas con estos filtros">
+                {ventas?.length ? 'Prueba con otro periodo o quita los filtros.' : esVendedor ? 'Cuando un local tuyo compre en el almacén, aquí sale la venta.' : 'Cuando se venda algo con «Venta rápida», aquí sale con su detalle.'}
+              </EmptyState>
+            ) : (
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Ventas del almacén">
+                {lista.slice(0, mostrar).map((v) => (
+                  <li key={v.id}>
+                    <VentaFila v={v} onOpen={() => setAbiertaId(v.id)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {lista.length > mostrar ? (
+              <div className="mt-3">
+                <Button variant="ghost" onClick={() => setMostrar((n) => n + POR_PAGINA)}>
+                  Ver {fmtNumber(Math.min(POR_PAGINA, lista.length - mostrar))} más
+                </Button>
+              </div>
+            ) : null}
+          </Section>
+
+          {porProducto.length ? (
+            <Section title="Resumen por producto">
+              <TableWrap label="Resumen por producto" min={420}>
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" className="num">
+                      Unidades
+                    </th>
+                    <th scope="col" className="num">
+                      Ventas
+                    </th>
+                    <th scope="col" className="num">
+                      Importe
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {porProducto.map((r) => (
+                    <tr key={r.productId}>
+                      <td className="font-semibold">{conMedida(r.nombre, r.medida)}</td>
+                      <td className="num">{fmtNumber(r.unidades)}</td>
+                      <td className="num">{fmtNumber(r.ventas)}</td>
+                      <td className="num font-bold">{fmtMoney(r.importe)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </TableWrap>
+            </Section>
+          ) : null}
+        </>
+      )}
 
       <InvoiceSheet invoice={abierta} onClose={() => setAbiertaId(null)} onAnular={puedeAnular ? (inv) => setAnular(inv) : undefined} />
       <AnularSheet
@@ -345,16 +457,145 @@ function VentaFila({ v, onOpen }: { v: VentaAlmacen; onOpen: () => void }) {
         ))}
       </span>
       <span className="flex flex-wrap items-center gap-2 text-sm">
-        {v.anulada ? <Pill tone="danger">Anulada</Pill> : v.saldo > 0 ? <Pill tone="warn">Por cobrar</Pill> : <Pill tone="ok">Pagada</Pill>}
+        <EstadoPagoPill estado={v.estado} />
+        {debe(v.estado) ? (
+          <span className={`tabular font-semibold ${v.estado === 'vencida' ? 'text-danger' : 'text-ink'}`}>
+            debe {fmtMoney(v.saldo)} · {v.estado === 'vencida' ? `venció el ${fmtDate(v.vence)}` : `paga el ${fmtDate(v.vence)}`}
+          </span>
+        ) : null}
         <span className="text-muted">
           Vendió {v.vendedor} · {v.pago}
         </span>
       </span>
+      {v.notaCobro && debe(v.estado) ? <span className="text-sm text-muted">Nota del cobro: {v.notaCobro}</span> : null}
       {v.anulada ? (
         <span className="text-sm text-danger">
           Anulada el {fmtDateTime(v.anulada.at)} por {v.anulada.byName}: {v.anulada.motivo}
         </span>
       ) : null}
+    </button>
+  );
+}
+
+/**
+ * «Por cobrar»: todo lo que se debe (de todas las fechas), de la venta más vieja a la más nueva, con el
+ * total y lo de cada cliente. Tocar una venta abre su detalle, con «Registrar pago».
+ */
+function PorCobrar({
+  deudas,
+  onOpen,
+  onCsv,
+  onPdf,
+  busy,
+  esVendedor,
+}: {
+  deudas: ReturnType<typeof resumenPorCobrar>;
+  onOpen: (id: string) => void;
+  onCsv: () => void;
+  onPdf: () => void;
+  busy: boolean;
+  esVendedor: boolean;
+}) {
+  const [clienteId, setClienteId] = useState('');
+  const vista = clienteId ? resumenPorCobrar(deudas.filas, { clienteId }) : deudas;
+  if (!deudas.filas.length) {
+    return (
+      <EmptyState icon={HandCoins} title="Nadie debe nada">
+        {esVendedor ? 'Cuando una venta de tus locales quede pendiente de pago, sale aquí.' : 'Cuando una venta quede pendiente de pago (o con un abono), sale aquí hasta que se registre el pago.'}
+      </EmptyState>
+    );
+  }
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="totales-por-cobrar">
+        <Stat label="Total por cobrar" value={vista.total} format="money" tone={vista.vencido > 0 ? 'danger' : 'warn'} hint={`${vista.filas.length} ${vista.filas.length === 1 ? 'venta' : 'ventas'}`} />
+        <Stat label="Vencido" value={vista.vencido} format="money" tone={vista.vencido > 0 ? 'danger' : 'ink'} hint="Ya pasó el día en que prometió pagar" />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button icon={FileSpreadsheet} onClick={onCsv}>
+          Exportar CSV
+        </Button>
+        <Button icon={FileText} onClick={onPdf} busy={busy}>
+          Exportar PDF
+        </Button>
+      </div>
+
+      <Section title="Por cliente">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Deuda por cliente">
+          {deudas.porCliente.map((c) => (
+            <li key={c.clienteId}>
+              <button
+                type="button"
+                className={`glass flex w-full items-center justify-between gap-3 p-3 text-left hover:border-line-strong ${clienteId === c.clienteId ? 'border-accent' : ''}`}
+                aria-pressed={clienteId === c.clienteId}
+                onClick={() => setClienteId(clienteId === c.clienteId ? '' : c.clienteId)}
+                data-deudor={c.clienteId}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{c.cliente}</span>
+                  <span className="block text-sm text-muted">
+                    {c.ventas} {c.ventas === 1 ? 'venta' : 'ventas'} · desde el {fmtDate(c.desde)}
+                  </span>
+                </span>
+                <span className="flex-none text-right">
+                  <span className="tabular block font-bold">debe {fmtMoney(c.saldo)}</span>
+                  {c.vencido ? <span className="tabular block text-sm text-danger">vencido {fmtMoney(c.vencido)}</span> : null}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section
+        title={clienteId ? `Lo que debe ${vista.porCliente[0]?.cliente ?? ''}` : 'De la más vieja a la más nueva'}
+        actions={
+          clienteId ? (
+            <Button variant="ghost" icon={X} onClick={() => setClienteId('')}>
+              Ver todos
+            </Button>
+          ) : null
+        }
+      >
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2" aria-label="Por cobrar">
+          {vista.filas.map((r) => (
+            <li key={r.id}>
+              <FilaCobrar r={r} onOpen={() => onOpen(r.id)} />
+            </li>
+          ))}
+        </ul>
+        <p className="tabular mt-3 text-right font-bold" data-testid="total-por-cobrar">
+          Total: {fmtMoney(vista.total)}
+        </p>
+      </Section>
+    </>
+  );
+}
+
+function FilaCobrar({ r, onOpen }: { r: FilaPorCobrar; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="glass grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3 text-left hover:border-line-strong"
+      aria-label={`Ver la venta ${r.code} de ${r.cliente}: debe ${fmtMoney(r.saldo)}`}
+      data-cobrar={r.code}
+    >
+      <span className="min-w-0">
+        <span className="block truncate font-semibold">{r.cliente}</span>
+        <span className="block text-sm text-muted">
+          {r.code} · {fmtDate(r.at)} · {r.dias === 0 ? 'hoy' : r.dias === 1 ? 'hace 1 día' : `hace ${r.dias} días`} · {r.origen}
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+          <EstadoPagoPill estado={r.estado} />
+          <span className={r.estado === 'vencida' ? 'text-danger' : 'text-muted'}>{r.estado === 'vencida' ? `venció el ${fmtDate(r.vence)}` : `paga el ${fmtDate(r.vence)}`}</span>
+        </span>
+        {r.nota ? <span className="block text-sm text-muted">{r.nota}</span> : null}
+      </span>
+      <span className="text-right">
+        <span className="tabular block text-lg font-bold">{fmtMoney(r.saldo)}</span>
+        {r.pagado > 0 ? <span className="tabular block text-xs text-muted">de {fmtMoney(r.total)}</span> : null}
+      </span>
     </button>
   );
 }
@@ -378,7 +619,7 @@ function opcionesDeFiltro(ventas: readonly VentaAlmacen[]) {
     clientes: [...clientes.values()].sort((a, b) => a.group.localeCompare(b.group, 'es') || porNombre(a, b)),
     productos: [...productos.values()].sort(porNombre),
     vendedores: [...vendedores.values()].sort(porNombre),
-    pagos: orden.filter((m) => pagos.has(m)).map((m) => ({ value: m, label: m === 'cuenta' ? 'A cuenta (sin pagar)' : PAYMENT_METHOD_LABEL[m as PaymentMethod] })),
+    pagos: orden.filter((m) => pagos.has(m)).map((m) => ({ value: m, label: m === 'cuenta' ? 'Sin pagos todavía' : PAYMENT_METHOD_LABEL[m as PaymentMethod] })),
   };
 }
 

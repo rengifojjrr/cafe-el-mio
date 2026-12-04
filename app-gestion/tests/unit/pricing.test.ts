@@ -88,9 +88,9 @@ describe('cuentas de la factura', () => {
     expect(invoiceStatus(100, 40)).toBe('parcial');
     expect(invoiceStatus(100, 100)).toBe('pagada');
     expect(invoiceDueOn('2026-11-01', 15)).toBe('2026-11-16');
-    expect(isInvoiceOverdue({ total: 100, paid: 0, dueOn: '2026-11-04' }, NOW)).toBe(true);
-    expect(isInvoiceOverdue({ total: 100, paid: 0, dueOn: '2026-11-05' }, NOW)).toBe(false);
-    expect(isInvoiceOverdue({ total: 100, paid: 100, dueOn: '2026-10-01' }, NOW)).toBe(false);
+    expect(isInvoiceOverdue({ total: 100, paid: 0, dueOn: '2026-11-04', issuedAt: '2026-09-20T15:00:00.000Z', origin: 'entrega' as const, creditDays: 15 }, NOW)).toBe(true);
+    expect(isInvoiceOverdue({ total: 100, paid: 0, dueOn: '2026-11-05', issuedAt: '2026-09-20T15:00:00.000Z', origin: 'entrega' as const, creditDays: 15 }, NOW)).toBe(false);
+    expect(isInvoiceOverdue({ total: 100, paid: 100, dueOn: '2026-10-01', issuedAt: '2026-09-20T15:00:00.000Z', origin: 'entrega' as const, creditDays: 15 }, NOW)).toBe(false);
     expect(creditDaysFor({ saleMode: 'firme', creditDays: 15 }, { paymentTermsDays: 10 })).toBe(15);
     expect(creditDaysFor({ saleMode: 'firme' }, { paymentTermsDays: 10 })).toBe(0);
     expect(creditDaysFor({}, { paymentTermsDays: 10 })).toBe(10);

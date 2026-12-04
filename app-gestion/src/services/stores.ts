@@ -7,7 +7,7 @@ import { vendedorDelLocal } from '../domain/equipo';
 import { capasDelLocal, importeDeCapas, precioDelLocal, valorDeCapas } from '../domain/precios-local';
 import { DEFAULT_PERMIT_ISSUER, normalizeEin } from '../domain/fiscal';
 import { pointInMarket } from '../domain/markets';
-import { invoiceBalance, isInvoiceOverdue, vigente } from '../domain/invoices';
+import { invoiceBalance, isInvoiceOverdue, venceEl, vigente } from '../domain/invoices';
 import { WAREHOUSE, storeLoc } from '../domain/ledger';
 import { settlementBalance } from '../domain/money-rules';
 import { can } from '../domain/permissions';
@@ -641,7 +641,7 @@ export async function storeDebt(ctx: Ctx, storeId: string): Promise<StoreDebt> {
     openInvoices: openInv.length,
     total: round2(settled + unsettled + invoiceDue),
     overdue,
-    nextDueOn: [...open.map((s) => s.dueOn), ...openInv.map((i) => i.dueOn)].sort()[0],
+    nextDueOn: [...open.map((s) => s.dueOn), ...openInv.map((i) => venceEl(i))].sort()[0],
     nextSettlementOn: pending.length && base ? addDaysToDate(toIsoDate(base), every) : undefined,
   };
 }

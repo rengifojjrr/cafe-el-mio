@@ -150,10 +150,12 @@ describe('factura en firme al recibir la entrega', () => {
     expect(now.payments.map((p) => p.method).sort()).toEqual(['efectivo', 'tarjeta']);
     const comms = (await repos.tabaco.commissions.all()).filter((c) => c.invoiceId === invoice.id);
     expect(comms.every((c) => c.status === 'pagable' && c.payableAt)).toBe(true);
-    // El vendedor la ve entre sus comisiones; los pagos solo los registra administración.
+    // El vendedor la ve entre sus comisiones. Ronda 8: anota pagos de sus ventas (esta ya está pagada);
+    // de las ventas de otro vendedor, no.
     const his = await listCommissions(T(andres));
     expect(his.some((c) => c.invoiceId === invoice.id)).toBe(true);
-    await expect(recordInvoicePayment(T(andres), invoice.id, { amount: 1, method: 'efectivo' })).rejects.toThrow(ForbiddenError);
+    await expect(recordInvoicePayment(T(andres), invoice.id, { amount: 1, method: 'efectivo' })).rejects.toThrow(/ya está pagada/);
+    await expect(recordInvoicePayment(T(yanelis), invoice.id, { amount: 1, method: 'efectivo' })).rejects.toThrow(ForbiddenError);
   });
 
   it('sin certificado de reventa vigente la factura lo dice y, con % en Ajustes, lleva impuesto', async () => {
@@ -221,8 +223,9 @@ describe('venta rápida en el almacén', () => {
     const faro = store('Tabaquería El Faro');
     const { invoice, payment } = await quickSale(T(admin), { storeId: faro.id, items: [{ productId: mazo('Toro', 'maduro').id, pack: 'caja', packQty: 1 }], payment: { method: 'cuenta' } });
     expect(payment).toBeUndefined();
-    // Sin lista propia: la «Local» (precio al local y la caja del producto).
-    expect(invoice).toMatchObject({ status: 'pendiente', creditDays: 10, dueOn: '2026-11-15' });
+    // Sin lista propia: la «Local» (precio al local y la caja del producto). Ronda 8: «pendiente de
+    // pago» se propone a 7 días (Ajustes), no con el plazo de las liquidaciones.
+    expect(invoice).toMatchObject({ status: 'pendiente', creditDays: 7, dueOn: '2026-11-12', cobro: { modo: 'pendiente' } });
     expect(invoice.lines[0]).toMatchObject({ pack: 'caja', packQty: 1, qty: 50 });
     expect(invoice.lines[0]!.unitPrice).toBe(mazo('Toro', 'maduro').boxPrice);
   });

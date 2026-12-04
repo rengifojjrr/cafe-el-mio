@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import { stockText, unitsText } from '../../domain/products';
+import { estadoDePago, venceEl } from '../../domain/estado-pago';
 import { arrivalStatusLabel } from '../../lines/config';
 import { cleanCode } from '../../lib/barcode';
 import { fmtMoney } from '../../lib/money';
@@ -20,6 +21,7 @@ import { useAction } from '../../ui/toast';
 import { RoleGate } from '../common';
 import { buildLabelsUrl, LabelsSheet, PdfReady } from '../labels/LabelsSheet';
 import { caseLabel } from '../labels/specs';
+import { EstadoPagoPill } from '../sales/invoices';
 import { AssignCodeSheet } from './AssignCodeSheet';
 
 export function CodesPage() {
@@ -285,6 +287,7 @@ function DeliveryResult({ r }: { r: Extract<CodeLookup, { kind: 'delivery' }> })
 }
 
 function InvoiceResult({ r }: { r: Extract<CodeLookup, { kind: 'invoice' }> }) {
+  const { ctx } = useLine();
   const i = r.invoice;
   return (
     <Card className="p-4 sm:p-5" aria-label={`Factura ${i.code}`}>
@@ -293,12 +296,10 @@ function InvoiceResult({ r }: { r: Extract<CodeLookup, { kind: 'invoice' }> }) {
         <h2 className="text-xl font-bold text-ink">
           {i.code} · {r.storeName}
         </h2>
-        <Pill tone={i.status === 'pagada' ? 'ok' : i.status === 'parcial' ? 'warn' : 'info'} dot>
-          {i.status === 'pagada' ? 'Pagada' : i.status === 'parcial' ? 'Pago parcial' : 'Por cobrar'}
-        </Pill>
+        <EstadoPagoPill estado={estadoDePago(i, ctx.now())} />
       </div>
       <p className="mt-1 text-sm text-muted">
-        {fmtDate(i.issuedAt)} · vence el {fmtDate(i.dueOn)} · total <b className="text-ink">{fmtMoney(i.total)}</b>, pagado {fmtMoney(i.paid)}
+        {fmtDate(i.issuedAt)} · {i.anulada ? 'anulada' : `paga el ${fmtDate(venceEl(i))}`} · total <b className="text-ink">{fmtMoney(i.total)}</b>, pagado {fmtMoney(i.paid)}
       </p>
       <ul className="mt-3 grid gap-1 text-sm">
         {i.lines.map((l) => (

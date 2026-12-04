@@ -26,7 +26,7 @@ import { ruleFromContext, sellerCommissionContext } from './commission-scheme';
 import { attachCases, detachCases } from './cases';
 import { type Ctx, NotFoundError, ValidationError, audit, getSettings, guard, mutate, notify, nowIso } from './context';
 import { type InventorySnapshot, loadInventory } from './inventory';
-import { writeFirmInvoice } from './invoices';
+import { cobroAlEntregar, pagarAlEntregar, revisarCobroPedido, writeFirmInvoice } from './invoices';
 import { STORE_STATUS_LABEL, applyStoreStatus, scopedStores } from './stores';
 import { findActive } from './templates';
 
@@ -289,6 +289,9 @@ export async function receiveDelivery(ctx: Ctx, deliveryId: string, signature: z
         return p ? splitIntoPacks(p, it.preparedQty ?? 0).map((part) => ({ productId: it.productId, pack: part.pack, packQty: part.packQty })) : [];
       });
       const fijos = new Map(d.items.flatMap((it) => (it.precio ? [[it.productId, it.precio] as const] : [])));
+      // Ronda 8: si el pedido traía «¿Cómo paga?», la factura nace con eso (y, si entrega Administración, con el pago).
+      const pedido = d.reorderId ? await ctx.repo.reorders.get(d.reorderId) : undefined;
+      const plan = pedido?.cobro;
       const invoice = await writeFirmInvoice(ctx, {
         store,
         items,
@@ -299,7 +302,9 @@ export async function receiveDelivery(ctx: Ctx, deliveryId: string, signature: z
         snap,
         edadComprobada: Boolean(sig.edadComprobada) && pideEdad(ctx.line, store),
         preciosFijos: fijos,
+        cobro: await cobroAlEntregar(ctx, store, plan, pedido?.code ?? d.code),
       });
+      await pagarAlEntregar(ctx, invoice, plan, pedido?.code ?? d.code);
       d.invoiceId = invoice.id;
     } else {
       for (const it of d.items) {
@@ -683,7 +688,7 @@ export const REORDER_ORIGIN_LABEL: Record<NonNullable<Reorder['origin']>, string
  */
 export async function createPhoneOrder(
   ctx: Ctx,
-  input: { storeId: string; items: { productId: string; qty: number }[]; note?: string; edadComprobada?: boolean },
+  input: { storeId: string; items: { productId: string; qty: number }[]; note?: string; edadComprobada?: boolean; cobro?: Parameters<typeof revisarCobroPedido>[2] },
   origin: 'telefono' | 'pegado' = 'telefono',
 ): Promise<{ reorder: Reorder; delivery: Delivery }> {
   guard(ctx, 'order.phone');
@@ -696,6 +701,8 @@ export async function createPhoneOrder(
     if (edad && !input.edadComprobada) throw new ValidationError('Anota que tiene 21 años o más (se comprueba con su identificación al entregar): no se le vende tabaco a menores de 21.');
     const at = nowIso(ctx);
     const note = input.note?.trim() ?? '';
+    // Ronda 8: «¿Cómo paga?» (solo si compra en firme: en consignación se cobra con la liquidación).
+    const cobro = await revisarCobroPedido(ctx, store, input.cobro);
     const reorder: Reorder = {
       id: ctx.newId('ped'),
       code: await nextCode('P', ctx.repo.reorders.count()),
@@ -709,6 +716,7 @@ export async function createPhoneOrder(
       confirmedAt: at,
       origin,
       ...(edad ? { edadComprobada: true } : {}),
+      ...(cobro ? { cobro } : {}),
       history: [
         { status: 'enviado', at, by: ctx.actor.userId },
         { status: 'confirmado', at, by: ctx.actor.userId },

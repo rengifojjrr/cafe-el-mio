@@ -134,7 +134,12 @@ function ClienteRow({ f, onOpen }: { f: ClienteFila; onOpen: () => void }) {
       </span>
       <span className="flex-none text-right">
         <span className="tabular block font-bold text-ink">{fmtMoney(f.total)}</span>
-        {f.saldo > 0 ? <span className="tabular block text-sm text-warn">debe {fmtMoney(f.saldo)}</span> : null}
+        {f.saldo > 0 ? (
+          <span className={`tabular block text-sm ${f.vencido > 0 ? 'text-danger' : 'text-warn'}`} data-debe={f.saldo}>
+            debe {fmtMoney(f.saldo)}
+            {f.vencido > 0 ? ` · vencido ${fmtMoney(f.vencido)}` : ''}
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -167,7 +172,7 @@ function ClienteSheet({ fila, onClose }: { fila: ClienteFila; onClose: () => voi
         <div className="grid grid-cols-3 gap-2 text-center">
           <Dato label="Compras" value={String(fila.compras)} />
           <Dato label="Total" value={fmtMoney(fila.total)} />
-          <Dato label="Por cobrar" value={fmtMoney(fila.saldo)} />
+          <Dato label={fila.vencido > 0 ? `Por cobrar (vencido ${fmtMoney(fila.vencido)})` : 'Por cobrar'} value={fmtMoney(fila.saldo)} />
         </div>
         {persona && !actor.readOnly ? (
           editando ? (

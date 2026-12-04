@@ -61,7 +61,8 @@ async function loadMoney(ctx: Ctx) {
     commissions,
     returns,
     settlements,
-    payments: payments.filter((p) => !p.invoiceId || !anuladas.has(p.invoiceId)),
+    // Un pago anulado (ronda 8) tampoco cuenta.
+    payments: payments.filter((p) => !p.anulado && (!p.invoiceId || !anuladas.has(p.invoiceId))),
     stores,
     users,
     zones,

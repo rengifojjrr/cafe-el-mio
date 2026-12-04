@@ -73,8 +73,8 @@ describe('el periodo (en la hora de Miami)', () => {
   it('la forma de pago en palabras', () => {
     expect(textoDePago(['efectivo'], 0, false)).toBe('Efectivo');
     expect(textoDePago(['zelle', 'efectivo'], 0, false)).toBe('Zelle + efectivo');
-    expect(textoDePago([], 120, false)).toBe('A cuenta');
-    expect(textoDePago(['efectivo'], 10, false)).toBe('Efectivo (parcial) · quedan $10.00');
+    expect(textoDePago([], 120, false)).toBe('Pendiente de pago');
+    expect(textoDePago(['efectivo'], 10, false)).toBe('Efectivo (abono) · debe $10.00');
     expect(textoDePago(['tarjeta'], 0, true)).toBe('Tarjeta (devuelto al anular)');
   });
 });
@@ -139,7 +139,7 @@ describe('ventas de varios días', () => {
     const c = ventas.find((v) => v.code === codigo(2))!;
     expect(c).toMatchObject({ clase: 'almacen', pago: 'Efectivo' });
     const d = ventas.find((v) => v.code === codigo(3))!;
-    expect(d).toMatchObject({ pago: 'A cuenta', formas: [] });
+    expect(d).toMatchObject({ pago: 'Pendiente de pago', formas: [], estado: 'pendiente' });
     expect(d.saldo).toBeGreaterThan(0);
   });
 

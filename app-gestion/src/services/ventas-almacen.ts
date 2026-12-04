@@ -5,21 +5,22 @@ import { z } from 'zod';
 import type { Invoice, Movement, PaymentMethod, Product } from '../data/types';
 import { WAREHOUSE } from '../domain/ledger';
 import { sizeText, unitNames } from '../domain/products';
-import type { LineaVenta, VentaAlmacen } from '../domain/ventas-almacen';
+import type { FilaPorCobrar, LineaVenta, VentaAlmacen } from '../domain/ventas-almacen';
 import { fmtMoney, round2 } from '../lib/money';
+import { daysBetween } from '../lib/time';
 import { type Ctx, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
 import { type InvoiceView, listInvoices } from './invoices';
 import { PAYMENT_METHOD_LABEL } from './money';
 
-/** «Efectivo», «Zelle + efectivo», «A cuenta», «Efectivo (parcial) · quedan $10.00». */
+/** «Efectivo», «Zelle + efectivo», «Pendiente de pago», «Efectivo (abono) · debe $10.00». */
 export function textoDePago(formas: readonly PaymentMethod[], saldo: number, anulada: boolean): string {
   // El nombre corto («Tarjeta», no «Tarjeta (cobrada aparte)»): aquí van varios juntos.
   const corto = (m: PaymentMethod) => PAYMENT_METHOD_LABEL[m].replace(/\s*\(.*\)$/, '');
   const nombres = formas.map((m, i) => (i === 0 ? corto(m) : corto(m).toLowerCase()));
   const pagado = nombres.join(' + ');
-  if (anulada) return pagado ? `${pagado} (devuelto al anular)` : 'A cuenta';
-  if (!formas.length) return 'A cuenta';
-  return saldo > 0 ? `${pagado} (parcial) · quedan ${fmtMoney(saldo)}` : pagado;
+  if (anulada) return pagado ? `${pagado} (devuelto al anular)` : 'Sin pagos';
+  if (!formas.length) return 'Pendiente de pago';
+  return saldo > 0 ? `${pagado} (abono) · debe ${fmtMoney(saldo)}` : pagado;
 }
 
 /** Una factura de venta rápida, vista como venta del almacén. */
@@ -59,7 +60,32 @@ function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'at
     formas: unicas,
     pago: textoDePago(unicas, i.balance, Boolean(i.anulada)),
     saldo: i.balance,
+    estado: i.estado,
+    vence: i.vence,
+    diasVencida: i.diasVencida,
+    ...(i.cobro?.nota ? { notaCobro: i.cobro.nota } : {}),
     ...(i.anulada ? { anulada: { at: i.anulada.at, byName: i.anulada.byName, motivo: i.anulada.motivo, devuelto: i.anulada.devuelto } } : {}),
+  };
+}
+
+/** Una venta que debe, para «Por cobrar». */
+function aFilaPorCobrar(i: InvoiceView, now: Date): FilaPorCobrar {
+  return {
+    id: i.id,
+    code: i.code,
+    at: i.issuedAt,
+    clienteId: i.storeId,
+    cliente: i.storeName,
+    clase: i.clase,
+    origen: i.origin === 'venta_rapida' ? 'Venta rápida' : i.reorderId ? 'Pedido entregado' : 'Entrega',
+    total: i.total,
+    pagado: i.paid,
+    saldo: i.balance,
+    dias: daysBetween(i.issuedAt, now),
+    vence: i.vence,
+    estado: i.estado,
+    diasVencida: i.diasVencida,
+    ...(i.cobro?.nota ? { nota: i.cobro.nota } : {}),
   };
 }
 
@@ -67,17 +93,22 @@ function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'at
  * Todas las ventas del almacén que el actor puede ver, de la más nueva a la más vieja (con las
  * anuladas, marcadas). Administración: todas. Un vendedor: las de sus locales (las de personas y del
  * mostrador no son de ningún vendedor). Las facturas, igual que en Cobros: sin costos para él.
+ * Ronda 8: también «Por cobrar»: toda venta en firme que todavía debe (la venta rápida y los pedidos
+ * entregados), para verla y registrar su pago desde aquí.
  */
-export async function ventasDelAlmacen(ctx: Ctx): Promise<{ ventas: VentaAlmacen[]; facturas: Map<string, InvoiceView>; puedeAnular: boolean }> {
+export async function ventasDelAlmacen(ctx: Ctx): Promise<{ ventas: VentaAlmacen[]; facturas: Map<string, InvoiceView>; puedeAnular: boolean; porCobrar: FilaPorCobrar[] }> {
   guard(ctx, 'invoice.read');
   const [facturas, productos, usuarios] = await Promise.all([listInvoices(ctx), ctx.repo.products.all(), ctx.repo.users.all()]);
   const delAlmacen = facturas.filter((i) => i.origin === 'venta_rapida');
   const porProducto = new Map(productos.map((p) => [p.id, p]));
   const nombres = new Map(usuarios.map((u) => [u.id, u.name]));
+  const now = ctx.now();
+  const deben = facturas.filter((i) => !i.anulada && i.balance > 0);
   return {
     ventas: delAlmacen.map((i) => aVenta(i, porProducto, nombres)),
-    facturas: new Map(delAlmacen.map((i) => [i.id, i])),
+    facturas: new Map([...delAlmacen, ...deben].map((i) => [i.id, i])),
     puedeAnular: ctx.actor.role === 'admin' && !ctx.actor.readOnly,
+    porCobrar: deben.map((i) => aFilaPorCobrar(i, now)),
   };
 }
 

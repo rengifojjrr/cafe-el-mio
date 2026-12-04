@@ -70,7 +70,7 @@ export async function listSettlements(ctx: Ctx, filter?: { storeId?: string; ope
       overdue: isOverdue(s, now),
       bucket: agingBucket(s.issuedAt, now),
       daysOld: daysBetween(s.issuedAt, now),
-      payments: payments.filter((p) => p.settlementId === s.id).sort((a, b) => b.at.localeCompare(a.at)),
+      payments: payments.filter((p) => p.settlementId === s.id && !p.anulado).sort((a, b) => b.at.localeCompare(a.at)),
     }));
 }
 

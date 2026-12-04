@@ -271,3 +271,35 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 - **El importador de la app** (Excel de Odoo) es la vía de salida de los productos. Si el archivo no trae precios,
   el formulario **propone** $25 por mazo y $40 premium, con costo 0: se pueden cambiar, pero si nadie los mira
   entran así (ver «Sin datos de ejemplo»). Exportar desde Odoo **con** precio y costo evita el problema.
+
+## Ronda 8: ventas pendientes de pago (4 de diciembre de 2026)
+
+- **La migración `tabaco_9_pagos_de_vendedor.sql` está lista pero SIN aplicar** (espera «aplica»). Hasta entonces,
+  con el servidor, un vendedor **no ve** «Registrar pago» (la app le pregunta al servidor si ya lo acepta y, como no,
+  no se lo ofrece). Administración registra pagos desde ya. La migración no toca datos: solo reglas.
+- **Pedido con «Pagado ahora» que recibe un vendedor (o que el dueño firma en el teléfono del vendedor):** el pago no
+  queda anotado solo; la factura nace «Pendiente de pago» con la nota «Pagó al pedir (P-…): falta que Administración
+  anote el pago», y Administración lo registra con un toque (el monto ya viene puesto). Se eligió así porque el que
+  recibe no es quien cobró. Si el vendedor de verdad recibe el dinero al entregar, hay que decidir si su teléfono lo
+  anota (necesita la migración 9).
+- **Abono de un pedido que se cancela antes de entregar:** el abono anotado al pedir no se convierte en pago en
+  ninguna parte (la factura nunca nace). Si se devolvió o queda a favor del cliente, hoy no se puede anotar.
+- **Entregas en firme «de contado» de antes:** la regla de la venta vieja (+7 días) solo se aplica a la venta rápida
+  (como la F-0053). Una factura de entrega a un local de contado que quedó sin pagar sigue saliendo «Vencida» desde el
+  día siguiente, como antes. Decidir si también se le dan 7 días.
+- **Días para pagar por defecto:** 7 (Ajustes → «Días para pagar una venta pendiente»), salvo que el local en firme
+  tenga días de crédito acordados: entonces esos. La venta rápida «a cuenta» a un local en consignación antes tomaba
+  el plazo de las liquidaciones (10 días); ahora toma los 7. Confirmar.
+- **Dónde arranca «¿Cómo paga?» en un pedido:** en «Pendiente de pago» (con los días de crédito del local o los de
+  Ajustes). Al principio arrancaba en «Pagado ahora», y un pedido a un local a crédito quedaba pagado en efectivo al
+  entregarse si nadie tocaba la pregunta. Se eligió lo conservador: anotar un pago siempre es una decisión. En la venta
+  rápida sigue arrancando en «Pagado ahora». Confirmar.
+- **Anular un pago lo hace solo Administración** (con el motivo). Un vendedor que se equivoca se lo pide a la oficina.
+- **Nadie le avisa al cliente** que su venta está por vencer o vencida: la app no manda mensajes a los clientes.
+  Sale en rojo en las listas, en «Por cobrar» y en la ficha del cliente.
+- **Defecto que ya existía en el PDF de la factura:** la columna de precio corta el texto largo («$25.00 por mazo»
+  sale «$25.00 por»). No es de esta ronda; queda para arreglar aparte (`src/lib/invoice-pdf.ts`, la columna `price`).
+- **Riesgo que ya existía, ahora más a la vista:** el servidor deja que un vendedor guarde sus comisiones como
+  «pagables» (lo hace la app cuando la venta queda pagada). Con la migración 9, lo pagado de la factura lo calcula el
+  servidor con los pagos, pero el estado de la comisión sigue viniendo del teléfono. El control es el de siempre:
+  «Comisiones por revisar» antes de pagarlas.
