@@ -2,6 +2,7 @@
 import { CalendarCheck, ClipboardList, Lock, Navigation, Route, Store as StoreIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { StoreStatus } from '../../data/types';
+import { lugarCorto } from '../../domain/lugares';
 import { fmtNumber } from '../../lib/money';
 import { fmtAgo } from '../../lib/time';
 import { mapData, sellerRoute, type MapData, type MapStore } from '../../services/analytics';
@@ -247,7 +248,7 @@ function StoreCard({ s }: { s: MapStore }) {
         </span>
       </div>
       <p className="mt-0.5 text-sm text-muted">
-        {s.store.type} · {s.store.city} · {s.sellerName}
+        {s.store.type} · {lugarCorto(s.store)} · {s.sellerName}
       </p>
       {s.pendingOrder ? (
         <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">Tiene un pedido o una entrega pendiente.</p>

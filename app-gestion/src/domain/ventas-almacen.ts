@@ -36,6 +36,10 @@ export interface VentaAlmacen {
   clienteId: string;
   cliente: string;
   clase: ClaseCliente;
+  /** Ronda 9 · El estado («FL») y la ciudad del cliente, y la clave de la ciudad en su estado (vacíos: persona o mostrador). */
+  estadoUS: string;
+  ciudad: string;
+  lugar: string;
   /** Quién la hizo (la registró en el almacén). */
   vendedorId: string;
   vendedor: string;
@@ -72,6 +76,9 @@ export interface FiltroVentas {
   estado?: EstadoPago | 'debe' | '';
   /** Mostrar también las anuladas en la lista (los totales nunca las cuentan). */
   anuladas?: boolean;
+  /** Ronda 9 · Estado («NJ») y ciudad (clave «NJ|newark») del cliente. */
+  estadoUS?: string;
+  ciudad?: string;
 }
 
 /** Las opciones del filtro «Estado de pago». */
@@ -121,6 +128,8 @@ export function filtrarVentas(ventas: readonly VentaAlmacen[], f: FiltroVentas, 
       if (f.vendedorId && v.vendedorId !== f.vendedorId) return false;
       if (f.pago === 'cuenta' && v.formas.length > 0) return false;
       if (f.pago && f.pago !== 'cuenta' && !v.formas.includes(f.pago)) return false;
+      if (f.estadoUS && v.estadoUS !== f.estadoUS) return false;
+      if (f.ciudad && v.lugar !== f.ciudad) return false;
       return true;
     })
     .sort((a, b) => b.at.localeCompare(a.at));
@@ -256,6 +265,10 @@ export interface FilaPorCobrar {
   clienteId: string;
   cliente: string;
   clase: ClaseCliente;
+  /** Ronda 9 · Estado, ciudad y clave de la ciudad del cliente (vacíos: persona o mostrador). */
+  estadoUS: string;
+  ciudad: string;
+  lugar: string;
   /** «Venta rápida», «Pedido entregado», «Entrega». */
   origen: string;
   total: number;
@@ -281,10 +294,14 @@ export interface DeudaCliente {
 }
 
 /** Lo que se debe: de la venta más vieja a la más nueva, con el total, lo vencido y lo de cada cliente. */
-export function resumenPorCobrar(filas: readonly FilaPorCobrar[], f: { clienteId?: string } = {}): { filas: FilaPorCobrar[]; total: number; vencido: number; porCliente: DeudaCliente[] } {
+export function resumenPorCobrar(
+  filas: readonly FilaPorCobrar[],
+  f: { clienteId?: string; estadoUS?: string; ciudad?: string } = {},
+): { filas: FilaPorCobrar[]; total: number; vencido: number; porCliente: DeudaCliente[] } {
   const lista = filas
     .filter((r) => r.saldo > 0 && debe(r.estado))
     .filter((r) => !f.clienteId || r.clienteId === f.clienteId)
+    .filter((r) => (!f.estadoUS || r.estadoUS === f.estadoUS) && (!f.ciudad || r.lugar === f.ciudad))
     .sort((a, b) => a.at.localeCompare(b.at) || a.code.localeCompare(b.code));
   const m = new Map<string, DeudaCliente>();
   for (const r of lista) {
@@ -321,4 +338,15 @@ export function filasCsvPorCobrar(filas: readonly FilaPorCobrar[], fmt: { fecha:
     r.estado === 'vencida' ? `Vencida (${r.diasVencida} ${r.diasVencida === 1 ? 'día' : 'días'})` : ESTADO_PAGO_LABEL[r.estado],
     r.nota ?? '',
   ]);
+}
+
+/** Ronda 9 · Los estados y las ciudades que aparecen (Florida primero; la ciudad con su estado si no es Florida). */
+export function opcionesDeLugar(filas: readonly { estadoUS: string; ciudad: string; lugar: string }[]): { estados: string[]; ciudades: { value: string; label: string; estado: string }[] } {
+  const estados = [...new Set(filas.map((r) => r.estadoUS).filter(Boolean))].sort((a, b) => (a === 'FL' ? -1 : b === 'FL' ? 1 : a.localeCompare(b)));
+  const ciudades = new Map<string, { value: string; label: string; estado: string }>();
+  for (const r of filas) {
+    if (!r.lugar || !r.ciudad || ciudades.has(r.lugar)) continue;
+    ciudades.set(r.lugar, { value: r.lugar, label: r.estadoUS === 'FL' ? r.ciudad : `${r.ciudad}, ${r.estadoUS}`, estado: r.estadoUS });
+  }
+  return { estados, ciudades: [...ciudades.values()].sort((a, b) => a.label.localeCompare(b.label, 'es')) };
 }

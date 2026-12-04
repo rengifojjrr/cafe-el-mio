@@ -46,6 +46,7 @@ import {
   listStores,
   listZones,
   loadStoreForActor,
+  lugaresConocidos,
   registerStore,
   setFacadePhoto,
   setStoreStatus,
@@ -82,9 +83,13 @@ import { PhotoPicker, useStoredPhoto } from '../../ui/media';
 import { errorText, useAction, useToast } from '../../ui/toast';
 import { PermitPill, StoreStatusPill } from '../common';
 import { DeliveryCard, RequestDeliverySheet, ReportSalesSheet, ReturnSheet } from '../consignment/components';
-import { DEFAULT_PERMIT_ISSUER } from '../../domain/fiscal';
+import { PERMIT_ISSUERS, emisorPorEstado } from '../../domain/fiscal';
+import { haversineKm } from '../../domain/routes';
+import { ESTADO_POR_DEFECTO, ciudadesDelEstado, enLugar, estadoDelLocal, estadoPorCodigo, etiquetaEstado, lugarCorto, lugaresDeLocales } from '../../domain/lugares';
+import { CiudadInput, EstadoPicker, ZipInput } from './lugar-inputs';
 import { pointInMarket } from '../../domain/markets';
-import { FiscalFormCard, ResaleCertPill, StoreFiscalSection, issuerOptions, type FiscalFormValue } from '../red/fiscal';
+import { direccionDelLocal, lugarDelLocal } from '../../domain/lugares';
+import { FiscalFormCard, ResaleCertPill, StoreFiscalSection, type FiscalFormValue } from '../red/fiscal';
 import { InviteButton } from '../red/invite';
 import { PreciosDelLocalCard } from './precios-local';
 import { InvoiceItem, InvoiceSheet } from '../sales/invoices';
@@ -100,15 +105,21 @@ export function StoresPage() {
   const [filter, setFilter] = useBackState<Filter>(`locales-filtro:${ctx.actor.accountId}:${ctx.line}`, 'todos');
   const [q, setQ] = useBackState(`locales-q:${ctx.actor.accountId}:${ctx.line}`, '');
   const [seller, setSeller] = useBackState(`locales-vendedor:${ctx.actor.accountId}:${ctx.line}`, '');
+  // Ronda 9 · Por estado y ciudad (las nuevas también).
+  const [estadoF, setEstadoF] = useBackState(`locales-estado:${ctx.actor.accountId}:${ctx.line}`, '');
+  const [ciudadF, setCiudadF] = useBackState(`locales-ciudad:${ctx.actor.accountId}:${ctx.line}`, '');
   const sellers = useMemo(() => [...new Set((data ?? []).map((s) => s.sellerName))].sort(), [data]);
+  const lugares = useMemo(() => lugaresDeLocales((data ?? []).map((v) => v.store)), [data]);
+  const ciudadesF = lugares.ciudades.filter((c) => !estadoF || c.estado === estadoF);
   const list = (data ?? []).filter((v) => {
     const st = v.store.status;
     if (filter === 'activos' && st !== 'activo') return false;
     if (filter === 'proceso' && !['prospecto', 'contrato_enviado', 'firmado'].includes(st)) return false;
     if (filter === 'pausados' && st !== 'pausado' && st !== 'cerrado') return false;
     if (seller && v.sellerName !== seller) return false;
+    if (!enLugar(v.store, { estado: estadoF, ciudad: ciudadF })) return false;
     const term = q.trim().toLowerCase();
-    return !term || `${v.store.name} ${v.store.city} ${v.store.type} ${v.store.managerName}`.toLowerCase().includes(term);
+    return !term || `${v.store.name} ${v.store.city} ${lugarDelLocal(v.store)} ${v.store.type} ${v.store.managerName}`.toLowerCase().includes(term);
   });
   const count = (f: (s: StoreStatus) => boolean) => (data ?? []).filter((v) => f(v.store.status)).length;
   const canRegister = (actor.role === 'seller' || actor.role === 'admin') && !actor.readOnly;
@@ -149,6 +160,34 @@ export function StoresPage() {
           <Search className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-faint" aria-hidden />
           <input className="input pl-10" placeholder="Buscar por nombre, ciudad o encargado" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
+        {lugares.estados.length ? (
+          <>
+            <select
+              className="input min-w-0 flex-1 basis-40 sm:w-auto sm:flex-none"
+              value={estadoF}
+              onChange={(e) => {
+                setEstadoF(e.target.value);
+                if (e.target.value && !ciudadF.startsWith(`${e.target.value}|`)) setCiudadF('');
+              }}
+              aria-label="Filtrar por estado"
+            >
+              <option value="">Estado: todos</option>
+              {lugares.estados.map((st) => (
+                <option key={st} value={st}>
+                  {etiquetaEstado(st)}
+                </option>
+              ))}
+            </select>
+            <select className="input min-w-0 flex-1 basis-40 sm:w-auto sm:flex-none" value={ciudadF} onChange={(e) => setCiudadF(e.target.value)} aria-label="Filtrar por ciudad">
+              <option value="">Ciudad: todas</option>
+              {ciudadesF.map((c) => (
+                <option key={c.clave} value={c.clave}>
+                  {c.estado === ESTADO_POR_DEFECTO ? c.ciudad : `${c.ciudad}, ${c.estado}`}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : null}
         {actor.role === 'admin' ? (
           <select className="input w-auto min-w-48" value={seller} onChange={(e) => setSeller(e.target.value)} aria-label="Filtrar por vendedor">
             <option value="">Todos los vendedores</option>
@@ -190,13 +229,14 @@ function StoreRow({ v }: { v: StoreView }) {
           {s.name}
           {v.pendingOrders ? <Pill tone="accent">{v.pendingOrders} pedido{v.pendingOrders > 1 ? 's' : ''}</Pill> : null}
         </p>
-        <p className="truncate text-sm text-muted">
-          {s.type} · {v.zoneName}
+        <p className="truncate text-sm text-muted" data-lugar={lugarCorto(s)}>
+          {[s.type, lugarCorto(s), s.zoneId && v.zoneName !== lugarCorto(s) ? v.zoneName : null].filter(Boolean).join(' · ')}
           {actor.role === 'admin' ? ` · ${v.sellerName}` : ''}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 md:justify-center">
         <StoreStatusPill status={s.status} />
+        {!s.zoneId ? <Pill tone="warn">Sin zona asignada</Pill> : null}
         <PermitPill state={v.permit && v.permit !== 'vigente' ? v.permit : null} />
       </div>
       <div className="grid gap-0.5 text-sm md:text-right">
@@ -244,6 +284,10 @@ interface StoreFormState {
   type: string;
   address: string;
   city: string;
+  /** Ronda 9 · Estado («FL») y si se tocó (un local viejo sin estado no se reescribe si no se toca). */
+  state: string;
+  stateTocado: boolean;
+  zip: string;
   zoneId: string;
   point: { lat: number; lng: number } | null;
   managerName: string;
@@ -272,6 +316,7 @@ function StoreForm({ initial }: { initial?: Store }) {
   const zones = useAsync(() => listZones(ctx), [ctx]);
   const sellers = useAsync(() => listSellers(ctx), [ctx]);
   const markets = useAsync(() => listMarkets(ctx), [ctx]);
+  const lugares = useAsync(() => lugaresConocidos(ctx), [ctx]);
   const [photo, setPhoto] = useState<NewPhoto | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>();
   const [results, setResults] = useState<GeoResult[] | null>(null);
@@ -281,6 +326,9 @@ function StoreForm({ initial }: { initial?: Store }) {
     type: initial?.type ?? config.storeTypes[0]!,
     address: initial?.address ?? '',
     city: initial?.city ?? '',
+    state: initial ? estadoDelLocal(initial) : ESTADO_POR_DEFECTO,
+    stateTocado: false,
+    zip: initial?.zip ?? '',
     zoneId: initial?.zoneId ?? '',
     point: initial ? { lat: initial.lat, lng: initial.lng } : null,
     managerName: initial?.managerName ?? '',
@@ -316,17 +364,25 @@ function StoreForm({ initial }: { initial?: Store }) {
   const marketId = f.marketId || (f.zoneId ? zoneMarket(f.zoneId) : marketList[0]?.id ?? '');
   const market = marketList.find((m) => m.id === marketId);
   const marketZones = (zones.data ?? []).filter((z) => !marketId || (z.marketId ?? marketList[0]?.id) === marketId);
-  const permitIssuer = f.permitIssuer || (marketId === 'houston' ? 'Texas Comptroller' : DEFAULT_PERMIT_ISSUER);
+  // El estado: en una tienda nueva, el del mercado (Houston → Texas) mientras no se elija otro.
+  const estadoDelMercado = marketId === 'houston' ? 'TX' : ESTADO_POR_DEFECTO;
+  const estado = !initial && !f.stateTocado ? estadoDelMercado : f.state;
+  // Quién emite el permiso: lo escrito o, si no, el de su estado (Florida DBPR, Texas Comptroller; otro, vacío).
+  const permitIssuer = f.permitIssuer || emisorPorEstado(estado);
+  const conocidas = ciudadesDelEstado(lugares.data ?? [], estado);
+  // El mapa: en su mercado si el estado es el del mercado; si no, en el medio del estado elegido.
+  const centroEstado = estado !== estadoDelMercado ? estadoPorCodigo(estado) : undefined;
   // El responsable de la zona elegida (los locales de la zona son suyos, salvo excepciones).
   const zonaElegida = (zones.data ?? []).find((z) => z.id === f.zoneId);
   const responsableZona = (sellers.data ?? []).find((x) => x.id === zonaElegida?.sellerId);
   const sellerNameOf = (id: string) => (sellers.data ?? []).find((x) => x.id === id)?.name ?? 'el de ahora';
 
+  // La zona más cercana, si queda a menos de 40 km; si no (otra ciudad o estado), sin zona asignada.
   const nearestZone = (pt: { lat: number; lng: number }) => {
     let best = '';
-    let d = Infinity;
+    let d = 40;
     for (const z of marketZones) {
-      const dd = (z.lat - pt.lat) ** 2 + (z.lng - pt.lng) ** 2;
+      const dd = haversineKm(z, pt);
       if (dd < d) {
         d = dd;
         best = z.id;
@@ -339,7 +395,8 @@ function StoreForm({ initial }: { initial?: Store }) {
   const search = async () => {
     setSearching(true);
     try {
-      const r = await searchAddress(`${f.address}, ${f.city}`.replace(/^, |, $/g, ''));
+      const estadoBuscado = estadoPorCodigo(estado);
+      const r = await searchAddress([f.address, f.city, [estadoBuscado?.name ?? '', f.zip].filter(Boolean).join(' ')].map((x) => x.trim()).filter(Boolean).join(', '));
       setResults(r);
       if (r.length === 0) push('info', 'No apareció. Toca el mapa para poner el punto de la tienda.');
     } catch (e) {
@@ -358,6 +415,9 @@ function StoreForm({ initial }: { initial?: Store }) {
         type: f.type,
         address: f.address,
         city: f.city,
+        // Un local de antes sin estado guardado: si no se toca el estado, se queda así.
+        state: initial && !initial.state && !f.stateTocado ? undefined : estado,
+        zip: f.zip,
         zoneId: f.zoneId,
         lat: f.point.lat,
         lng: f.point.lng,
@@ -418,7 +478,11 @@ function StoreForm({ initial }: { initial?: Store }) {
             />
           ) : null}
           <TextInput label="Dirección" value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="Número y calle" autoComplete="street-address" required />
-          <TextInput label="Ciudad" value={f.city} onChange={(e) => set('city', e.target.value)} placeholder="Hialeah, FL" required />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+            <EstadoPicker value={estado} onChange={(code) => setF((st) => ({ ...st, state: code, stateTocado: true }))} />
+            <ZipInput value={f.zip} onChange={(v) => set('zip', v)} />
+          </div>
+          <CiudadInput value={f.city} onChange={(v) => set('city', v)} estado={estado} conocidas={conocidas} original={initial?.city} />
           <Button icon={Search} onClick={() => void search()} busy={searching}>
             Buscar en el mapa
           </Button>
@@ -431,7 +495,13 @@ function StoreForm({ initial }: { initial?: Store }) {
                     className="w-full rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-accent"
                     onClick={() => {
                       choosePoint({ lat: r.lat, lng: r.lng });
-                      if (r.city && !f.city) set('city', r.city);
+                      setF((st) => ({
+                        ...st,
+                        city: st.city || r.city || '',
+                        zip: st.zip || r.zip || '',
+                        // El buscador dice de qué estado es: si no coincide con el elegido, manda el del lugar.
+                        ...(r.state && estadoPorCodigo(r.state) ? { state: r.state, stateTocado: true } : {}),
+                      }));
                       setResults(null);
                     }}
                   >
@@ -446,17 +516,26 @@ function StoreForm({ initial }: { initial?: Store }) {
               <MapPin className="h-4 w-4 text-accent" aria-hidden /> Punto en el mapa
             </p>
             <MapView
-              key={marketId || 'mapa'}
+              key={`${marketId || 'mapa'}|${centroEstado?.code ?? ''}`}
               label="Mapa para ubicar la tienda: toca para poner el punto"
               className="h-64"
               markers={[]}
-              center={f.point ? [f.point.lat, f.point.lng] : market ? [market.lat, market.lng] : [25.79, -80.28]}
-              zoom={f.point ? 15 : (market?.zoom ?? 10)}
+              center={f.point ? [f.point.lat, f.point.lng] : centroEstado ? [centroEstado.lat, centroEstado.lng] : market ? [market.lat, market.lng] : [25.79, -80.28]}
+              zoom={f.point ? 15 : centroEstado ? 6 : (market?.zoom ?? 10)}
               pick={{ value: f.point, onPick: choosePoint }}
             />
             <p className="field-hint mt-1.5">{f.point ? `Punto elegido: ${f.point.lat}, ${f.point.lng}. Arrástralo o toca otro lugar para moverlo.` : 'Si la búsqueda no la encuentra, toca el mapa donde está la tienda.'}</p>
           </div>
-          <SelectInput label="Zona" value={f.zoneId} onChange={(e) => set('zoneId', e.target.value)} options={marketZones.map((z) => ({ value: z.id, label: z.name }))} placeholder="Elige la zona" />
+          <SelectInput label="Zona" value={f.zoneId} onChange={(e) => set('zoneId', e.target.value)} options={[{ value: '', label: 'Sin zona asignada' }, ...marketZones.map((z) => ({ value: z.id, label: z.name }))]} />
+          {!f.zoneId ? (
+            <p className="flex items-start gap-2 text-sm text-warn" role="note" data-testid="sin-zona">
+              <MapPin className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
+              <span>
+                Sin zona asignada{estado !== estadoDelMercado ? ` (${etiquetaEstado(estado)} no tiene zonas todavía)` : ''}: no sigue al responsable de una zona
+                {actor.role === 'admin' ? ', elige el vendedor más abajo' : ''}. Si la tienda es de una zona que ya existe, elígela.
+              </span>
+            </p>
+          ) : null}
         </Card>
         <div className="grid content-start gap-4">
           <Card className="grid gap-4 p-4 sm:p-5">
@@ -469,9 +548,22 @@ function StoreForm({ initial }: { initial?: Store }) {
           {config.requiresTobaccoPermit ? (
             <Card className="grid gap-4 p-4 sm:p-5">
               <h2 className="font-bold">Permiso de venta de tabaco</h2>
-              <p className="text-sm text-muted">En Florida lo otorga el DBPR; en Texas, el Comptroller. Sin permiso vigente no se le puede consignar tabaco, y el local se compromete a vender solo a mayores de 21 años.</p>
+              <p className="text-sm text-muted">En Florida lo otorga el DBPR; en Texas, el Comptroller; en otro estado, la autoridad de allá. Sin permiso vigente no se le puede consignar tabaco, y el local se compromete a vender solo a mayores de 21 años.</p>
               <TextInput label="Número del permiso" value={f.permitNumber} onChange={(e) => set('permitNumber', e.target.value)} required={!prospecto} hint={prospecto ? 'Si todavía no lo tienes, déjalo vacío: se pide antes del contrato.' : undefined} />
-              <SelectInput label="Quién lo emite" value={permitIssuer} onChange={(e) => set('permitIssuer', e.target.value)} options={issuerOptions(permitIssuer)} />
+              <TextInput
+                label="Quién lo emite"
+                value={permitIssuer}
+                onChange={(e) => set('permitIssuer', e.target.value)}
+                list="emisores-permiso"
+                maxLength={60}
+                placeholder={permitIssuer ? undefined : 'La autoridad de ese estado'}
+                hint={emisorPorEstado(estado) ? undefined : `En ${etiquetaEstado(estado)}, escribe quién lo emite (la app no lo sabe).`}
+              />
+              <datalist id="emisores-permiso">
+                {PERMIT_ISSUERS.map((x) => (
+                  <option key={x} value={x} />
+                ))}
+              </datalist>
               <TextInput label="Vence el" type="date" value={f.permitExpires} onChange={(e) => set('permitExpires', e.target.value)} required={!prospecto} />
             </Card>
           ) : null}
@@ -543,10 +635,10 @@ function StoreForm({ initial }: { initial?: Store }) {
                     ? 'Lo normal es el de la zona. Otro vendedor queda como excepción: no cambia si la zona cambia de responsable.'
                     : f.zoneId
                       ? 'Esta zona no tiene responsable: elige el vendedor (o dale uno en Usuarios → Zonas).'
-                      : undefined
+                      : 'Sin zona asignada: elige el vendedor responsable.'
                 }
                 options={[
-                  { value: '', label: responsableZona ? `El de la zona: ${responsableZona.name}` : f.zoneId ? (initial ? `Como está: ${sellerNameOf(initial.sellerId)}` : 'Elige el vendedor') : 'El de la zona' },
+                  { value: '', label: responsableZona ? `El de la zona: ${responsableZona.name}` : initial ? `Como está: ${sellerNameOf(initial.sellerId)}` : 'Elige el vendedor' },
                   ...(sellers.data ?? []).filter((x) => x.id !== responsableZona?.id).map((x) => ({ value: x.id, label: x.name })),
                 ]}
               />
@@ -628,7 +720,7 @@ export function StoreDetailPage() {
       <PageHeader
         back={actor.role === 'store' ? undefined : { to: p('locales'), label: actor.role === 'seller' ? 'Mis locales' : 'Locales' }}
         title={s.name}
-        subtitle={`${s.type} · ${s.address}, ${s.city}`}
+        subtitle={`${s.type} · ${direccionDelLocal(s)}`}
         actions={
           canWork ? (
             <>
@@ -747,7 +839,7 @@ export function StoreDetailPage() {
               ['Correo', s.email || '—'],
               ['Horario', s.hours || '—'],
               ...(config.requiresTobaccoPermit
-                ? ([['Permiso de venta de tabaco', s.tobaccoPermit ? `${s.tobaccoPermit.number} · ${s.tobaccoPermit.issuer ?? DEFAULT_PERMIT_ISSUER} · vence el ${fmtDate(s.tobaccoPermit.expiresOn)}` : 'Sin registrar']] as [string, string][])
+                ? ([['Permiso de venta de tabaco', s.tobaccoPermit ? `${s.tobaccoPermit.number} · ${s.tobaccoPermit.issuer || emisorPorEstado(estadoDelLocal(s)) || 'emisor sin anotar'} · vence el ${fmtDate(s.tobaccoPermit.expiresOn)}` : 'Sin registrar']] as [string, string][])
                 : []),
               ['Cómo compra', creditText(s)],
               // El Tax ID y el certificado de reventa están en «Datos fiscales y documentos», más abajo.

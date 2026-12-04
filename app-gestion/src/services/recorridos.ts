@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import type { Market, ProspectResult, ProspectVisit, Store } from '../data/types';
 import { DEFAULT_PERMIT_ISSUER } from '../domain/fiscal';
+import { direccionDelLocal } from '../domain/lugares';
 import { PROSPECT_RESULT_LABEL, type DatoProspecto, type TramoMapa, faltaRecolectar, kmDeIda, linkParada, porCercania, tramosGoogleMaps, visitaTerminada } from '../domain/recorridos';
 import { haversineKm, type Point } from '../domain/routes';
 import { type Ctx, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
@@ -44,7 +45,7 @@ export interface Recorridos {
  * Lo que se le pasa a Google Maps: el nombre del local y su dirección. Con el nombre encuentra el
  * negocio, aunque la dirección no traiga el número de la calle (pasa con locales sacados del mapa).
  */
-const destino = (s: Store) => `${s.name}, ${s.address}, ${s.city}`;
+const destino = (s: Store) => `${s.name}, ${direccionDelLocal(s)}`;
 
 /**
  * Los prospectos por zona. Vendedor: los suyos; Administración: todos. Si llega `desde` (donde está

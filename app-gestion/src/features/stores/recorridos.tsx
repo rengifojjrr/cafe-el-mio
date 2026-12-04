@@ -7,6 +7,7 @@ import { useLine } from '../../app/line-context';
 import type { Store } from '../../data/types';
 import { DATO_PROSPECTO_LABEL, PROSPECT_RESULT_LABEL } from '../../domain/recorridos';
 import type { Point } from '../../domain/routes';
+import { direccionDelLocal } from '../../domain/lugares';
 import { fmtAgo } from '../../lib/time';
 import { recorridos, type ParadaRecorrido, type Recorrido } from '../../services/recorridos';
 import { Button, Card, EmptyState, ErrorBox, LinkButton, Loading, PageHeader, Pill, Tabs } from '../../ui/kit';
@@ -181,7 +182,7 @@ function ParadaCard({ n, x, onVisita }: { n: number; x: ParadaRecorrido; onVisit
         <div className="min-w-0 flex-1">
           <p className="font-bold">{s.name}</p>
           <p className="text-sm text-muted">
-            {s.type} · {s.address}, {s.city}
+            {s.type} · {direccionDelLocal(s)}
           </p>
           {s.phone ? (
             <a className="mt-0.5 inline-flex items-center gap-1.5 text-sm underline" href={telHref(s.phone)}>

@@ -303,3 +303,32 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
   «pagables» (lo hace la app cuando la venta queda pagada). Con la migración 9, lo pagado de la factura lo calcula el
   servidor con los pagos, pero el estado de la comisión sigue viniendo del teléfono. El control es el de siempre:
   «Comisiones por revisar» antes de pagarlas.
+
+## Ronda 9: tiendas de otras ciudades y estados (4 de diciembre de 2026)
+
+- **El contrato de consignación dice «otorgado por la autoridad de Florida que corresponda (DBPR)»**
+  (`src/lines/contract-templates.ts`). Para una tienda de New Jersey eso es falso. No se cambió el texto legal sin
+  abogado: hay que revisar la plantilla para tiendas fuera de Florida (o una plantilla por estado) **antes de firmar
+  el contrato de la tienda de New Jersey**.
+- **Impuesto de venta de otros estados:** hay un solo % (Listas de precios → «Impuesto de venta (%)») para todas las ventas en firme. No se
+  inventaron tasas: una venta a New Jersey se calcula con el % de Florida. Lo decide la contadora (y si hace falta un %
+  por estado).
+- **Permiso de tabaco fuera de Florida y Texas:** la app no sabe quién lo emite en otro estado; se escribe a mano. Las
+  reglas de cumplimiento (sin permiso vigente no se consigna, solo mayores de 21) son las mismas para todos los
+  estados. Confirmar con el abogado lo que pide New Jersey.
+- **La web vende solo a Florida** (`SHIP_ALLOWED_STATES=FL` en `sitio-web`). No se tocó: enviar tabaco a otro estado
+  tiene reglas propias. Decisión del dueño y del abogado.
+- **Mercado y repartos de una tienda de New Jersey:** entra en el mercado que se elija (Miami si no se cambia), así que
+  los repartos y su costo se calculan desde el almacén de Miami, y el mapa de Miami no la muestra cerca. Si van a
+  vender allá en serio, crear un mercado «New Jersey» (Ajustes → Mercados) con su zona y su vendedor, y pasarle la tienda.
+- **Tiendas sin zona:** no siguen al responsable de una zona. Si se crea la zona después, hay que ponérsela a mano a
+  cada tienda (editar). Locales las marca «Sin zona asignada».
+- **Los centros de los estados en el mapa son aproximados** (sirven para abrir el mapa cerca, no para ubicar la
+  tienda): el punto lo pone el buscador o un toque en el mapa.
+- **Lo ya guardado no se reescribió:** las tiendas viejas siguen con «Doral, FL» en la ciudad y sin estado ni código
+  postal. Si se quiere el código postal en sus facturas, se agrega editando cada una.
+- **El aviso del certificado de reventa dice «En Florida, el Annual Resale Certificate»** también para otros estados.
+  Se dejó (el certificado de otro estado tiene otro nombre); revisarlo con la contadora.
+- **Para comprobar en el teléfono (no se pudo desde el contenedor):** el buscador de direcciones (OpenStreetMap) con
+  «West Palm Beach» y «Newark, NJ» devuelve el estado y el código postal. En las pruebas se puso el punto tocando el
+  mapa porque el contenedor no llega al buscador.

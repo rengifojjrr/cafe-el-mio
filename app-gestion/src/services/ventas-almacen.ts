@@ -2,8 +2,9 @@
 // de una venta, que deja rastro (quién, cuándo y por qué). Las reglas puras (periodo, filtros,
 // totales, resumen por producto, CSV) están en domain/ventas-almacen.ts.
 import { z } from 'zod';
-import type { Invoice, Movement, PaymentMethod, Product } from '../data/types';
+import type { Invoice, Movement, PaymentMethod, Product, Store } from '../data/types';
 import { WAREHOUSE } from '../domain/ledger';
+import { ciudadDelLocal, claveLugar, estadoDelLocal } from '../domain/lugares';
 import { sizeText, unitNames } from '../domain/products';
 import type { FilaPorCobrar, LineaVenta, VentaAlmacen } from '../domain/ventas-almacen';
 import { fmtMoney, round2 } from '../lib/money';
@@ -23,8 +24,16 @@ export function textoDePago(formas: readonly PaymentMethod[], saldo: number, anu
   return saldo > 0 ? `${pagado} (abono) · debe ${fmtMoney(saldo)}` : pagado;
 }
 
+/** Ronda 9 · El estado y la ciudad del cliente de una venta (vacíos para personas y el mostrador). */
+function lugarDe(store: Store | undefined): { estadoUS: string; ciudad: string; lugar: string } {
+  if (!store || store.clase) return { estadoUS: '', ciudad: '', lugar: '' };
+  const estadoUS = estadoDelLocal(store);
+  const ciudad = ciudadDelLocal(store);
+  return { estadoUS, ciudad, lugar: ciudad ? claveLugar(estadoUS, ciudad) : '' };
+}
+
 /** Una factura de venta rápida, vista como venta del almacén. */
-function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'attrs' | 'unitName'>>, nombres: ReadonlyMap<string, string>): VentaAlmacen {
+function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'attrs' | 'unitName'>>, nombres: ReadonlyMap<string, string>, locales: ReadonlyMap<string, Store>): VentaAlmacen {
   const lineas: LineaVenta[] = i.lines.map((l, k) => {
     const p = productos.get(l.productId);
     return {
@@ -49,6 +58,7 @@ function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'at
     clienteId: i.storeId,
     cliente: i.storeName,
     clase: i.clase,
+    ...lugarDe(locales.get(i.storeId)),
     vendedorId: i.createdBy,
     vendedor: nombres.get(i.createdBy) ?? '—',
     lineas,
@@ -69,7 +79,7 @@ function aVenta(i: InvoiceView, productos: ReadonlyMap<string, Pick<Product, 'at
 }
 
 /** Una venta que debe, para «Por cobrar». */
-function aFilaPorCobrar(i: InvoiceView, now: Date): FilaPorCobrar {
+function aFilaPorCobrar(i: InvoiceView, now: Date, locales: ReadonlyMap<string, Store>): FilaPorCobrar {
   return {
     id: i.id,
     code: i.code,
@@ -77,6 +87,7 @@ function aFilaPorCobrar(i: InvoiceView, now: Date): FilaPorCobrar {
     clienteId: i.storeId,
     cliente: i.storeName,
     clase: i.clase,
+    ...lugarDe(locales.get(i.storeId)),
     origen: i.origin === 'venta_rapida' ? 'Venta rápida' : i.reorderId ? 'Pedido entregado' : 'Entrega',
     total: i.total,
     pagado: i.paid,
@@ -98,17 +109,18 @@ function aFilaPorCobrar(i: InvoiceView, now: Date): FilaPorCobrar {
  */
 export async function ventasDelAlmacen(ctx: Ctx): Promise<{ ventas: VentaAlmacen[]; facturas: Map<string, InvoiceView>; puedeAnular: boolean; porCobrar: FilaPorCobrar[] }> {
   guard(ctx, 'invoice.read');
-  const [facturas, productos, usuarios] = await Promise.all([listInvoices(ctx), ctx.repo.products.all(), ctx.repo.users.all()]);
+  const [facturas, productos, usuarios, stores] = await Promise.all([listInvoices(ctx), ctx.repo.products.all(), ctx.repo.users.all(), ctx.repo.stores.all()]);
+  const locales = new Map(stores.map((s) => [s.id, s]));
   const delAlmacen = facturas.filter((i) => i.origin === 'venta_rapida');
   const porProducto = new Map(productos.map((p) => [p.id, p]));
   const nombres = new Map(usuarios.map((u) => [u.id, u.name]));
   const now = ctx.now();
   const deben = facturas.filter((i) => !i.anulada && i.balance > 0);
   return {
-    ventas: delAlmacen.map((i) => aVenta(i, porProducto, nombres)),
+    ventas: delAlmacen.map((i) => aVenta(i, porProducto, nombres, locales)),
     facturas: new Map([...delAlmacen, ...deben].map((i) => [i.id, i])),
     puedeAnular: ctx.actor.role === 'admin' && !ctx.actor.readOnly,
-    porCobrar: deben.map((i) => aFilaPorCobrar(i, now)),
+    porCobrar: deben.map((i) => aFilaPorCobrar(i, now, locales)),
   };
 }
 

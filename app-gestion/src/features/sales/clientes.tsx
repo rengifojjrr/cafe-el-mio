@@ -8,6 +8,7 @@ import { useAsync, useBackState } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import type { Store } from '../../data/types';
 import { CLASES, CLASE_PLURAL, type ClaseCliente, claveNombre } from '../../domain/clientes';
+import { lugarCorto } from '../../domain/lugares';
 import { fmtMoney } from '../../lib/money';
 import { fmtDate } from '../../lib/time';
 import { type ClienteFila, editarPersona, listarClientes } from '../../services/clientes';
@@ -120,7 +121,7 @@ function ClienteRow({ f, onOpen }: { f: ClienteFila; onOpen: () => void }) {
   const { p } = useLine();
   const Icon = ICONO[f.clase];
   const detalle = [
-    f.clase === 'persona' ? f.store.phone : f.clase === 'local' ? [f.store.type, f.store.city].filter(Boolean).join(' · ') : 'Venta de mostrador',
+    f.clase === 'persona' ? f.store.phone : f.clase === 'local' ? [f.store.type, lugarCorto(f.store)].filter(Boolean).join(' · ') : 'Venta de mostrador',
     f.compras ? `${f.compras} ${f.compras === 1 ? 'compra' : 'compras'}${f.ultima ? `, la última el ${fmtDate(f.ultima)}` : ''}` : 'Sin compras en firme',
   ]
     .filter(Boolean)

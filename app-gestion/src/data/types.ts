@@ -233,7 +233,16 @@ export interface Store extends Entity {
   name: string;
   type: string;
   address: string;
+  /** La ciudad («West Palm Beach»). En locales viejos puede traer el estado al final («Hialeah, FL»). */
   city: string;
+  /**
+   * Ronda 9 · El estado (abreviatura: «FL», «NJ»). Si falta (locales de antes), se lee del final de la
+   * ciudad o del mercado (ver `domain/lugares`). Lo guardado antes no se reescribe.
+   */
+  state?: string;
+  /** Ronda 9 · Código postal (5 dígitos), si se sabe. */
+  zip?: string;
+  /** La zona; vacía: «sin zona asignada» (una ciudad nueva entra así). */
   zoneId: string;
   lat: number;
   lng: number;

@@ -739,7 +739,7 @@ export async function getInvoice(ctx: Ctx, invoiceId: string): Promise<InvoiceVi
 
 export interface InvoiceDocument {
   invoice: InvoiceView;
-  store: Pick<Store, 'name' | 'address' | 'city' | 'managerName' | 'phone' | 'email' | 'taxId' | 'resaleCert' | 'clase'>;
+  store: Pick<Store, 'name' | 'address' | 'city' | 'state' | 'zip' | 'marketId' | 'managerName' | 'phone' | 'email' | 'taxId' | 'resaleCert' | 'clase'>;
   companyName: string;
   warehouseName: string;
   lines: { name: string; qtyText: string; unitPrice: number; priceText: string; amount: number }[];
@@ -773,7 +773,7 @@ export async function invoiceDocument(ctx: Ctx, invoiceId: string): Promise<Invo
             : `Pendiente de pago: debe ${fmtMoney(invoice.balance)} · paga el ${fmtDate(invoice.vence)}`;
   return {
     invoice,
-    store: { name: store.name, address: store.address, city: store.city, managerName: store.managerName, phone: store.phone, email: store.email, taxId: store.taxId, resaleCert: store.resaleCert, clase: store.clase },
+    store: { name: store.name, address: store.address, city: store.city, state: store.state, zip: store.zip, marketId: store.marketId, managerName: store.managerName, phone: store.phone, email: store.email, taxId: store.taxId, resaleCert: store.resaleCert, clase: store.clase },
     companyName: settings.companyName,
     warehouseName: settings.warehouseName,
     lines,

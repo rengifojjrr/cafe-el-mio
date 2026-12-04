@@ -4,6 +4,7 @@ import { Download, ExternalLink } from 'lucide-react';
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import type { Contract, Delivery, Store, TemplateField, TemplateFieldType } from '../../data/types';
 import { annexText } from '../../domain/contract';
+import { direccionGuardada } from '../../domain/lugares';
 import { type PdfDoc, blobBytes, mergePdfs, openPdf, pdfObjectUrl, renderPdfPage, stampPdf, textToPdf } from '../../lib/pdf';
 import { fmtDateTime } from '../../lib/time';
 import { useAsync } from '../../app/hooks';
@@ -162,7 +163,7 @@ const AT_SIGNING = new Set<TemplateFieldType>(['firma_local', 'firma_vendedor', 
  * Contrato emitido sobre una plantilla PDF. Por firmar: ya lleva los datos del local y el anexo
  * de precios, y se marcan los recuadros de las firmas. Firmado: lleva además las firmas y la fecha.
  */
-export function ContractPdfView({ contract, store, sellerName }: { contract: Contract; store: Pick<Store, 'name' | 'managerName' | 'address' | 'city'>; sellerName: string }) {
+export function ContractPdfView({ contract, store, sellerName }: { contract: Contract; store: Pick<Store, 'name' | 'managerName' | 'address' | 'city' | 'state' | 'zip'>; sellerName: string }) {
   const { ctx, config } = useLine();
   const template = useAsync(() => getTemplate(ctx, contract.templateId!), [ctx, contract.templateId]);
   const signed = contract.status === 'firmado';
@@ -178,7 +179,7 @@ export function ContractPdfView({ contract, store, sellerName }: { contract: Con
       encargado: local?.name ?? store.managerName,
       vendedor: empresa?.name ?? sellerName,
       fecha: contract.signedAt ? fmtDateTime(contract.signedAt) : '',
-      direccion_local: `${store.address}, ${store.city}`,
+      direccion_local: direccionGuardada(store),
     });
     const closing = signed
       ? `> Firmado en la aplicación por ${[local?.name, empresa?.name].filter(Boolean).join(' y ')}${contract.signedAt ? ` el ${fmtDateTime(contract.signedAt)}` : ''}. Firma de demostración.`

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Product, SalePack, Store } from '../../data/types';
 import { type ClaseCliente, CLASE_LABEL, claseDe, claveNombre } from '../../domain/clientes';
 import { creditText } from '../../domain/invoices';
+import { lugarDelLocal } from '../../domain/lugares';
 import { normalize, unitNames } from '../../domain/products';
 import { fmtDate } from '../../lib/time';
 import { useAsync } from '../../app/hooks';
@@ -19,7 +20,7 @@ import { useAction } from '../../ui/toast';
 export function StorePicker({ stores, onPick, top = 6 }: { stores: readonly QuickStore[]; onPick: (s: QuickStore) => void; top?: number }) {
   const [q, setQ] = useState('');
   const term = normalize(q);
-  const shown = term ? stores.filter((x) => normalize(`${x.store.name} ${x.store.city} ${x.store.managerName}`).includes(term)) : stores.slice(0, top);
+  const shown = term ? stores.filter((x) => normalize(`${x.store.name} ${x.store.city} ${lugarDelLocal(x.store)} ${x.store.managerName}`).includes(term)) : stores.slice(0, top);
   return (
     <div className="grid gap-3">
       <label className="relative block">

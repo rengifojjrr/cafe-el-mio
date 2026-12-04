@@ -202,3 +202,14 @@ una línea real y empezar de nuevo.
 | Lo que sus locales compraron en el almacén | Tabaco · Vendedor | Más → «Ventas del almacén» → «Fechas» (Gasolinera Doral 41) |
 | La colita nueva del Behike (pellizco y penacho, sin gancho) | Tabaco · Administración | Catálogo → «Nuevo producto» → De mazo, familia «Behike», Toro 6 × 52; también «Ver en 3D» y «Comparar» |
 
+
+## Ronda 9: tiendas de otras ciudades y estados
+
+| Quiero ver | Cuenta | Dónde |
+|---|---|---|
+| Registrar una tienda de otro estado (buscar «NJ»), con ciudad y código postal | Tabaco · Administración | Locales → «Registrar tienda» → «Estado» |
+| Una ciudad nueva entra «Sin zona asignada» y se elige el vendedor | Tabaco · Administración | Registrar tienda → «Zona» → «Sin zona asignada» → «Vendedor responsable» |
+| La ciudad escrita en minúsculas se guarda bien («west palm beach» → «West Palm Beach») y no se duplica | Tabaco · Administración o Vendedor | Registrar tienda → «Ciudad» (el aviso de abajo dice cómo se guarda) |
+| Filtrar las tiendas por estado y ciudad | Tabaco · Administración | Locales → «Estado: todos» y «Ciudad: todas» |
+| Ventas y lo que se debe por estado y ciudad | Tabaco · Administración | Ventas del almacén → «Más filtros»; «Por cobrar» → los filtros de lugar (salen cuando hay clientes de más de un lugar) |
+| Una tienda nueva de Houston arranca en Texas | Tabaco · Administración | Registrar tienda → «Mercado» → Houston |

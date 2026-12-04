@@ -5,7 +5,8 @@ import { permitState, type PermitState } from '../domain/compliance';
 import { esLocal } from '../domain/clientes';
 import { vendedorDelLocal } from '../domain/equipo';
 import { capasDelLocal, importeDeCapas, precioDelLocal, valorDeCapas } from '../domain/precios-local';
-import { DEFAULT_PERMIT_ISSUER, normalizeEin } from '../domain/fiscal';
+import { emisorPorEstado, normalizeEin } from '../domain/fiscal';
+import { ciudadesDelEstado, esEstado, estadoDelLocal, etiquetaEstado, normalizarCiudad, puntoEnEEUU, separarCiudad, zipValido } from '../domain/lugares';
 import { pointInMarket } from '../domain/markets';
 import { invoiceBalance, isInvoiceOverdue, venceEl, vigente } from '../domain/invoices';
 import { WAREHOUSE, storeLoc } from '../domain/ledger';
@@ -129,7 +130,7 @@ export async function listStores(ctx: Ctx): Promise<StoreView[]> {
       return {
         store,
         sellerName: usersById.get(store.sellerId)?.name ?? '—',
-        zoneName: zonesById.get(store.zoneId)?.name ?? store.city,
+        zoneName: zonesById.get(store.zoneId)?.name ?? 'Sin zona asignada',
         permit: ctx.config.requiresTobaccoPermit ? permitState(store, now) : null,
         consignmentUnits: units,
         consignmentValue: round2(value),
@@ -221,8 +222,22 @@ const storeSchema = z.object({
   name: z.string().trim().min(2, 'Escribe el nombre de la tienda.').max(80),
   type: z.string().trim().min(2, 'Elige el tipo de tienda.'),
   address: z.string().trim().min(5, 'Escribe la dirección.'),
-  city: z.string().trim().min(2, 'Escribe la ciudad.'),
-  zoneId: z.string().min(1, 'Elige la zona.'),
+  city: z.string().trim().min(2, 'Escribe la ciudad.').max(60, 'La ciudad es muy larga.'),
+  /** Ronda 9 · El estado («FL», «NJ»). Sin enviar: el que tenía (o, en uno nuevo, el de antes: sale de la ciudad o del mercado). */
+  state: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => v === '' || esEstado(v), 'Elige el estado de la lista.')
+    .optional(),
+  /** Código postal: 5 dígitos; vacío lo borra; sin enviar, se conserva. */
+  zip: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || zipValido(v), 'El código postal tiene 5 dígitos.')
+    .optional(),
+  /** Vacía: «sin zona asignada» (una ciudad o un estado nuevo entra así). */
+  zoneId: z.string().default(''),
   // El punto se revisa contra el área de su mercado (validateLocation).
   lat: z.number({ error: 'Ubica la tienda en el mapa.' }),
   lng: z.number({ error: 'Ubica la tienda en el mapa.' }),
@@ -312,25 +327,67 @@ function parseTaxId(raw: string | undefined): string | undefined {
   return ein;
 }
 
-/** El mercado del local (el elegido, o el de su zona) y que el punto quede en su área. */
+/**
+ * El mercado del local y que el punto tenga sentido. Con zona: el mercado de la zona y el punto en su
+ * área (como siempre). Sin zona (una ciudad o un estado nuevo): el mercado elegido (o el primero) y el
+ * punto en EE. UU.; no falla por quedar lejos del mercado.
+ */
 async function resolveLocation(ctx: Ctx, data: z.output<typeof storeSchema>): Promise<string> {
   const idx = await loadMarketIndex(ctx);
+  const elegido = data.marketId && idx.markets.some((m) => m.id === data.marketId) ? data.marketId : undefined;
+  if (!data.zoneId) {
+    if (!puntoEnEEUU(data.lat, data.lng)) throw new ValidationError('El punto queda fuera de Estados Unidos: búscalo otra vez o toca el mapa donde está la tienda.');
+    return elegido ?? idx.markets[0]!.id;
+  }
   const zone = idx.zonesById.get(data.zoneId);
-  if (!zone) throw new ValidationError('Elige la zona.');
+  if (!zone) throw new ValidationError('Esa zona ya no existe: elige otra o deja «Sin zona asignada».');
   const zoneMarket = idx.zoneMarket(zone);
-  const marketId = data.marketId && idx.markets.some((m) => m.id === data.marketId) ? data.marketId : zoneMarket;
+  const marketId = elegido ?? zoneMarket;
   if (marketId !== zoneMarket) throw new ValidationError('La zona elegida es de otro mercado.');
   const market = idx.markets.find((m) => m.id === marketId)!;
   if (!pointInMarket(market, data.lat, data.lng)) {
-    throw new ValidationError(market.id === 'miami' ? 'El punto queda fuera del sur de Florida.' : `El punto queda lejos de ${market.name}.`);
+    throw new ValidationError(
+      `${market.id === 'miami' ? 'El punto queda fuera del sur de Florida' : `El punto queda lejos de ${market.name}`}: si la tienda es de otra ciudad o estado, deja «Sin zona asignada».`,
+    );
   }
   return marketId;
 }
 
-function permitFrom(ctx: Ctx, data: z.output<typeof storeSchema>, prev?: Store): Store['tobaccoPermit'] {
+/**
+ * Ronda 9 · La ciudad, el estado y el código postal que se guardan. Si la ciudad no se tocó (al editar),
+ * se queda exactamente como estaba. Si es nueva o cambió: se recorta, se arregla la mayúscula y, si ya
+ * hay una igual en ese estado, se usa esa. «Newark, NJ» en la ciudad pone el estado (si no choca).
+ */
+async function resolverLugar(ctx: Ctx, data: z.output<typeof storeSchema>, prev?: Store): Promise<Pick<Store, 'city' | 'state' | 'zip'>> {
+  const elegido = data.state || undefined;
+  const sinTocar = prev !== undefined && data.city === prev.city.trim();
+  const { ciudad, estado: enTexto } = separarCiudad(data.city);
+  if (enTexto && elegido && enTexto !== elegido) {
+    throw new ValidationError(`La ciudad dice ${enTexto} pero el estado elegido es ${etiquetaEstado(elegido)}: deja uno solo.`);
+  }
+  const state = elegido ?? (sinTocar ? prev.state : (enTexto ?? prev?.state));
+  const zip = data.zip === undefined ? prev?.zip : data.zip || undefined;
+  if (sinTocar) return { city: prev.city, state, zip };
+  const enEstado = state ?? estadoDelLocal({ city: data.city, marketId: data.marketId ?? prev?.marketId });
+  const conocidas = ciudadesDelEstado((await ctx.repo.stores.all()).filter((s) => s.id !== prev?.id), enEstado);
+  const city = normalizarCiudad(enTexto ? ciudad : data.city, conocidas);
+  if (city.length < 2) throw new ValidationError('Escribe la ciudad.');
+  return { city, state, zip };
+}
+
+/** Pone ciudad, estado y código postal (los que faltan se quitan). */
+function conLugar(store: Store, lugar: Pick<Store, 'city' | 'state' | 'zip'>): Store {
+  const next: Store = { ...store, city: lugar.city, state: lugar.state, zip: lugar.zip };
+  if (!next.state) delete next.state;
+  if (!next.zip) delete next.zip;
+  return next;
+}
+
+function permitFrom(ctx: Ctx, data: z.output<typeof storeSchema>, estado: string, prev?: Store): Store['tobaccoPermit'] {
   if (!ctx.config.requiresTobaccoPermit || !data.tobaccoPermit || data.tobaccoPermit.number === '') return undefined;
-  const issuer = data.tobaccoPermit.issuer || prev?.tobaccoPermit?.issuer || DEFAULT_PERMIT_ISSUER;
-  return { number: data.tobaccoPermit.number, expiresOn: data.tobaccoPermit.expiresOn, issuer };
+  // Fuera de Florida y Texas no se inventa quién lo emite: si no se escribió, queda sin emisor.
+  const issuer = data.tobaccoPermit.issuer || prev?.tobaccoPermit?.issuer || emisorPorEstado(estado);
+  return { number: data.tobaccoPermit.number, expiresOn: data.tobaccoPermit.expiresOn, ...(issuer ? { issuer } : {}) };
 }
 
 /** Aplica Tax ID y certificado de reventa: lo que no se envió se conserva. */
@@ -380,6 +437,12 @@ async function applyTerms(ctx: Ctx, store: Store, terms: z.output<typeof storeSc
   return true;
 }
 
+/** Ronda 9 · Ciudad, estado y mercado de los locales que ve quien pregunta (para sugerir ciudades). */
+export async function lugaresConocidos(ctx: Ctx): Promise<Pick<Store, 'city' | 'state' | 'zip' | 'clase' | 'marketId'>[]> {
+  guard(ctx, 'store.list');
+  return (await ctx.repo.stores.all()).filter((s) => !s.clase).map((s) => ({ city: s.city, state: s.state, zip: s.zip, marketId: s.marketId }));
+}
+
 export async function registerStore(ctx: Ctx, input: StoreInput): Promise<Store> {
   guard(ctx, 'store.create');
   const data = storeSchema.parse(input);
@@ -388,13 +451,14 @@ export async function registerStore(ctx: Ctx, input: StoreInput): Promise<Store>
   return mutate(ctx, async () => {
     // El vendedor: el responsable de la zona; quien registra (si es vendedor) o el que eligió
     // Administración, como excepción si no es el responsable.
-    const zone = await ctx.repo.zones.get(data.zoneId);
+    const zone = data.zoneId ? await ctx.repo.zones.get(data.zoneId) : undefined;
     const elegido = ctx.actor.role === 'seller' ? ctx.actor.userId : data.sellerId || undefined;
     const { sellerId, fijo } = vendedorDelLocal(zone, elegido);
-    if (!sellerId) throw new ValidationError(`${zone ? `La zona ${zone.name}` : 'Esa zona'} no tiene vendedor responsable: elige el vendedor.`);
+    if (!sellerId) throw new ValidationError(zone ? `La zona ${zone.name} no tiene vendedor responsable: elige el vendedor.` : 'Sin zona asignada: elige el vendedor responsable.');
     const seller = await ctx.repo.users.get(sellerId);
     if (!seller || seller.role !== 'seller') throw new ValidationError('El vendedor no existe en esta línea.');
     const marketId = await resolveLocation(ctx, data);
+    const lugar = await resolverLugar(ctx, { ...data, marketId });
     const at = nowIso(ctx);
     const base: Store = {
       id: ctx.newId('loc'),
@@ -412,14 +476,15 @@ export async function registerStore(ctx: Ctx, input: StoreInput): Promise<Store>
       sellerId,
       ...(fijo ? { sellerFijo: true } : {}),
       status: 'prospecto',
-      tobaccoPermit: permitFrom(ctx, data),
+      tobaccoPermit: permitFrom(ctx, data, estadoDelLocal({ ...lugar, marketId })),
       marketId,
       notes: data.notes,
       createdAt: at,
       createdBy: ctx.actor.userId,
       statusHistory: [{ status: 'prospecto', at, by: ctx.actor.userId }],
     };
-    const store = withFiscal(base, data);
+    const store = withFiscal(conLugar(base, lugar), data);
+    if (!store.tobaccoPermit) delete store.tobaccoPermit;
     if (ctx.actor.role === 'admin') await applyTerms(ctx, store, data.terms);
     await ctx.repo.stores.put(store);
     await audit(ctx, 'local.registrar', 'store', store.id, `Tienda registrada: ${store.name} (${store.city})`);
@@ -437,16 +502,17 @@ export async function updateStore(ctx: Ctx, storeId: string, input: StoreInput):
     guard(ctx, 'store.update', { type: 'store', store: s });
     validateRequired(ctx, data, s.status);
     const marketId = await resolveLocation(ctx, data);
+    const lugar = await resolverLugar(ctx, { ...data, marketId }, s);
     // Administración elige el vendedor («el de la zona» o uno a mano). Quien no es Administración
     // no lo cambia; si mueve el local a una zona de otro responsable, el local queda como excepción.
-    const zone = await ctx.repo.zones.get(data.zoneId);
+    const zone = data.zoneId ? await ctx.repo.zones.get(data.zoneId) : undefined;
     const asignado = ctx.actor.role === 'admin' ? vendedorDelLocal(zone, data.sellerId || undefined, s) : { sellerId: s.sellerId, fijo: Boolean(zone?.sellerId && zone.sellerId !== s.sellerId) };
     const sellerId = asignado.sellerId ?? s.sellerId;
     if (sellerId !== s.sellerId) {
       const seller = await ctx.repo.users.get(sellerId);
       if (!seller || seller.role !== 'seller') throw new ValidationError('El vendedor no existe en esta línea.');
     }
-    const next: Store = withFiscal({
+    const next: Store = withFiscal(conLugar({
       ...s,
       name: data.name,
       type: data.type,
@@ -460,11 +526,12 @@ export async function updateStore(ctx: Ctx, storeId: string, input: StoreInput):
       email: data.email,
       hours: data.hours,
       notes: data.notes,
-      tobaccoPermit: permitFrom(ctx, data, s),
+      tobaccoPermit: permitFrom(ctx, data, estadoDelLocal({ ...lugar, marketId }), s),
       marketId,
       sellerId,
       sellerFijo: asignado.fijo || undefined,
-    }, data);
+    }, lugar), data);
+    if (!next.tobaccoPermit) delete next.tobaccoPermit;
     if (!next.sellerFijo) delete next.sellerFijo;
     const termsChanged = ctx.actor.role === 'admin' ? await applyTerms(ctx, next, data.terms) : false;
     await ctx.repo.stores.put(next);

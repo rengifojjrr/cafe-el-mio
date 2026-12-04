@@ -7,6 +7,7 @@ import type { Delivery, Reorder } from '../../data/types';
 import { defaultOrderQty, mixedUnitsText, orderStep, packText, unitNames, unitOf, unitsText } from '../../domain/products';
 import { fmtMoney } from '../../lib/money';
 import { importeDeCapas } from '../../domain/precios-local';
+import { direccionDelLocal } from '../../domain/lugares';
 import { fmtDate, fmtDateTime, fmtRelativeDays } from '../../lib/time';
 import type { NewPhoto } from '../../lib/image';
 import { useAsync, useBackState } from '../../app/hooks';
@@ -314,7 +315,7 @@ function DeliveryNotePdf({ d }: { d: DeliveryView }) {
       delivery={d}
       storeName={d.storeName}
       sellerName={d.sellerName}
-      address={`${store.data.address}, ${store.data.city}`}
+      address={direccionDelLocal(store.data)}
       lines={d.itemsView.filter((i) => (i.preparedQty ?? i.qty) > 0).map((i) => ({ name: i.name, qty: i.preparedQty ?? i.qty }))}
       invoiceCode={d.invoiceCode}
     />

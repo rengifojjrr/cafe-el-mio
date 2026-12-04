@@ -11,6 +11,7 @@ import { useAsync, useBackState } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import type { PaymentMethod } from '../../data/types';
 import { CLASE_LABEL } from '../../domain/clientes';
+import { etiquetaEstado } from '../../domain/lugares';
 import { ESTADO_PAGO_LABEL, debe } from '../../domain/estado-pago';
 import {
   COLUMNAS_CSV,
@@ -26,6 +27,7 @@ import {
   filasCsvPorCobrar,
   filtrarVentas,
   rangoDelPeriodo,
+  opcionesDeLugar,
   resumenPorCobrar,
   resumenPorProducto,
   totalesVentas,
@@ -66,7 +68,7 @@ function VentasAlmacen() {
   const [mostrar, setMostrar] = useState(POR_PAGINA);
   const [abiertaId, setAbiertaId] = useState<string | null>(null);
   // Cliente, producto, vendedor y forma de pago van plegados (en el teléfono ocupan media pantalla).
-  const [masFiltros, setMasFiltros] = useState(() => Boolean(f.clienteId || f.productId || f.vendedorId || f.pago || f.anuladas));
+  const [masFiltros, setMasFiltros] = useState(() => Boolean(f.clienteId || f.productId || f.vendedorId || f.pago || f.anuladas || f.estadoUS || f.ciudad));
   const [anular, setAnular] = useState<InvoiceView | null>(null);
   const { run, busy } = useAction();
   const esVendedor = actor.role === 'seller';
@@ -77,6 +79,7 @@ function VentasAlmacen() {
   const totales = useMemo(() => totalesVentas(lista), [lista]);
   const porProducto = useMemo(() => resumenPorProducto(lista, f.productId), [lista, f.productId]);
   const opciones = useMemo(() => opcionesDeFiltro(ventas ?? []), [ventas]);
+  const lugares = useMemo(() => opcionesDeLugar(ventas ?? []), [ventas]);
   const deudas = useMemo(() => resumenPorCobrar(data.data?.porCobrar ?? []), [data.data]);
 
   if (data.error) return <ErrorBox error={data.error} />;
@@ -89,7 +92,7 @@ function VentasAlmacen() {
     setF((prev) => ({ ...prev, ...patch }));
     setMostrar(POR_PAGINA);
   };
-  const activos = [f.clienteId, f.productId, f.vendedorId, f.pago, f.anuladas].filter(Boolean).length;
+  const activos = [f.clienteId, f.productId, f.vendedorId, f.pago, f.anuladas, f.estadoUS, f.ciudad].filter(Boolean).length;
   const conFiltros = activos > 0;
   const filtrosTexto = [
     f.clienteId ? `Cliente: ${opciones.clientes.find((o) => o.value === f.clienteId)?.label ?? ''}` : '',
@@ -97,6 +100,8 @@ function VentasAlmacen() {
     f.vendedorId ? `Vendió: ${opciones.vendedores.find((o) => o.value === f.vendedorId)?.label ?? ''}` : '',
     f.pago ? `Pago: ${f.pago === 'cuenta' ? 'sin pagos' : PAYMENT_METHOD_LABEL[f.pago]}` : '',
     f.estado ? `Estado: ${FILTRO_ESTADO.find((o) => o.value === f.estado)?.label ?? ''}` : '',
+    f.estadoUS ? `En ${etiquetaEstado(f.estadoUS)}` : '',
+    f.ciudad ? `Ciudad: ${lugares.ciudades.find((o) => o.value === f.ciudad)?.label ?? ''}` : '',
   ].filter(Boolean);
 
   const titulo = 'Ventas del almacén';
@@ -179,26 +184,27 @@ function VentasAlmacen() {
     }, 'PDF descargado.');
 
   const nombreCobrar = csvName(line, 'por-cobrar', ctx.now()).replace(/\.csv$/, '');
-  const exportarCobrarCsv = () =>
+  // Lo que se exporta es lo que se ve (con el filtro de estado y ciudad, si hay).
+  const exportarCobrarCsv = (d: ResumenCobrar = deudas, donde = '') =>
     downloadCsv(`${nombreCobrar}.csv`, [
-      [`Por cobrar · ${config.name}`],
+      [`Por cobrar · ${config.name}${donde ? ` · ${donde}` : ''}`],
       [`Al ${fmtDate(ctx.now())}: ventas en firme que todavía deben, de la más vieja a la más nueva.`],
       [],
       [...COLUMNAS_POR_COBRAR],
-      ...filasCsvPorCobrar(deudas.filas, { fecha: (d) => fmtDate(d), clase: (c) => CLASE_LABEL[c] }),
+      ...filasCsvPorCobrar(d.filas, { fecha: (d) => fmtDate(d), clase: (c) => CLASE_LABEL[c] }),
       [],
-      ['Total por cobrar', deudas.total.toFixed(2), 'Vencido', deudas.vencido.toFixed(2), 'Ventas', deudas.filas.length],
+      ['Total por cobrar', d.total.toFixed(2), 'Vencido', d.vencido.toFixed(2), 'Ventas', d.filas.length],
       [],
       ['Por cliente'],
       ['Cliente', 'Tipo de cliente', 'Ventas', 'Debe', 'Vencido', 'Desde'],
-      ...deudas.porCliente.map((c) => [c.cliente, CLASE_LABEL[c.clase], c.ventas, c.saldo.toFixed(2), c.vencido.toFixed(2), fmtDate(c.desde)]),
+      ...d.porCliente.map((c) => [c.cliente, CLASE_LABEL[c.clase], c.ventas, c.saldo.toFixed(2), c.vencido.toFixed(2), fmtDate(c.desde)]),
     ]);
-  const exportarCobrarPdf = () =>
+  const exportarCobrarPdf = (d: ResumenCobrar = deudas, donde = '') =>
     run(async () => {
       const { tablePdf } = await import('../../lib/report-pdf');
       const bytes = await tablePdf({
         title: 'Por cobrar',
-        subtitle: [`${config.name} · al ${fmtDate(ctx.now())}`, `Generado el ${fmtDateTime(ctx.now())}`],
+        subtitle: [`${config.name}${donde ? ` · ${donde}` : ''} · al ${fmtDate(ctx.now())}`, `Generado el ${fmtDateTime(ctx.now())}`],
         columns: [
           { label: 'Cliente', width: 16 },
           { label: 'Venta', width: 7 },
@@ -211,7 +217,7 @@ function VentasAlmacen() {
           { label: 'Paga el', width: 8 },
           { label: 'Estado', width: 12 },
         ],
-        rows: deudas.filas.map((r) => [
+        rows: d.filas.map((r) => [
           r.cliente,
           r.code,
           r.origen,
@@ -223,7 +229,7 @@ function VentasAlmacen() {
           fmtDate(r.vence),
           r.estado === 'vencida' ? `Vencida (${r.diasVencida} d)` : ESTADO_PAGO_LABEL[r.estado],
         ]),
-        totals: ['Total', `${fmtNumber(deudas.filas.length)} ventas`, '', '', '', '', '', fmtMoney(deudas.total), '', deudas.vencido ? `Vencido ${fmtMoney(deudas.vencido)}` : ''],
+        totals: ['Total', `${fmtNumber(d.filas.length)} ventas`, '', '', '', '', '', fmtMoney(d.total), '', d.vencido ? `Vencido ${fmtMoney(d.vencido)}` : ''],
         anexo: {
           title: 'Por cliente',
           columns: [
@@ -233,8 +239,8 @@ function VentasAlmacen() {
             { label: 'Vencido', width: 12, align: 'right' },
             { label: 'Desde', width: 12 },
           ],
-          rows: deudas.porCliente.map((c) => [c.cliente, fmtNumber(c.ventas), fmtMoney(c.saldo), c.vencido ? fmtMoney(c.vencido) : '', fmtDate(c.desde)]),
-          totals: ['Total', fmtNumber(deudas.filas.length), fmtMoney(deudas.total), deudas.vencido ? fmtMoney(deudas.vencido) : '', ''],
+          rows: d.porCliente.map((c) => [c.cliente, fmtNumber(c.ventas), fmtMoney(c.saldo), c.vencido ? fmtMoney(c.vencido) : '', fmtDate(c.desde)]),
+          totals: ['Total', fmtNumber(d.filas.length), fmtMoney(d.total), d.vencido ? fmtMoney(d.vencido) : '', ''],
         },
         footnote: 'Ventas en firme (venta rápida en el almacén y pedidos entregados) que todavía deben. Vencida: ya pasó el día en que prometió pagar. La app no cobra: solo anota lo que se registró.',
       });
@@ -276,7 +282,7 @@ function VentasAlmacen() {
       </div>
 
       {vista === 'cobrar' ? (
-        <PorCobrar deudas={deudas} onOpen={(id) => setAbiertaId(id)} onCsv={exportarCobrarCsv} onPdf={() => void exportarCobrarPdf()} busy={busy} esVendedor={esVendedor} />
+        <PorCobrar deudas={deudas} onOpen={(id) => setAbiertaId(id)} onCsv={exportarCobrarCsv} onPdf={(d, donde) => void exportarCobrarPdf(d, donde)} busy={busy} esVendedor={esVendedor} />
       ) : (
         <>
           <Card className="mb-4 grid grid-cols-[minmax(0,1fr)] gap-3 p-4" aria-label="Filtros de las ventas">
@@ -312,6 +318,18 @@ function VentasAlmacen() {
                     value={f.pago ?? ''}
                     onChange={(e) => cambiar({ pago: e.target.value as FormaDePago | '' })}
                     options={[{ value: '', label: 'Todas' }, ...opciones.pagos]}
+                  />
+                  <SelectInput
+                    label="Estado (EE. UU.)"
+                    value={f.estadoUS ?? ''}
+                    onChange={(e) => cambiar({ estadoUS: e.target.value, ...(e.target.value && f.ciudad && !f.ciudad.startsWith(`${e.target.value}|`) ? { ciudad: '' } : {}) })}
+                    options={[{ value: '', label: 'Todos' }, ...lugares.estados.map((st) => ({ value: st, label: etiquetaEstado(st) }))]}
+                  />
+                  <SelectInput
+                    label="Ciudad"
+                    value={f.ciudad ?? ''}
+                    onChange={(e) => cambiar({ ciudad: e.target.value })}
+                    options={[{ value: '', label: 'Todas' }, ...lugares.ciudades.filter((c) => !f.estadoUS || c.estado === f.estadoUS)]}
                   />
                 </div>
                 <label className="flex items-center gap-2 text-sm">
@@ -481,6 +499,8 @@ function VentaFila({ v, onOpen }: { v: VentaAlmacen; onOpen: () => void }) {
  * «Por cobrar»: todo lo que se debe (de todas las fechas), de la venta más vieja a la más nueva, con el
  * total y lo de cada cliente. Tocar una venta abre su detalle, con «Registrar pago».
  */
+type ResumenCobrar = ReturnType<typeof resumenPorCobrar>;
+
 function PorCobrar({
   deudas,
   onOpen,
@@ -491,13 +511,19 @@ function PorCobrar({
 }: {
   deudas: ReturnType<typeof resumenPorCobrar>;
   onOpen: (id: string) => void;
-  onCsv: () => void;
-  onPdf: () => void;
+  onCsv: (d: ResumenCobrar, donde: string) => void;
+  onPdf: (d: ResumenCobrar, donde: string) => void;
   busy: boolean;
   esVendedor: boolean;
 }) {
   const [clienteId, setClienteId] = useState('');
-  const vista = clienteId ? resumenPorCobrar(deudas.filas, { clienteId }) : deudas;
+  // Ronda 9 · Por estado y ciudad del cliente.
+  const [estadoUS, setEstadoUS] = useState('');
+  const [ciudad, setCiudad] = useState('');
+  const lugares = opcionesDeLugar(deudas.filas);
+  const enLugar = estadoUS || ciudad ? resumenPorCobrar(deudas.filas, { estadoUS, ciudad }) : deudas;
+  const vista = clienteId ? resumenPorCobrar(enLugar.filas, { clienteId }) : enLugar;
+  const donde = [estadoUS ? etiquetaEstado(estadoUS) : '', ciudad ? (lugares.ciudades.find((c) => c.value === ciudad)?.label ?? '') : ''].filter(Boolean).join(' · ');
   if (!deudas.filas.length) {
     return (
       <EmptyState icon={HandCoins} title="Nadie debe nada">
@@ -507,22 +533,45 @@ function PorCobrar({
   }
   return (
     <>
+      {lugares.estados.length > 1 || lugares.ciudades.length > 1 ? (
+        <div className="mb-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:max-w-xl" role="group" aria-label="Filtrar lo que se debe por lugar">
+          <SelectInput
+            label="Estado (EE. UU.)"
+            value={estadoUS}
+            onChange={(e) => {
+              setEstadoUS(e.target.value);
+              if (e.target.value && ciudad && !ciudad.startsWith(`${e.target.value}|`)) setCiudad('');
+              setClienteId('');
+            }}
+            options={[{ value: '', label: 'Todos' }, ...lugares.estados.map((st) => ({ value: st, label: etiquetaEstado(st) }))]}
+          />
+          <SelectInput
+            label="Ciudad"
+            value={ciudad}
+            onChange={(e) => {
+              setCiudad(e.target.value);
+              setClienteId('');
+            }}
+            options={[{ value: '', label: 'Todas' }, ...lugares.ciudades.filter((c) => !estadoUS || c.estado === estadoUS)]}
+          />
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="totales-por-cobrar">
         <Stat label="Total por cobrar" value={vista.total} format="money" tone={vista.vencido > 0 ? 'danger' : 'warn'} hint={`${vista.filas.length} ${vista.filas.length === 1 ? 'venta' : 'ventas'}`} />
         <Stat label="Vencido" value={vista.vencido} format="money" tone={vista.vencido > 0 ? 'danger' : 'ink'} hint="Ya pasó el día en que prometió pagar" />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button icon={FileSpreadsheet} onClick={onCsv}>
+        <Button icon={FileSpreadsheet} onClick={() => onCsv(enLugar, donde)}>
           Exportar CSV
         </Button>
-        <Button icon={FileText} onClick={onPdf} busy={busy}>
+        <Button icon={FileText} onClick={() => onPdf(enLugar, donde)} busy={busy}>
           Exportar PDF
         </Button>
       </div>
 
       <Section title="Por cliente">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Deuda por cliente">
-          {deudas.porCliente.map((c) => (
+          {enLugar.porCliente.map((c) => (
             <li key={c.clienteId}>
               <button
                 type="button"

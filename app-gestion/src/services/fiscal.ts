@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { esLocal } from '../domain/clientes';
 import type { AppNotification, IsoDate, Photo, Store, StoreDocumentKind } from '../data/types';
-import { type AccountantRow, type AccountantTotals, DEFAULT_PERMIT_ISSUER, DOC_LABEL, type DocWarning, buildAccountantRows, docAlertNotice, normalizeEin, storeDocWarnings } from '../domain/fiscal';
+import { type AccountantRow, type AccountantTotals, DEFAULT_PERMIT_ISSUER, DOC_LABEL, type DocWarning, buildAccountantRows, docAlertNotice, emisorPorEstado, normalizeEin, storeDocWarnings } from '../domain/fiscal';
+import { estadoDelLocal } from '../domain/lugares';
 import { marketName } from '../domain/markets';
 import { fmtDate } from '../lib/time';
 import { type Ctx, NotFoundError, ValidationError, audit, guard, mutate, nowIso } from './context';
@@ -47,7 +48,7 @@ export async function saveStoreFiscal(ctx: Ctx, storeId: string, input: z.input<
     else delete next.taxId;
     if (data.resaleCert?.number) next.resaleCert = { number: data.resaleCert.number, expiresOn: data.resaleCert.expiresOn };
     else delete next.resaleCert;
-    if (data.permitIssuer !== undefined && next.tobaccoPermit) next.tobaccoPermit = { ...next.tobaccoPermit, issuer: data.permitIssuer || DEFAULT_PERMIT_ISSUER };
+    if (data.permitIssuer !== undefined && next.tobaccoPermit) next.tobaccoPermit = { ...next.tobaccoPermit, issuer: data.permitIssuer || emisorPorEstado(estadoDelLocal(next)) || next.tobaccoPermit.issuer || '' };
     await ctx.repo.stores.put(next);
     await audit(ctx, 'local.fiscal', 'store', s.id, `Datos fiscales de ${s.name}: Tax ID ${next.taxId ?? 'sin dato'}, certificado de reventa ${next.resaleCert ? `${next.resaleCert.number} (vence ${next.resaleCert.expiresOn})` : 'sin dato'}`);
     return next;

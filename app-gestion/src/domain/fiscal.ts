@@ -19,6 +19,16 @@ export const DOC_LABEL: Record<StoreDocumentKind, string> = {
 export const PERMIT_ISSUERS = ['Florida DBPR', 'Texas Comptroller'] as const;
 export const DEFAULT_PERMIT_ISSUER = PERMIT_ISSUERS[0];
 
+/**
+ * Ronda 9 · Quién emite el permiso, según el estado del local: Florida y Texas, los de siempre; en otro
+ * estado no se inventa (queda vacío y se escribe a mano).
+ */
+export function emisorPorEstado(estado: string | undefined): string {
+  if (estado === 'TX') return 'Texas Comptroller';
+  if (!estado || estado === 'FL') return DEFAULT_PERMIT_ISSUER;
+  return '';
+}
+
 /** «123456789» o «12-3456789» → «12-3456789»; cualquier otra cosa → null. */
 export function normalizeEin(raw: string): string | null {
   const t = raw.trim();

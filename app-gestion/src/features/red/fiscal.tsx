@@ -4,11 +4,12 @@ import { Download, Eye, FileText, Pencil, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLine } from '../../app/line-context';
 import type { Photo, Store, StoreDocumentKind } from '../../data/types';
-import { DEFAULT_PERMIT_ISSUER, DOC_LABEL, PERMIT_ISSUERS, isValidEin, storeDocWarnings } from '../../domain/fiscal';
+import { DOC_LABEL, PERMIT_ISSUERS, emisorPorEstado, isValidEin, storeDocWarnings } from '../../domain/fiscal';
+import { estadoDelLocal } from '../../domain/lugares';
 import { compressImage } from '../../lib/image';
 import { addDaysToDate, fmtDate, toIsoDate } from '../../lib/time';
 import { MAX_DOCUMENT_BYTES, getStoreDocument, removeStoreDocument, saveStoreFiscal, uploadStoreDocument } from '../../services/fiscal';
-import { Button, Card, KeyValue, Pill, SelectInput, Sheet, TextInput } from '../../ui/kit';
+import { Button, Card, KeyValue, Pill, Sheet, TextInput } from '../../ui/kit';
 import { errorText, useAction, useToast } from '../../ui/toast';
 
 /** Avisos del certificado de reventa (el del permiso ya lo muestra la ficha). */
@@ -149,7 +150,7 @@ export function StoreFiscalSection({ store, canEdit }: { store: Store; canEdit: 
           ['Tax ID (EIN)', store.taxId ?? 'Sin registrar'],
           ['Certificado de reventa', store.resaleCert ? `${store.resaleCert.number} · vence el ${fmtDate(store.resaleCert.expiresOn)}` : 'Sin certificado'],
           ...(config.requiresTobaccoPermit
-            ? ([['Permiso de venta de tabaco', permit ? `${permit.number} · ${permit.issuer ?? DEFAULT_PERMIT_ISSUER} · vence el ${fmtDate(permit.expiresOn)}` : 'Sin registrar']] as [string, string][])
+            ? ([['Permiso de venta de tabaco', permit ? `${permit.number} · ${permit.issuer || emisorPorEstado(estadoDelLocal(store)) || "emisor sin anotar"} · vence el ${fmtDate(permit.expiresOn)}` : 'Sin registrar']] as [string, string][])
             : []),
         ]}
       />
@@ -169,7 +170,7 @@ function FiscalSheet({ store, open, onClose }: { store: Store; open: boolean; on
   const [taxId, setTaxId] = useState(store.taxId ?? '');
   const [number, setNumber] = useState(store.resaleCert?.number ?? '');
   const [expires, setExpires] = useState(store.resaleCert?.expiresOn ?? addDaysToDate(toIsoDate(ctx.now()), 365));
-  const [issuer, setIssuer] = useState(store.tobaccoPermit?.issuer ?? DEFAULT_PERMIT_ISSUER);
+  const [issuer, setIssuer] = useState(store.tobaccoPermit?.issuer ?? emisorPorEstado(estadoDelLocal(store)));
   const badEin = taxId.trim() !== '' && !isValidEin(taxId);
   return (
     <Sheet open={open} onClose={onClose} title="Datos fiscales">
@@ -192,7 +193,14 @@ function FiscalSheet({ store, open, onClose }: { store: Store; open: boolean; on
         <TextInput label="Número del certificado de reventa" value={number} onChange={(e) => setNumber(e.target.value)} hint="Déjalo vacío si el local no tiene." />
         <TextInput label="El certificado vence el" type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
         {config.requiresTobaccoPermit && store.tobaccoPermit ? (
-          <SelectInput label="Quién emite el permiso de tabaco" value={issuer} onChange={(e) => setIssuer(e.target.value)} options={issuerOptions(store.tobaccoPermit.issuer)} />
+          <>
+            <TextInput label="Quién emite el permiso de tabaco" value={issuer} onChange={(e) => setIssuer(e.target.value)} list="emisores-permiso-fiscal" maxLength={60} hint="Florida DBPR, Texas Comptroller o la autoridad del estado del local." />
+            <datalist id="emisores-permiso-fiscal">
+              {PERMIT_ISSUERS.map((x) => (
+                <option key={x} value={x} />
+              ))}
+            </datalist>
+          </>
         ) : null}
         <Button type="submit" variant="primary" busy={busy}>
           Guardar datos fiscales

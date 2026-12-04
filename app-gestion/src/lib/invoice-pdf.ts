@@ -12,7 +12,8 @@ export interface InvoicePdfData {
   /** Ronda 8: «Paga el 11 dic 2026», «Pagada el 4 dic 2026», «Venció el…» (si falta: «Vence el…»). */
   dueText?: string;
   terms: string;
-  store: { name: string; address: string; manager: string; phone: string; taxId?: string };
+  /** `lugar`: «West Palm Beach, FL 33401» (Ronda 9), en su propia línea debajo de la calle. */
+  store: { name: string; address: string; lugar?: string; manager: string; phone: string; taxId?: string };
   lines: { name: string; qty: string; price: string; amount: string }[];
   totals: [string, string][];
   /** «PAGADA · efectivo», «Pendiente de pago: debe $50.00 · paga el…». */
@@ -77,7 +78,7 @@ export async function invoicePdf(d: InvoicePdfData): Promise<Uint8Array> {
   y -= 14;
   text(d.store.name, M, 12, bold);
   y -= 14;
-  for (const l of [d.store.address, `${d.store.manager} · ${d.store.phone}`, d.store.taxId ? `Tax ID ${d.store.taxId}` : '']) {
+  for (const l of [d.store.address, d.store.lugar ?? '', `${d.store.manager} · ${d.store.phone}`, d.store.taxId ? `Tax ID ${d.store.taxId}` : '']) {
     if (!l) continue;
     text(l, M, 9.5);
     y -= 12.5;

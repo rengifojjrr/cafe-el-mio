@@ -3,6 +3,7 @@
 // mal anotado (solo el apunte: la app no cobra ni mueve dinero).
 import { Ban, Download, FileText, HandCoins, Mail, MessageCircle, Share2, Undo2 } from 'lucide-react';
 import { CLASE_LABEL } from '../../domain/clientes';
+import { lugarDelLocal } from '../../domain/lugares';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { Payment, PaymentMethod } from '../../data/types';
 import { ESTADO_PAGO_LABEL, ESTADO_PAGO_TONO, type EstadoPago, revisarFechaDePago, textoEstadoPago } from '../../domain/estado-pago';
@@ -135,7 +136,8 @@ export function pdfData(doc: InvoiceDocument, line: string): InvoicePdfData {
             ? `Venció el ${fmtDate(inv.vence)}`
             : `Paga el ${fmtDate(inv.vence)}`,
     terms: doc.terms,
-    store: { name: doc.store.name, address: [doc.store.address, doc.store.city].filter(Boolean).join(', '), manager: doc.store.managerName, phone: doc.store.phone, taxId: doc.store.taxId },
+    store: { name: doc.store.name, address: doc.store.address.trim(),
+      lugar: lugarDelLocal(doc.store), manager: doc.store.managerName, phone: doc.store.phone, taxId: doc.store.taxId },
     lines: doc.lines.map((l) => ({ name: l.name, qty: l.qtyText, price: l.priceText, amount: fmtMoney(l.amount) })),
     totals,
     payment: doc.paymentText,

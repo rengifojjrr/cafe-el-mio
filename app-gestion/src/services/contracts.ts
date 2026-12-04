@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Contract, ContractAnnexItem, Signature, Store, User } from '../data/types';
 import { annexText, renderTemplate } from '../domain/contract';
 import { permitState } from '../domain/compliance';
+import { direccionGuardada } from '../domain/lugares';
 import { precioDelLocal } from '../domain/precios-local';
 import { round2 } from '../lib/money';
 import { fmtDate } from '../lib/time';
@@ -57,7 +58,7 @@ async function buildBody(ctx: Ctx, store: Store, version: number) {
     'empresa.representante': seller?.name ?? '',
     'local.nombre': store.name,
     'local.tipo': store.type.toLowerCase(),
-    'local.direccion': `${store.address}, ${store.city}`,
+    'local.direccion': direccionGuardada(store),
     'local.encargado': store.managerName,
     'local.telefono': store.phone,
     'local.correo': store.email || 'sin correo',

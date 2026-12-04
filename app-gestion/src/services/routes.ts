@@ -4,6 +4,7 @@
 // repartido por unidades entregadas (ver domain/routes.ts).
 import { z } from 'zod';
 import { esLocal } from '../domain/clientes';
+import { direccionDelLocal } from '../domain/lugares';
 import type { Delivery, DeliveryRoute, DeliveryStatus, IsoDate, RouteStatus } from '../data/types';
 import { type CostShare, DEFAULT_COST_PER_KM, allocateRouteCost, estimateRouteKm, routeTotalCost } from '../domain/routes';
 import { round2 } from '../lib/money';
@@ -64,7 +65,7 @@ async function buildViews(ctx: Ctx, routes: DeliveryRoute[]): Promise<RouteView[
         deliveryStatus: d?.status ?? 'rechazada',
         storeId: st.storeId,
         storeName: s?.name ?? '—',
-        address: s ? `${s.address}, ${s.city}` : '',
+        address: s ? direccionDelLocal(s) : '',
         lat: s?.lat ?? wh.lat,
         lng: s?.lng ?? wh.lng,
         units: d ? deliveryUnits(d) : 0,
@@ -115,7 +116,7 @@ export async function readyDeliveries(ctx: Ctx): Promise<ReadyDelivery[]> {
     .filter((d) => !open.has(d.id) && esLocal(sById.get(d.storeId)))
     .map((d) => {
       const s = sById.get(d.storeId);
-      return { id: d.id, code: d.code, storeId: d.storeId, storeName: s?.name ?? '—', address: s ? `${s.address}, ${s.city}` : '', units: deliveryUnits(d), preparedAt: d.preparedAt };
+      return { id: d.id, code: d.code, storeId: d.storeId, storeName: s?.name ?? '—', address: s ? direccionDelLocal(s) : '', units: deliveryUnits(d), preparedAt: d.preparedAt };
     })
     .sort((a, b) => a.code.localeCompare(b.code));
 }

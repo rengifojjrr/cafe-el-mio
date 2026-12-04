@@ -2,7 +2,7 @@
 // locales de la zona son suyos, salvo los que se le asignaron a mano a otro (excepciones). La
 // ciudad sale de la dirección de cada local: sirve para ver totales, no se asigna.
 import type { Store, User, Zone } from '../data/types';
-import { normalize } from './products';
+import { claveLugar, ciudadDelLocal, estadoDelLocal, lugarCorto, nombreCiudad } from './lugares';
 import { visitaTerminada } from './recorridos';
 
 /**
@@ -29,15 +29,8 @@ export function esExcepcion(store: Pick<Store, 'sellerId' | 'zoneId'>, zonesById
 
 // ---------- Ciudades ----------
 
-/** «Sugar Land, TX», «sugar land» y «Sugar Land» son la misma ciudad. */
-export function claveCiudad(city: string): string {
-  return normalize(city.replace(/,\s*[A-Za-z]{2}\.?\s*$/, '')).replace(/[^a-z0-9 ]/g, '').trim();
-}
-
-/** El nombre para mostrar: sin el estado del final («Sugar Land, TX» → «Sugar Land»). */
-export function nombreCiudad(city: string): string {
-  return city.replace(/,\s*[A-Za-z]{2}\.?\s*$/, '').trim() || 'Sin ciudad';
-}
+// Ronda 9: la ciudad y el estado salen de `lugares` (Newark NJ y Newark DE son dos ciudades).
+export { claveCiudad, nombreCiudad } from './lugares';
 
 // ---------- Totales ----------
 
@@ -176,17 +169,17 @@ export function armarEquipo(
     const fz = zonas.get(s.zoneId);
     if (fz) {
       sumar(fz.totales, l, now);
-      fz.ciudades.push(nombreCiudad(s.city));
+      fz.ciudades.push(lugarCorto(s) || nombreCiudad(s.city));
       if (seller) fz.vendedores.push(seller.name);
       if (excepcion) fz.excepciones += 1;
     }
-    const clave = claveCiudad(s.city) || 'sin-ciudad';
+    const clave = ciudadDelLocal(s) ? claveLugar(estadoDelLocal(s), ciudadDelLocal(s)) : 'sin-ciudad';
     let c = ciudades.get(clave);
     if (!c) {
       c = { nombres: new Map(), fila: { ciudad: '', totales: totalesVacios(), zonas: [], vendedores: [] } };
       ciudades.set(clave, c);
     }
-    const nombre = nombreCiudad(s.city);
+    const nombre = lugarCorto(s) || nombreCiudad(s.city);
     c.nombres.set(nombre, (c.nombres.get(nombre) ?? 0) + 1);
     sumar(c.fila.totales, l, now);
     const z = zonesById.get(s.zoneId);

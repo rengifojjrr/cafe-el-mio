@@ -585,3 +585,46 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
   servidor no le cree el número: al final de la tanda lo vuelve a sacar de los pagos que cuentan. La revisión de la
   ronda de vendedores queda tal cual (renombrada `revisar_vendedor_r5`); la nueva mira primero los pagos. Probada en el
   Postgres local (18 comprobaciones), también corriéndola dos veces.
+
+## Ronda 9: tiendas de otras ciudades y estados (4 de diciembre de 2026)
+
+- **Estado y código postal son campos nuevos de la tienda (`state`, `zip`), opcionales.** Una tienda vieja no los
+  tiene y no se le ponen: su estado se lee del final de la ciudad («Hialeah, FL» → FL), o del mercado (Houston → TX),
+  o es Florida. Solo se guardan cuando alguien elige el estado al registrar o al editar (`estadoDelLocal` en
+  `src/domain/lugares.ts`).
+- **Una ciudad que no se tocó queda exactamente como estaba** al guardar («Doral, FL» sigue «Doral, FL», sin estado
+  nuevo). Si se escribe otra, se recorta, se arregla la mayúscula y se compara con las de ese estado: si ya hay una
+  igual con otra mayúscula, otros espacios o sin tilde, se guarda la que ya estaba. Las palabras con mayúsculas
+  mezcladas («McAllen», «DeLand») se respetan; «de, del, la, by, the, of…» van en minúscula salvo al principio. Si en la
+  ciudad se escribe «Newark, NJ», se separa en ciudad y estado; si choca con el estado elegido, se pide dejar uno.
+- **El estado: los 50 y DC**, con buscador por código y por nombre (sin tildes ni mayúsculas), Florida primero. En una
+  tienda nueva arranca en el estado de su mercado (Miami → Florida, Houston → Texas) y lo sigue mientras no se elija otro.
+  Se eligió una hoja con buscador y no un desplegable de 51 opciones porque en el teléfono se busca más rápido
+  escribiendo «nj».
+- **Código postal: 5 dígitos, opcional y sin revisar contra el estado** (como se pidió). El buscador de direcciones lo
+  llena si lo encuentra.
+- **Sin zona asignada.** La zona ya no es obligatoria: una ciudad o un estado nuevo entra sin zona, con un aviso en
+  ámbar en el formulario y una etiqueta «Sin zona asignada» en Locales. Sin zona, la tienda no sigue al responsable de
+  ninguna zona: el vendedor es quien la registra (si es vendedor) o el que elige Administración (obligatorio). Si
+  después se crea la zona, se le pone editando la tienda.
+- **El punto en el mapa.** Con zona, la regla de siempre: dentro del área del mercado de esa zona (si no, el error
+  sugiere «Sin zona asignada»). Sin zona: basta con que esté en EE. UU. (los 48 de abajo, Alaska y Hawái). Si el
+  estado elegido no es el del mercado, el mapa se abre centrado en ese estado (centro aproximado).
+- **El mercado de una tienda de otro estado:** el que se elija en el formulario, o el primero (Miami). No se creó un
+  mercado «New Jersey» por nuestra cuenta: es una decisión del negocio (ver `PENDIENTES.md`).
+- **Quién emite el permiso de tabaco:** antes una lista fija (Florida DBPR, Texas Comptroller). Ahora se escribe, con
+  esas dos de sugerencia; Florida pone «Florida DBPR» y Texas «Texas Comptroller» si no se escribe nada; **en otro
+  estado no se inventa**: queda vacío y la ficha dice «emisor sin anotar».
+- **Impuesto:** sigue siendo uno solo (Listas de precios → «Impuesto de venta (%)», el de Florida). No se inventaron tasas de otros
+  estados: una venta a New Jersey se calcula con el mismo % (ver `PENDIENTES.md`).
+- **Cómo se muestra el lugar:** «Ciudad, ST 12345» en la factura y su PDF, el detalle del local, recorridos, repartos,
+  consignación y lo que se manda a Google Maps; en listas y tarjetas, Florida sin «FL» («West Palm Beach») y los demás
+  con su estado («Newark, NJ»). El contrato usa la dirección tal como se guardó: una tienda vieja sale igual que antes.
+- **Filtros por lugar:** en Locales (estado y ciudad), en Ventas del almacén («Más filtros») y en Por cobrar. La ciudad
+  se filtra dentro de su estado (Newark de NJ no es Newark de DE). **El lugar es el del cliente hoy**: si una tienda
+  cambia de ciudad, sus ventas y lo que debe salen con la ciudad nueva. Las personas y el mostrador no tienen lugar.
+- **Cobros, Reportes y Contabilidad no tienen filtro por ciudad** (tampoco lo tenían por zona). No se agregó: los
+  pedidos de la ronda eran listas, Ventas del almacén y Por cobrar.
+- **Sin migración en el servidor:** estado y código postal van dentro del registro de la tienda, y las reglas del
+  vendedor revisan el vendedor y el tipo de cliente, no la ciudad ni la zona. Un vendedor puede registrar una tienda
+  sin zona a su nombre.
