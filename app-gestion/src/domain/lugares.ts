@@ -101,16 +101,18 @@ export function buscarEstados(texto: string): EstadoEEUU[] {
 
 // ---------- Ciudad ----------
 
-const SUFIJO_ESTADO = /,\s*([A-Za-z]{2})\.?\s*$/;
+// «Newark, NJ», y también «Spring, TX 77373»: así vienen muchas ciudades de locales viejos (con el código
+// postal pegado). El código postal, si viene, es de 5 dígitos (o ZIP+4, del que se toman los 5).
+const SUFIJO_ESTADO = /,\s*([A-Za-z]{2})\.?(?:\s+(\d{5})(?:-\d{4})?)?\s*$/;
 
 /** «Sugar Land, TX», «sugar land» y «Sugar Land» son la misma ciudad. */
 export function claveCiudad(city: string): string {
-  return normalize(city.replace(/,\s*[A-Za-z]{2}\.?\s*$/, '')).replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  return normalize(city.replace(SUFIJO_ESTADO, '')).replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /** La ciudad sin el estado del final («Sugar Land, TX» → «Sugar Land»); vacía si no hay. */
 export function soloCiudad(city: string): string {
-  return city.replace(/,\s*[A-Za-z]{2}\.?\s*$/, '').trim();
+  return city.replace(SUFIJO_ESTADO, '').trim();
 }
 
 /** El nombre para mostrar: sin el estado del final («Sugar Land, TX» → «Sugar Land»). */
@@ -118,12 +120,14 @@ export function nombreCiudad(city: string): string {
   return soloCiudad(city) || 'Sin ciudad';
 }
 
-/** Si la ciudad termina en el estado («Newark, NJ»), la ciudad y ese estado. */
-export function separarCiudad(city: string): { ciudad: string; estado?: string } {
+/** Si la ciudad termina en el estado («Newark, NJ», «Spring, TX 77373»), la ciudad, ese estado y el código postal. */
+export function separarCiudad(city: string): { ciudad: string; estado?: string; zip?: string } {
   const m = SUFIJO_ESTADO.exec(city);
   const code = m?.[1]?.toUpperCase();
-  if (m && esEstado(code)) return { ciudad: city.slice(0, m.index).trim(), estado: code };
-  return { ciudad: city.trim() };
+  if (!m || !esEstado(code)) return { ciudad: city.trim() };
+  const out: { ciudad: string; estado: string; zip?: string } = { ciudad: city.slice(0, m.index).trim(), estado: code };
+  if (m[2]) out.zip = m[2];
+  return out;
 }
 
 /** Palabras que van en minúscula si no son la primera («Lauderdale-by-the-Sea»). */
@@ -193,7 +197,9 @@ export function lugarDelLocal(s: ConLugar): string {
   const ciudad = ciudadDelLocal(s);
   const st = estadoDelLocal(s);
   if (!ciudad && !st) return '';
-  return [ciudad, [st, s.zip ?? ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  // El código postal guardado; si no hay, el que venga pegado a la ciudad («Spring, TX 77373»).
+  const zip = s.zip || (s.clase ? '' : separarCiudad(s.city).zip) || '';
+  return [ciudad, [st, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 
 /** «123 Calle 8, West Palm Beach, FL 33401». */

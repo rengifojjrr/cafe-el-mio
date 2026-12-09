@@ -14,6 +14,7 @@ import {
   buscarEstados,
   ciudadesDelEstado,
   claveLugar,
+  direccionDelLocal,
   direccionGuardada,
   enLugar,
   estadoDelLocal,
@@ -195,6 +196,34 @@ describe('el lugar de un local (lo guardado no cambia)', () => {
   });
 });
 
+describe('ciudades viejas con el código postal pegado («Spring, TX 77373»)', () => {
+  // Así vienen los locales de Houston cargados antes de la Ronda 9: sin estado ni código postal guardados.
+  it('se separan ciudad, estado y código postal; dos letras que no son un estado, no', () => {
+    expect(separarCiudad('Spring, TX 77373')).toEqual({ ciudad: 'Spring', estado: 'TX', zip: '77373' });
+    expect(separarCiudad('The Woodlands, TX 77380-1234')).toEqual({ ciudad: 'The Woodlands', estado: 'TX', zip: '77380' });
+    expect(separarCiudad('Houston, TX')).toEqual({ ciudad: 'Houston', estado: 'TX' });
+    expect(separarCiudad('Algo, ZZ 12345')).toEqual({ ciudad: 'Algo, ZZ 12345' });
+  });
+
+  it('la dirección no repite el estado («…, TX 77077», no «…, TX 77077, TX»), aunque falte el mercado', () => {
+    const viejo = { city: 'Houston, TX 77077', address: '1 Calle Prueba' };
+    expect(lugarDelLocal(viejo)).toBe('Houston, TX 77077');
+    expect(direccionDelLocal(viejo)).toBe('1 Calle Prueba, Houston, TX 77077');
+    expect(estadoDelLocal({ city: 'Houston, TX 77077' })).toBe('TX');
+    expect(lugarCorto(viejo)).toBe('Houston, TX');
+    // El código postal guardado manda sobre el que venga en el texto.
+    expect(lugarDelLocal({ city: 'Houston, TX 77077', zip: '77001' })).toBe('Houston, TX 77001');
+    // El contrato de un local viejo sale igual que antes.
+    expect(direccionGuardada(viejo)).toBe('1 Calle Prueba, Houston, TX 77077');
+  });
+
+  it('en los filtros, Houston con distintos códigos postales es una sola ciudad', () => {
+    const locales = [{ city: 'Houston, TX 77077' }, { city: 'Houston, TX 77090' }, { city: 'Spring, TX 77373' }, { city: 'Houston, TX' }];
+    expect(ciudadesDelEstado(locales, 'TX')).toEqual(['Houston', 'Spring']);
+    expect(locales.filter((s) => enLugar(s, { ciudad: claveLugar('TX', 'Houston') }))).toHaveLength(3);
+  });
+});
+
 describe('registrar y editar tiendas de otras ciudades y estados', () => {
   it('West Palm Beach, FL: ciudad nueva sin zona asignada; Administración elige el vendedor', async () => {
     const ctx = T(admin());
@@ -287,6 +316,17 @@ describe('registrar y editar tiendas de otras ciudades y estados', () => {
     // Y vuelve a como estaba.
     const s2 = await updateStore(T(admin()), hialeah.id, inputDe(s, { city: 'hialeah' }));
     expect(s2.city).toBe('Hialeah');
+  });
+  it('si en la ciudad se escribe «spring, tx 77373», se guardan la ciudad, el estado y el código postal', async () => {
+    const hialeah = (await repo.stores.all()).find((s) => !s.clase && s.city === 'Hialeah, FL' && s.zoneId)!;
+    const s = await updateStore(T(admin()), hialeah.id, inputDe(hialeah, { city: 'spring, tx 77373' }));
+    expect(s.city).toBe('Spring');
+    expect(s.state).toBe('TX');
+    expect(s.zip).toBe('77373');
+    expect(lugarDelLocal(s)).toBe('Spring, TX 77373');
+    // Un código postal escrito en su campo manda sobre el del texto.
+    const s2 = await updateStore(T(admin()), hialeah.id, inputDe(s, { city: 'Spring, TX 77373 ', zip: '77379' }));
+    expect(s2.zip).toBe('77379');
   });
 });
 

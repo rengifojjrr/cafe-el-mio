@@ -361,13 +361,15 @@ async function resolveLocation(ctx: Ctx, data: z.output<typeof storeSchema>): Pr
 async function resolverLugar(ctx: Ctx, data: z.output<typeof storeSchema>, prev?: Store): Promise<Pick<Store, 'city' | 'state' | 'zip'>> {
   const elegido = data.state || undefined;
   const sinTocar = prev !== undefined && data.city === prev.city.trim();
-  const { ciudad, estado: enTexto } = separarCiudad(data.city);
+  const { ciudad, estado: enTexto, zip: zipEnTexto } = separarCiudad(data.city);
   if (enTexto && elegido && enTexto !== elegido) {
     throw new ValidationError(`La ciudad dice ${enTexto} pero el estado elegido es ${etiquetaEstado(elegido)}: deja uno solo.`);
   }
   const state = elegido ?? (sinTocar ? prev.state : (enTexto ?? prev?.state));
-  const zip = data.zip === undefined ? prev?.zip : data.zip || undefined;
-  if (sinTocar) return { city: prev.city, state, zip };
+  const zipElegido = data.zip === undefined ? prev?.zip : data.zip || undefined;
+  if (sinTocar) return { city: prev.city, state, zip: zipElegido };
+  // «Spring, TX 77373» escrito en la ciudad: el código postal pasa a su campo si no se escribió otro.
+  const zip = zipElegido ?? zipEnTexto;
   const enEstado = state ?? estadoDelLocal({ city: data.city, marketId: data.marketId ?? prev?.marketId });
   const conocidas = ciudadesDelEstado((await ctx.repo.stores.all()).filter((s) => s.id !== prev?.id), enEstado);
   const city = normalizarCiudad(enTexto ? ciudad : data.city, conocidas);

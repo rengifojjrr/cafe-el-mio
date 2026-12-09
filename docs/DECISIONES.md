@@ -628,3 +628,11 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
 - **Sin migración en el servidor:** estado y código postal van dentro del registro de la tienda, y las reglas del
   vendedor revisan el vendedor y el tipo de cliente, no la ciudad ni la zona. Un vendedor puede registrar una tienda
   sin zona a su nombre.
+- **Arreglo (9 de diciembre de 2026): ciudades viejas con el código postal pegado.** Los locales de Houston se cargaron
+  antes de la Ronda 9 con la ciudad como «Spring, TX 77373» (sin estado ni código postal aparte). La Ronda 9 solo
+  reconocía «Ciudad, ST» al final, así que esas direcciones salían «…, Spring, TX 77373, TX» en la factura y su PDF, el
+  detalle del local, recorridos y lo que se manda a Google Maps, y el filtro de ciudad mostraba un «Houston» por cada
+  código postal. Ahora «Ciudad, ST 12345» (y ZIP+4) también se separa: sale «Spring, TX 77373», en listas «Spring, TX»,
+  y Houston es una sola ciudad en los filtros. **Lo guardado no se toca** (no hay migración; el contrato sigue usando la
+  dirección tal como se guardó). Si al editar se escribe «spring, tx 77373» en la ciudad, se guardan ciudad, estado y
+  código postal por separado; un código postal escrito en su campo manda.
