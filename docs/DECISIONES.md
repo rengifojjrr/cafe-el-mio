@@ -579,7 +579,7 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
   ventas rápidas y los pedidos entregados en firme que deben. En «Clientes», cada tarjeta dice lo que debe y lo vencido.
 - **Las otras pantallas usan el mismo día de pago** (Cobros, la cuenta del local, Contabilidad, Inicio del local y el
   buscador de códigos): una sola regla (`venceEl`, `isInvoiceOverdue`).
-- **Servidor (`tabaco_9_pagos_de_vendedor.sql`, sin aplicar):** un vendedor puede guardar un pago NUEVO de una venta
+- **Servidor (`tabaco_9_pagos_de_vendedor.sql`, aplicada el 9/12):** un vendedor puede guardar un pago NUEVO de una venta
   suya, a su nombre, por más de 0 y sin pasar de lo que se debe; no puede cambiar, borrar ni anular un pago, ni anotar
   pagos de la venta rápida, de liquidaciones o de otro vendedor. Puede guardar su factura cambiando solo lo pagado, y el
   servidor no le cree el número: al final de la tanda lo vuelve a sacar de los pagos que cuentan. La revisión de la

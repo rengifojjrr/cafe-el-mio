@@ -274,7 +274,7 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 
 ## Ronda 8: ventas pendientes de pago (4 de diciembre de 2026)
 
-- **La migración `tabaco_9_pagos_de_vendedor.sql` está lista pero SIN aplicar** (espera «aplica»). Hasta entonces,
+- **La migración `tabaco_9_pagos_de_vendedor.sql` se aplicó el 9 de diciembre de 2026.** Antes de eso,
   con el servidor, un vendedor **no ve** «Registrar pago» (la app le pregunta al servidor si ya lo acepta y, como no,
   no se lo ofrece). Administración registra pagos desde ya. La migración no toca datos: solo reglas.
 - **Pedido con «Pagado ahora» que recibe un vendedor (o que el dueño firma en el teléfono del vendedor):** el pago no
@@ -335,8 +335,7 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 
 ## Mapa compartido (9 de diciembre de 2026)
 
-- **La migración `tabaco_10_mapa_compartido.sql` está lista pero SIN aplicar** (espera «aplica»). Hasta entonces no sale
-  «Compartir mapa».
+- **La migración `tabaco_10_mapa_compartido.sql` se aplicó el 9 de diciembre de 2026**: ya sale «Compartir mapa».
 - **El link es la llave:** no pide contraseña. Quien lo tenga ve la lista de prospectos de ese mercado con su dirección
   (es información comercial). Mandarlo solo a quien deba verla, con el plazo más corto que sirva, y anularlo al
   terminar. Si se reenvía, el otro también lo ve (las vistas lo delatan, pero no dicen quién).
