@@ -33,6 +33,7 @@ const direccion = () => import('../features/direccion/DireccionPage');
 const red = () => import('../features/red/pages');
 const sales = () => import('../features/sales/pages');
 const acceso = () => import('../features/acceso/AccesoPage');
+const mapaCompartido = () => import('../features/mapa/MapaCompartidoPage');
 const web = () => import('../features/web/pages');
 const LineLayoutLazy = lazy(() => import('./LineLayout').then((m) => ({ default: m.LineLayout })));
 
@@ -67,6 +68,8 @@ const router = createHashRouter([
       { path: '/invitacion/:token', element: page(red, 'InvitationPage') },
       // Invitación al programa con el servidor: poner la contraseña y entrar.
       { path: '/acceso/:token', element: page(acceso, 'AccesoPage') },
+      // El mapa de los recorridos que Administración comparte: solo mirar, sin entrar al programa.
+      { path: '/mapa/:token', element: page(mapaCompartido, 'MapaCompartidoPage') },
       {
         path: '/:line',
         element: (

@@ -48,6 +48,18 @@ interface InvitacionFalsa {
   anulada: boolean;
 }
 
+interface EnlaceMapaFalso {
+  id: string;
+  token: string;
+  nombre: string;
+  mercado: string;
+  creado_en: string;
+  vence: number;
+  anulado_en: string | null;
+  vistas: number;
+  visto_en: string | null;
+}
+
 export interface PedidoFalso {
   method: string;
   url: string;
@@ -94,6 +106,10 @@ export class ServidorFalso {
   registros = new Map<string, Fila>();
   archivos = new Map<string, { tipo: string; bytes: Uint8Array }>();
   invitaciones: InvitacionFalsa[] = [];
+  /** Los enlaces del mapa compartido (migración tabaco_10). */
+  enlacesMapa: EnlaceMapaFalso[] = [];
+  /** Lo que contesta `tabaco_capacidades`; `null`: la función no existe (un servidor de antes). */
+  capacidades: Record<string, boolean> | null = null;
   /** Lo que contesta `tabaco_copias`: por defecto, una copia automática de hace 3 horas. */
   copias: { ultima: { hecha_en: string; motivo: string; registros: number } | null; guardadas: number; desde: string | null } = {
     ultima: { hecha_en: new Date(Date.now() - 3 * 3_600_000).toISOString(), motivo: 'diaria', registros: 0 },
@@ -223,7 +239,7 @@ export class ServidorFalso {
   }
 
   private rpc(fn: string, a: Record<string, unknown>, yo: UsuarioFalso | null): unknown {
-    const anon = ['tabaco_invitacion_ver', 'tabaco_invitacion_aceptar'];
+    const anon = ['tabaco_invitacion_ver', 'tabaco_invitacion_aceptar', 'tabaco_mapa_ver'];
     if (!yo && !anon.includes(fn)) throw new NoSePuede(`permission denied for function ${fn}`);
     switch (fn) {
       case 'tabaco_soy': {
@@ -263,12 +279,91 @@ export class ServidorFalso {
         if (i && !i.usada) i.anulada = true;
         return undefined;
       }
+      case 'tabaco_capacidades':
+        if (!this.capacidades) throw new NoSePuede(`No existe la función ${fn}`, 'PGRST202');
+        return this.capacidades;
+      case 'tabaco_mapa_crear':
+        return this.crearEnlaceMapa(yo, a);
+      case 'tabaco_mapa_enlaces': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración comparte el mapa.');
+        return this.enlacesMapa.map(({ token: _t, vence, ...e }) => ({ ...e, vence_en: new Date(vence).toISOString(), estado: this.estadoEnlace({ vence, anulado_en: e.anulado_en }) }));
+      }
+      case 'tabaco_mapa_anular': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración comparte el mapa.');
+        const e = this.enlacesMapa.find((x) => x.id === a.p_id);
+        if (e && !e.anulado_en) e.anulado_en = new Date().toISOString();
+        return undefined;
+      }
+      case 'tabaco_mapa_ver':
+        return this.verMapa(String(a.p_token ?? ''));
       default:
         throw new NoSePuede(`No existe la función ${fn}`, 'PGRST202');
     }
   }
 
   private buscar = (tabla: string, id: string): Fila | undefined => this.registros.get(`${tabla}/${id}`);
+
+  // ---------- El mapa compartido (como tabaco_10) ----------
+  private mercados(): { id: string; name: string; lat: number; lng: number }[] {
+    const ms = this.buscar('settings', 'settings')?.datos.markets;
+    return Array.isArray(ms) && ms.length ? (ms as { id: string; name: string; lat: number; lng: number }[]) : [{ id: 'miami', name: 'Miami', lat: 25.79, lng: -80.27 }];
+  }
+
+  private mercadoDe(propio: unknown, deZona: unknown): string {
+    const ms = this.mercados();
+    return (ms.find((m) => m.id === propio) ?? ms.find((m) => m.id === deZona) ?? ms[0]!).id;
+  }
+
+  private estadoEnlace(e: { vence: number; anulado_en: string | null }): 'vigente' | 'vencido' | 'anulado' {
+    return e.anulado_en ? 'anulado' : e.vence <= Date.now() ? 'vencido' : 'vigente';
+  }
+
+  private crearEnlaceMapa(yo: UsuarioFalso | null, a: Record<string, unknown>) {
+    if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración comparte el mapa.');
+    const nombre = String(a.p_nombre ?? '').trim();
+    const dias = Number(a.p_dias ?? 30);
+    if (!nombre || nombre.length > 80) throw new NoSePuede('Escribe para quién es el enlace (hasta 80 letras).', '22023');
+    if (!this.mercados().some((m) => m.id === a.p_mercado)) throw new NoSePuede('Ese mercado no existe.', '22023');
+    if (!Number.isInteger(dias) || dias < 1 || dias > 365) throw new NoSePuede('El enlace vale entre 1 y 365 días.', '22023');
+    const e: EnlaceMapaFalso = {
+      id: nuevoId('map'),
+      token: Array.from({ length: 48 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+      nombre,
+      mercado: String(a.p_mercado),
+      creado_en: new Date().toISOString(),
+      vence: Date.now() + dias * 86_400_000,
+      anulado_en: null,
+      vistas: 0,
+      visto_en: null,
+    };
+    this.enlacesMapa.push(e);
+    return { id: e.id, token: e.token, vence_en: new Date(e.vence).toISOString() };
+  }
+
+  private verMapa(token: string) {
+    const e = this.enlacesMapa.find((x) => x.token === token);
+    if (!e) return { estado: 'no_existe' };
+    const estado = this.estadoEnlace(e);
+    if (estado !== 'vigente') return { estado };
+    const vivos = [...this.registros.values()].filter((f) => !f.borrado);
+    const zonas = vivos.filter((f) => f.tabla === 'zones' && this.mercadoDe(f.datos.marketId, null) === e.mercado).map((f) => ({ id: f.id, name: f.datos.name }));
+    const locales = vivos
+      .filter((f) => {
+        const d = f.datos;
+        if (f.tabla !== 'stores' || d.status !== 'prospecto' || d.clase || typeof d.lat !== 'number' || typeof d.lng !== 'number') return false;
+        const visitas = (d.prospectVisits as { result: string }[] | undefined) ?? [];
+        if ((visitas.at(-1)?.result ?? 'sin_encargado') !== 'sin_encargado') return false;
+        return this.mercadoDe(d.marketId, this.buscar('zones', String(d.zoneId ?? ''))?.datos.marketId) === e.mercado;
+      })
+      .map((f) => {
+        const d = f.datos;
+        const fuera = (v: unknown) => (v === undefined || v === null ? undefined : v);
+        return JSON.parse(JSON.stringify({ id: f.id, name: d.name, type: d.type, address: d.address, city: d.city, state: fuera(d.state), zip: fuera(d.zip), lat: d.lat, lng: d.lng, zoneId: d.zoneId })) as Record<string, unknown>;
+      });
+    e.vistas++;
+    e.visto_en = new Date().toISOString();
+    return { estado: 'vigente', mercado: this.mercados().find((m) => m.id === e.mercado), vence_en: new Date(e.vence).toISOString(), generado_en: new Date().toISOString(), zonas, locales };
+  }
 
   /** El vendedor de la app de quien llama (o error si su cuenta no está ligada a uno). */
   private vendedor(yo: UsuarioFalso): string {

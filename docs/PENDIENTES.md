@@ -332,3 +332,14 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 - **Para comprobar en el teléfono (no se pudo desde el contenedor):** el buscador de direcciones (OpenStreetMap) con
   «West Palm Beach» y «Newark, NJ» devuelve el estado y el código postal. En las pruebas se puso el punto tocando el
   mapa porque el contenedor no llega al buscador.
+
+## Mapa compartido (9 de diciembre de 2026)
+
+- **La migración `tabaco_10_mapa_compartido.sql` está lista pero SIN aplicar** (espera «aplica»). Hasta entonces no sale
+  «Compartir mapa».
+- **El link es la llave:** no pide contraseña. Quien lo tenga ve la lista de prospectos de ese mercado con su dirección
+  (es información comercial). Mandarlo solo a quien deba verla, con el plazo más corto que sirva, y anularlo al
+  terminar. Si se reenvía, el otro también lo ve (las vistas lo delatan, pero no dicen quién).
+- **Direcciones de prospectos por confirmar en la visita:** varios locales cargados desde el mapa no traen el número de
+  la calle. Algunos se completaron con listados públicos (sus notas lo dicen); muchos no aparecen en internet y pueden
+  haber cerrado o cambiado de nombre. Al visitarlos, «Estaba cerrado o ya no existe» los saca del recorrido y del mapa.

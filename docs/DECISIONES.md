@@ -636,3 +636,21 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
   y Houston es una sola ciudad en los filtros. **Lo guardado no se toca** (no hay migración; el contrato sigue usando la
   dirección tal como se guardó). Si al editar se escribe «spring, tx 77373» en la ciudad, se guardan ciudad, estado y
   código postal por separado; un código postal escrito en su campo manda.
+
+## Mapa compartido (9 de diciembre de 2026)
+
+- **Un link de la app, no un archivo ni una página aparte.** Una página suelta no carga el mapa con calles y queda
+  vieja el mismo día; un PDF o una imagen no se pueden retirar. El link muestra lo de hoy, vence, se anula y cuenta
+  cuántas veces se abrió.
+- **Qué ve quien lo abre lo decide el servidor**, no la página: nombre, tipo, dirección, punto y zona de los locales
+  por visitar (prospecto, no persona ni mostrador, con punto en el mapa, sin visita o con «no estaba el encargado»).
+  Aunque alguien cambie la página, no puede pedir más.
+- **El código:** 24 bytes al azar (48 letras), guardado como huella (como las invitaciones) y mostrado una sola vez. Va
+  después del `#` del link, que el navegador no manda al servidor de la página ni a Google Maps al tocar un enlace.
+- **Vale 30 días si no se elige otra cosa**, como mucho un año; anular es inmediato. Cada vez que se abre (también al
+  recargar) suma una vista: es una pista de si lo están usando, no una auditoría.
+- **El orden es el de Recorridos desde el centro del mercado** (quien lo abre no está en la app para usar «desde donde
+  estoy»). Las zonas, primero las de más paradas.
+- **El mercado de un local:** el suyo si lo tiene; si no, el de su zona; si no, el primero (como en el resto de la
+  app). Solo salen las zonas de ese mercado; un local cuya zona es de otro mercado sale en «Sin zona».
+- **Solo Administración** crea, ve y anula links, y solo con el servidor (sin servidor no hay a dónde apuntar el link).

@@ -1,6 +1,6 @@
 // Recorridos: los prospectos de cada zona en orden para visitarlos. En cada parada se deja la
 // información y se anota la del local (encargado, teléfono, correo, horario, permiso) y qué dijo.
-import { CheckCircle2, ClipboardPen, LocateFixed, MapPinned, Navigation, Phone, Plus, Route, Store as StoreIcon } from 'lucide-react';
+import { CheckCircle2, ClipboardPen, LocateFixed, MapPinned, Navigation, Phone, Plus, Route, Share2, Store as StoreIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
@@ -9,11 +9,14 @@ import { DATO_PROSPECTO_LABEL, PROSPECT_RESULT_LABEL } from '../../domain/recorr
 import type { Point } from '../../domain/routes';
 import { direccionDelLocal } from '../../domain/lugares';
 import { fmtAgo } from '../../lib/time';
+import { conServidor } from '../../services/puerta';
 import { recorridos, type ParadaRecorrido, type Recorrido } from '../../services/recorridos';
+import { useMapaCompartido } from '../../servidor/capacidades';
 import { Button, Card, EmptyState, ErrorBox, LinkButton, Loading, PageHeader, Pill, Tabs } from '../../ui/kit';
 import { MapView, type MapMarker } from '../../ui/map';
 import { askLocation } from '../../ui/signature';
 import { useToast } from '../../ui/toast';
+import { CompartirMapaSheet } from './compartir-mapa';
 import { RESULT_TONE, VisitaProspectoSheet } from './visita-prospecto';
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, '')}`;
@@ -34,6 +37,13 @@ export function RecorridosPage() {
   const lista = all.filter((r) => !market || r.marketId === market.id);
   const actual = lista.find((r) => r.zoneId === zoneId) ?? lista[0];
   const puedeAnotar = !actor.readOnly && (actor.role === 'admin' || actor.role === 'seller');
+  // Compartir el mapa con alguien de afuera: solo Administración, con el servidor que ya lo sabe hacer.
+  const puedeCompartir = useMapaCompartido(!actor.readOnly && actor.role === 'admin' && conServidor());
+  const [compartiendo, setCompartiendo] = useState(false);
+  const mercadosParaCompartir = useMemo(() => {
+    const ms = (data.data?.markets ?? []).map((m) => ({ id: m.id, name: m.name }));
+    return market ? [...ms.filter((m) => m.id === market.id), ...ms.filter((m) => m.id !== market.id)] : ms;
+  }, [data.data?.markets, market]);
 
   // Si cambia el mercado y la zona elegida no es de ahí, vuelve a la primera.
   useEffect(() => {
@@ -74,6 +84,11 @@ export function RecorridosPage() {
                 Agregar prospecto
               </LinkButton>
             ) : null}
+            {puedeCompartir ? (
+              <Button icon={Share2} onClick={() => setCompartiendo(true)}>
+                Compartir mapa
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -111,6 +126,7 @@ export function RecorridosPage() {
         </>
       )}
       {visita ? <VisitaProspectoSheet key={visita.id} store={visita} open onClose={() => setVisita(null)} /> : null}
+      {puedeCompartir && compartiendo ? <CompartirMapaSheet open onClose={() => setCompartiendo(false)} mercados={mercadosParaCompartir} /> : null}
     </>
   );
 }

@@ -180,8 +180,15 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
 4. Lo demás de la fase 2 que quedó afuera está en `docs/PENDIENTES.md` («Vendedores con cuenta»).
 5. **Aplicar `tabaco_9_pagos_de_vendedor.sql`** (ronda 8, espera «aplica»): un vendedor anota pagos de sus ventas y el
    servidor saca lo pagado de los pagos. No toca datos. Hasta entonces la app no le ofrece «Registrar pago» al vendedor.
+6. **Aplicar `tabaco_10_mapa_compartido.sql`** (9/12, espera «aplica»): links de solo lectura con el mapa de los
+   recorridos. Crea la tabla `tabaco.enlaces_mapa` y cuatro funciones; no toca datos. Hasta entonces no sale «Compartir
+   mapa».
 
 ## Riesgos que conviene tener presentes
+
+- **El mapa compartido no pide contraseña** (`tabaco_mapa_ver` responde a `anon`): el código del link es la llave. Con
+  él se ve nombre, tipo, dirección, punto y zona de los locales por visitar de un mercado, nada más. Vence (30 días si
+  no se elige otra cosa) y se anula desde la app.
 
 - **La dirección del servidor y su llave pública van dentro de la app publicada.** Es así en toda app web con
   Supabase y no abre nada por sí sola: lo que protege los datos son las cuentas y las funciones `tabaco_*`.
@@ -230,6 +237,13 @@ pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue ha
   el anotado a nombre de otro, cambiar o anular un pago, borrarlo, el de una venta anulada y cambiar el total; pagar lo
   que falta la deja «pagada» con su día; un pago anulado por Administración deja de contar y no se borra; una factura
   nueva que llega pagada se sigue rechazando. La migración entra limpia también si se corre dos veces.
+- **Mapa compartido, en el Postgres local** (`tabaco_10_mapa_compartido.sql`, 27 comprobaciones, sin aplicar en el
+  servidor de verdad): el servidor dice que lo sabe hacer; Administración crea un link (el nombre recortado, un código
+  de 48 letras) y se guarda la huella, nunca el código; se rechazan un mercado que no existe, 400 días y un nombre
+  vacío; un vendedor no crea, no lista ni anula; sin sesión, `ver` devuelve solo los locales por visitar de ese mercado
+  con solo nombre, tipo, dirección, punto y zona, y solo las zonas de ese mercado; un código inventado no abre; sin
+  sesión no se listan ni se crean links ni se lee la tabla; las vistas se cuentan; la lista no trae el código; un link
+  anulado o vencido ya no abre.
 - **En el servidor de verdad** (con usuarios simulados y todo deshecho al final): alguien con sesión de otra app no ve ni
   escribe nada y no puede leer las tablas directo; sin sesión, solo responden «ver» y «aceptar» una invitación; el
   vendedor queda afuera en la fase 1; Administración guarda y lee; Dirección solo lee, no invita ni sube; la auditoría

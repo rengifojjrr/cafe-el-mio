@@ -23,7 +23,7 @@ export function RootLayout() {
   // Las entradas sin estado (carga inicial, recargar, dirección escrita) se recuerdan por su ruta.
   useScrollMemory(loc.key === 'default' ? `ruta:${loc.pathname}${loc.search}` : loc.key, loc.pathname, navType);
 
-  const onHome = loc.pathname === '/' || loc.pathname.startsWith('/acceso/');
+  const onHome = loc.pathname === '/' || loc.pathname.startsWith('/acceso/') || loc.pathname.startsWith('/mapa/');
   const printing = loc.pathname.endsWith('/imprimir');
   // Con el servidor cada quien entra con su cuenta: no hay «Cambiar de rol» (solo en las pruebas).
   const switcher = !conServidor();

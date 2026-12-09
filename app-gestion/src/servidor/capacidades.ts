@@ -8,9 +8,11 @@ import { conectado } from './sincronizar';
 export interface Capacidades {
   /** Un vendedor anota el pago de sus ventas (migración tabaco_9). */
   pagosDeVendedor: boolean;
+  /** Enlaces de solo lectura con el mapa de los recorridos (migración tabaco_10). */
+  mapaCompartido: boolean;
 }
 
-const NINGUNA: Capacidades = { pagosDeVendedor: false };
+const NINGUNA: Capacidades = { pagosDeVendedor: false, mapaCompartido: false };
 
 let cache: Promise<Capacidades> | null = null;
 // Otra cuenta, otra respuesta.
@@ -49,6 +51,25 @@ export function usePagosDeVendedor(activo: boolean): boolean | null {
     let vivo = true;
     void capacidades().then((c) => {
       if (vivo) setOk(c.pagosDeVendedor);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [activo]);
+  return ok;
+}
+
+/** ¿El servidor ya hace enlaces del mapa para compartir? Sin servidor, no (el enlace vive allá). */
+export function useMapaCompartido(activo: boolean): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (!activo || !conectado()) {
+      setOk(false);
+      return;
+    }
+    let vivo = true;
+    void capacidades().then((c) => {
+      if (vivo) setOk(c.mapaCompartido);
     });
     return () => {
       vivo = false;
