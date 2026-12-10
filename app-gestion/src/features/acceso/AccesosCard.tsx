@@ -1,5 +1,5 @@
 // Administración (con el servidor): quién entra con contraseña, las invitaciones abiertas, invitar a
-// alguien (Administración, Dirección o un vendedor) y quitar o devolver el acceso.
+// alguien (Administración, Dirección, un vendedor o la fábrica) y quitar o devolver el acceso.
 import { Ban, Copy, KeyRound, MessageCircle, RotateCcw, UserPlus, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAsync } from '../../app/hooks';
@@ -8,12 +8,14 @@ import { whatsappUrl } from '../../domain/invitation';
 import { fmtDate, fmtDateTime } from '../../lib/time';
 import { type CuentaConAcceso, anularInvitacion, cambiarAcceso, invitar, listarAccesos } from '../../services/acceso-admin';
 import { listUsers } from '../../services/admin';
+import { useCuentaFabrica } from '../../servidor/capacidades';
 import { conServidor } from '../../services/puerta';
 import { Button, ErrorBox, Loading, Pill, Section, SelectInput, Sheet, TextInput } from '../../ui/kit';
 import { errorText, useAction, useToast } from '../../ui/toast';
 import { useSesionServidor } from './hooks';
 
-const ROL: Record<string, string> = { admin: 'Administración', direccion: 'Dirección', seller: 'Vendedor', store: 'Local' };
+const ROL: Record<string, string> = { admin: 'Administración', direccion: 'Dirección', seller: 'Vendedor', store: 'Local', fabrica: 'Fábrica' };
+type RolInvitado = 'admin' | 'direccion' | 'seller' | 'fabrica';
 
 export function AccesosCard() {
   const { actor } = useLine();
@@ -48,7 +50,7 @@ export function AccesosCard() {
       }
     >
       <p className="mb-3 text-muted">
-        Quién entra al servidor del programa con su correo y su contraseña. Por ahora entran Administración y Dirección; vendedores y locales, en la próxima etapa.
+        Quién entra al servidor del programa con su correo y su contraseña: Administración, Dirección, los vendedores (cada uno con lo suyo) y la fábrica (solo sus listas de empaque).
       </p>
       {datos.error ? <ErrorBox error={datos.error} /> : null}
       {datos.loading && !d ? <Loading rows={2} /> : null}
@@ -61,7 +63,8 @@ export function AccesosCard() {
                   {c.nombre || c.correo} {c.yo ? <span className="text-sm font-normal text-muted">(tú)</span> : null}
                 </span>
                 <span className="block truncate text-sm text-muted">
-                  {ROL[c.rol]} · {c.correo}
+                  {ROL[c.rol]}
+                  {c.rol === 'fabrica' && c.usuario_app ? ` de ${c.usuario_app}` : ''} · {c.correo}
                   {c.ultima_entrada ? ` · entró el ${fmtDateTime(c.ultima_entrada)}` : ''}
                 </span>
               </span>
@@ -117,8 +120,15 @@ function InvitarSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const { push } = useToast();
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
-  const [rol, setRol] = useState<'admin' | 'direccion' | 'seller'>('direccion');
+  const [rol, setRol] = useState<RolInvitado>('direccion');
   const [vendedorId, setVendedorId] = useState('');
+  const [proveedor, setProveedor] = useState('');
+  const conFabrica = useCuentaFabrica(open);
+  // Los proveedores de las importaciones: la cuenta de la fábrica puede quedar atada a uno.
+  const proveedores = useAsync(
+    async () => (open && rol === 'fabrica' ? [...new Set((await ctx.repo.arrivals.all()).filter((a) => a.kind === 'import').map((a) => a.supplier.trim()).filter(Boolean))].sort() : []),
+    [ctx, open, rol],
+  );
   // Los vendedores dados de alta en Usuarios: la invitación queda ligada a uno de ellos.
   const vendedores = useAsync(() => (open ? listUsers(ctx) : Promise.resolve([])), [ctx, open]);
   const activos = (vendedores.data ?? []).filter((u) => u.role === 'seller' && u.active);
@@ -145,7 +155,7 @@ function InvitarSheet({ open, onClose }: { open: boolean; onClose: () => void })
     setError(null);
     setBusy(true);
     try {
-      const r = await invitar(ctx, { nombre, correo, rol, dias, vendedorId: rol === 'seller' ? vendedorId : undefined });
+      const r = await invitar(ctx, { nombre, correo, rol, dias, vendedorId: rol === 'seller' ? vendedorId : undefined, proveedor: rol === 'fabrica' ? proveedor : undefined });
       setHecho({ ...r, nombre });
       setNombre('');
       setCorreo('');
@@ -203,13 +213,23 @@ function InvitarSheet({ open, onClose }: { open: boolean; onClose: () => void })
           <SelectInput
             label="Entra como"
             value={rol}
-            onChange={(e) => setRol(e.target.value as 'admin' | 'direccion' | 'seller')}
+            onChange={(e) => setRol(e.target.value as RolInvitado)}
             options={[
               { value: 'direccion', label: 'Dirección (solo mira las cifras)' },
               { value: 'admin', label: 'Administración (carga y cambia todo)' },
               { value: 'seller', label: 'Vendedor (ve solo lo suyo, sin costos)' },
+              ...(conFabrica ? [{ value: 'fabrica', label: 'Fábrica (solo llena las listas de empaque)' }] : []),
             ]}
           />
+          {rol === 'fabrica' ? (
+            <SelectInput
+              label="¿De qué proveedor?"
+              value={proveedor}
+              onChange={(e) => setProveedor(e.target.value)}
+              options={[{ value: '', label: 'De todos los proveedores' }, ...(proveedores.data ?? []).map((p) => ({ value: p, label: p }))]}
+              hint="Ve solo las importaciones abiertas de ese proveedor (código, estado y fecha estimada) y escribe su lista de empaque. Nada de precios, productos, clientes ni del resto del programa."
+            />
+          ) : null}
           {rol === 'seller' ? (
             <SelectInput
               label="¿Qué vendedor?"

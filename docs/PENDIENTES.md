@@ -355,3 +355,15 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
   blanco, medidas escritas distinto, capas mezcladas). Elegirlos una vez en «Productos»; si un nombre de la fábrica
   se repite siempre, conviene que el producto del catálogo lo lleve en su nombre o atributos.
 
+## Ronda 12 · La cuenta de la fábrica (10 de diciembre de 2026)
+
+- **La migración `tabaco_12_cuenta_de_la_fabrica.sql` se aplicó el 10 de diciembre de 2026**: en Usuarios → Invitar
+  ya sale «Fábrica (solo llena las listas de empaque)». Para dar de alta a la gente de Nicaragua: Invitar → «Entra
+  como: Fábrica» → «¿De qué proveedor?» (el nombre tal como está en el campo Proveedor de las importaciones) → nombre y
+  correo → mandar el link. Pone su contraseña y entra a «Envíos a Miami».
+- **El proveedor tiene que estar escrito igual** en la importación y en la cuenta (mayúsculas y espacios dan igual).
+  Si una importación nueva se carga con otro nombre de proveedor, esa fábrica no la ve. Si se elige «De todos los
+  proveedores», la cuenta ve todas las importaciones abiertas (solo el código, el estado y la fecha estimada).
+- **Una contraseña olvidada** se arregla como con los demás: invitarla otra vez con el mismo correo.
+- **El enlace de la Ronda 11 sigue** para quien no quiera cuenta (un envío suelto, alguien de paso).
+

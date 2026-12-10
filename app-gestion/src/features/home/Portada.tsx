@@ -165,7 +165,7 @@ export function Portada() {
             ) : sesion ? (
               <>
                 <Button variant="primary" big icon={sesion.cuenta?.rol === 'direccion' ? Crown : LogIn} onClick={() => void seguirAdentro()}>
-                  {sesion.cuenta?.rol === 'direccion' ? 'Ver las cifras' : 'Seguir'}
+                  {sesion.cuenta?.rol === 'direccion' ? 'Ver las cifras' : sesion.cuenta?.rol === 'fabrica' ? 'Ver mis envíos' : 'Seguir'}
                 </Button>
                 <Button big variant="ghost" icon={LogOut} onClick={() => void salir()}>
                   Cerrar sesión

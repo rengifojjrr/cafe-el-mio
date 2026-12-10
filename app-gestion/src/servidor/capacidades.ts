@@ -12,9 +12,11 @@ export interface Capacidades {
   mapaCompartido: boolean;
   /** Enlace para que la fábrica llene la lista de empaque (migración tabaco_11). */
   envioFabrica: boolean;
+  /** La fábrica entra con su cuenta (migración tabaco_12). */
+  cuentaFabrica: boolean;
 }
 
-const NINGUNA: Capacidades = { pagosDeVendedor: false, mapaCompartido: false, envioFabrica: false };
+const NINGUNA: Capacidades = { pagosDeVendedor: false, mapaCompartido: false, envioFabrica: false, cuentaFabrica: false };
 
 let cache: Promise<Capacidades> | null = null;
 // Otra cuenta, otra respuesta.
@@ -91,6 +93,25 @@ export function useEnvioFabrica(activo: boolean): boolean {
     let vivo = true;
     void capacidades().then((c) => {
       if (vivo) setOk(c.envioFabrica);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [activo]);
+  return ok;
+}
+
+/** ¿El servidor ya acepta cuentas de la fábrica? Sin servidor, no. */
+export function useCuentaFabrica(activo: boolean): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (!activo || !conectado()) {
+      setOk(false);
+      return;
+    }
+    let vivo = true;
+    void capacidades().then((c) => {
+      if (vivo) setOk(c.cuentaFabrica);
     });
     return () => {
       vivo = false;

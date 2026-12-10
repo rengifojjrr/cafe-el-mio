@@ -8,7 +8,7 @@
 import { SERVIDOR } from './config';
 
 export interface Cuenta {
-  rol: 'admin' | 'seller' | 'store' | 'direccion';
+  rol: 'admin' | 'seller' | 'store' | 'direccion' | 'fabrica';
   usuario_app: string | null;
   tienda: string | null;
   nombre: string;

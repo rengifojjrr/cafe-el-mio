@@ -1,6 +1,6 @@
-// El enlace de la fábrica (migración tabaco_11). Administración crea, desde una importación, un enlace
-// para quien empaca en la fábrica; esa persona llena la lista de empaque sin entrar al programa y Miami
-// la carga en la importación (reconociendo cada producto, como con el Excel).
+// La lista de empaque que llena la fábrica. Dos caminos: el enlace (migración tabaco_11), que Administración
+// crea desde una importación, o la cuenta de la fábrica con correo y contraseña (migración tabaco_12), que ve
+// las importaciones abiertas. Miami la carga en la importación (reconociendo cada producto, como con el Excel).
 import { revisarFilaFabrica, limpiarFila, type FilaFabrica } from '../domain/envio-fabrica';
 import { PUBLIC_URL } from '../lib/assets';
 import { rpc } from '../servidor/cliente';
@@ -27,6 +27,8 @@ export interface ResumenListaFabrica {
   lista_en: string | null;
   usada_en: string | null;
   fecha_envio: string | null;
+  /** Quién la llenó: la cuenta de la fábrica o el nombre del enlace (migración tabaco_12). */
+  por?: string | null;
 }
 
 export interface ListaFabrica {
@@ -36,6 +38,7 @@ export interface ListaFabrica {
   lista_en: string | null;
   guardada_en: string;
   usada_en?: string | null;
+  por?: string | null;
 }
 
 /** Lo que ve la fábrica al abrir su enlace. */
@@ -86,27 +89,65 @@ export async function marcarListaUsada(llegada: string): Promise<void> {
 /** Se avisa cuando una lista de la fábrica se carga (la tarjeta vuelve a preguntar). */
 export const LISTA_USADA = 'tabaco-lista-fabrica-usada';
 
-// ---------- La fábrica (sin cuenta) ----------
+// ---------- La fábrica por su enlace (sin cuenta) ----------
 
 export function verEnvio(token: string): Promise<EnvioDelServidor> {
   return rpc<EnvioDelServidor>('tabaco_envio_ver', { p_token: token }, { anonimo: true });
 }
 
-export async function guardarEnvio(
-  token: string,
-  input: { filas: FilaFabrica[]; fechaEnvio?: string; nota?: string; lista: boolean },
-): Promise<{ bultos: number; mazos: number; tabacos: number; guardada_en: string; lista_en: string | null }> {
+/** Lo que se guarda: revisado aquí antes de mandarlo (el servidor lo vuelve a revisar). */
+export interface EnvioAGuardar {
+  filas: FilaFabrica[];
+  fechaEnvio?: string;
+  nota?: string;
+  lista: boolean;
+}
+export type EnvioGuardado = { bultos: number; mazos: number; tabacos: number; guardada_en: string; lista_en: string | null };
+
+function argsDeGuardar(input: EnvioAGuardar) {
   const filas = input.filas.map(limpiarFila);
   for (const [i, f] of filas.entries()) {
     const e = revisarFilaFabrica(f, i + 1);
     if (e) throw new Error(e);
   }
   if (input.lista && filas.length === 0) throw new Error('Escribe al menos un bulto antes de avisar que está lista.');
-  return rpc('tabaco_envio_guardar', {
-    p_token: token,
-    p_filas: filas,
-    p_fecha_envio: input.fechaEnvio || null,
-    p_nota: input.nota?.trim() || null,
-    p_lista: input.lista,
-  }, { anonimo: true });
+  return { p_filas: filas, p_fecha_envio: input.fechaEnvio || null, p_nota: input.nota?.trim() || null, p_lista: input.lista };
+}
+
+export async function guardarEnvio(token: string, input: EnvioAGuardar): Promise<EnvioGuardado> {
+  return rpc('tabaco_envio_guardar', { p_token: token, ...argsDeGuardar(input) }, { anonimo: true });
+}
+
+// ---------- La fábrica con su cuenta ----------
+
+export type EstadoImportacion = 'produccion' | 'transito' | 'aduana';
+
+/** Un envío que la fábrica puede llenar. */
+export interface EnvioDeLaFabrica {
+  llegada: string;
+  codigo: string;
+  estado: EstadoImportacion;
+  eta: string | null;
+  lista: { filas: number; bultos: number; mazos: number; tabacos: number; guardada_en: string; lista_en: string | null } | null;
+}
+
+/** Lo que ve la cuenta de la fábrica de un envío. */
+export interface MiEnvio {
+  estado: 'vigente' | 'no_existe';
+  codigo?: string;
+  abierta?: boolean;
+  eta?: string | null;
+  lista?: ListaFabrica | null;
+}
+
+export async function misEnvios(): Promise<EnvioDeLaFabrica[]> {
+  return (await rpc<EnvioDeLaFabrica[] | null>('tabaco_fabrica_envios')) ?? [];
+}
+
+export function verMiEnvio(llegada: string): Promise<MiEnvio> {
+  return rpc<MiEnvio>('tabaco_fabrica_ver', { p_llegada: llegada });
+}
+
+export async function guardarMiEnvio(llegada: string, input: EnvioAGuardar): Promise<EnvioGuardado> {
+  return rpc('tabaco_fabrica_guardar', { p_llegada: llegada, ...argsDeGuardar(input) });
 }

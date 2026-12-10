@@ -680,3 +680,21 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
 - **Lo escrito se guarda en el teléfono de la fábrica** hasta que toca «Guardar», para no perderlo si se va la señal.
   Al volver a abrir el link, sigue lo último (lo del teléfono si es más nuevo que lo guardado).
 
+## Ronda 12 · La cuenta de la fábrica (10 de diciembre de 2026)
+
+- **La fábrica también entra con cuenta** (pedido de Juan: «un usuario con contraseña y todo para la gente de
+  Nicaragua»). Cambia lo decidido en la Ronda 11: el enlace sigue, pero lo normal es la cuenta, que sirve para todos
+  los envíos sin mandar un link por cada uno.
+- **Un rol nuevo, «fabrica», que no baja nada del programa.** `tabaco_traer` y `tabaco_aplicar` ya solo dejaban pasar
+  a Administración, Dirección y vendedores, y el depósito de archivos a Administración y vendedores: la fábrica no
+  llega a ninguno. Tiene tres funciones propias (sus envíos, ver uno, guardar su lista) y escribe en la misma tabla
+  que el enlace, así que Miami la carga igual y ve quién la llenó.
+- **Atada a un proveedor**, para que una fábrica no vea los envíos de otra (ni su nombre). Se guarda en la columna
+  `usuario_app` de la cuenta, que en los otros roles es el usuario de la app; así no hubo que tocar las funciones de
+  aceptar la invitación, que crean el usuario en `auth.users`.
+- **Ve lo justo para saber cuál envío es**: el código, el estado (en producción, en tránsito, en aduana) y la fecha
+  estimada. Nada de productos, cantidades pedidas, costos, clientes ni proveedor.
+- **En el teléfono de la fábrica no queda nada del programa**: al entrar no se conecta la sincronización; si el
+  teléfono tenía datos de otra cuenta se borran antes (o no deja entrar si había cambios sin subir), y si abre una
+  pantalla de las líneas vuelve a sus envíos.
+

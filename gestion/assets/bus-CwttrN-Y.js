@@ -1,0 +1,1 @@
+var e={tabaco:0,cafe:0,core:0},t=new Set;function n(n){e[n]+=1;for(let e of t)e()}function r(){e.tabaco+=1,e.cafe+=1,e.core+=1;for(let e of t)e()}function i(e){return t.add(e),()=>t.delete(e)}function a(){return`${e.tabaco}.${e.cafe}.${e.core}`}export{a as i,n,i as r,r as t};

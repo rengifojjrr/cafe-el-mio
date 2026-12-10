@@ -182,6 +182,9 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
    compartido), junto con una corrección de datos de 10 locales (dejó 10 líneas en la auditoría, «Corrección de datos»).
 6. ~~Aplicar `tabaco_11`~~: **aplicada el 10 de diciembre de 2026** (el enlace de la fábrica, Ronda 11); se comprobó
    después que solo `tabaco_envio_ver` y `tabaco_envio_guardar` responden sin sesión y que las tablas nuevas no se leen.
+7. ~~Aplicar `tabaco_12`~~: **aplicada el 10 de diciembre de 2026** (la cuenta de la fábrica, Ronda 12); se comprobó
+   después que las reglas de rol aceptan «fabrica», que las funciones internas no las llama nadie desde fuera, que
+   `tabaco_fabrica_*` piden sesión y que no cambió ninguna cuenta ni lista.
 
 ## Riesgos que conviene tener presentes
 
@@ -258,6 +261,15 @@ pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue ha
   el texto; se rechazan cero mazos, mazos con decimales, una fila sin bulto, una columna que no conoce (costo) y avisar
   sin bultos; marcarla lista; sin sesión no se lee la tabla; la importación no cambia; Administración ve el resumen, la
   lista entera y la marca cargada; al confirmar bultos ya no se guarda; anulado y vencido no abren ni guardan.
+- **La cuenta de la fábrica, en Postgres** (`tabaco_12_cuenta_de_la_fabrica.sql`, 36 comprobaciones; corridas el
+  10/12 en PGlite con todas las migraciones y las pruebas 5, 8, 9, 10 y 11 también en verde): el servidor dice que la
+  acepta; Administración invita a la fábrica atada a un proveedor (y se rechazan un proveedor de más de 120 letras y
+  un rol que no existe); al aceptar, la cuenta queda con su proveedor; con su cuenta ve solo la importación abierta de
+  su proveedor (ni el café, ni la recibida, ni la de otro proveedor) y nada de costos, productos ni proveedores;
+  guarda a medias y la marca lista; no guarda en la de otro proveedor ni con columnas que no conoce; no baja ni sube
+  nada del programa, no usa lo de Administración, no ve las cuentas ni lee la tabla; sin proveedor ve todas las
+  abiertas; un vendedor no entra a lo de la fábrica; Administración ve quién la llenó; el enlace sigue guardando y
+  entonces la firma el enlace; al confirmar ya no la cambia; una cuenta apagada no entra.
 - **En el servidor de verdad** (con usuarios simulados y todo deshecho al final): alguien con sesión de otra app no ve ni
   escribe nada y no puede leer las tablas directo; sin sesión, solo responden «ver» y «aceptar» una invitación; el
   vendedor queda afuera en la fase 1; Administración guarda y lee; Dirección solo lee, no invita ni sube; la auditoría

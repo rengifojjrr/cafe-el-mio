@@ -72,6 +72,7 @@ export function FabricaCard({ arrival, onUsar }: { arrival: Arrival; onUsar: (li
           </p>
           <p className="text-sm text-muted">
             {lista.lista_en ? `Marcada lista el ${fmtDateTime(lista.lista_en)}` : `Guardada a medias el ${fmtDateTime(lista.guardada_en)}`}
+            {lista.por ? ` por ${lista.por}` : ''}
             {lista.fecha_envio ? ` · salió de la fábrica el ${fmtDate(lista.fecha_envio)}` : ''}
             {usada ? ` · ya la cargaste el ${fmtDateTime(lista.usada_en!)}` : ''}
           </p>
@@ -79,7 +80,7 @@ export function FabricaCard({ arrival, onUsar }: { arrival: Arrival; onUsar: (li
       ) : (
         <p className="text-sm text-muted">
           <Factory className="mr-1 inline h-4 w-4" aria-hidden />
-          Que la fábrica escriba la lista de empaque: le mandas un enlace (sin cuenta ni contraseña), la llena bulto por bulto o sube su Excel, y aquí la cargas de un toque.
+          Que la fábrica escriba la lista de empaque: con su cuenta (invítala en Usuarios como «Fábrica») o con un enlace sin contraseña. La llena bulto por bulto o sube su Excel, y aquí la cargas de un toque.
           {vivos ? ` Hay ${vivos === 1 ? '1 enlace activo' : `${vivos} enlaces activos`}; todavía no ha escrito nada.` : ''}
         </p>
       )}
