@@ -342,3 +342,16 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 - **Direcciones de prospectos por confirmar en la visita:** varios locales cargados desde el mapa no traen el número de
   la calle. Algunos se completaron con listados públicos (sus notas lo dicen); muchos no aparecen en internet y pueden
   haber cerrado o cambiado de nombre. Al visitarlos, «Estaba cerrado o ya no existe» los saca del recorrido y del mapa.
+
+## Ronda 11 · El envío de la fábrica (10 de diciembre de 2026)
+
+- **La migración `tabaco_11_envio_de_la_fabrica.sql` se aplicó el 10 de diciembre de 2026**: ya sale «Enlace para la
+  fábrica» en las importaciones que no se están recibiendo. Sin ella la app no ofrece
+  «Enlace para la fábrica» (pregunta `tabaco_capacidades`); lo demás de la ronda (cargar la hoja de la fábrica, «Vino
+  otro», «Este bulto no llegó», «llegaron en otro bulto») funciona sin servidor nuevo.
+- **El link es la llave:** quien lo tenga puede escribir la lista de ese envío. Mandarlo solo a quien empaca, con el
+  plazo más corto que sirva, y anularlo cuando el envío salga.
+- **Probar con la hoja de verdad:** la primera lista real seguramente traerá productos que no reconoce (nombres en
+  blanco, medidas escritas distinto, capas mezcladas). Elegirlos una vez en «Productos»; si un nombre de la fábrica
+  se repite siempre, conviene que el producto del catálogo lo lleve en su nombre o atributos.
+

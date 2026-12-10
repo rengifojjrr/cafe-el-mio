@@ -121,7 +121,8 @@ export interface ArrivalItem {
   unitCost: number;
 }
 
-export type BaleStatus = 'pendiente' | 'bien' | 'falta' | 'sobra' | 'danado';
+/** «distinto»: vino un producto que la lista no decía en ese bulto (por ejemplo, el mazo de otro bulto). */
+export type BaleStatus = 'pendiente' | 'bien' | 'falta' | 'sobra' | 'danado' | 'distinto';
 
 export interface BaleItem {
   productId: string;
@@ -136,8 +137,12 @@ export interface Bale {
   number: string;
   items: BaleItem[];
   status: BaleStatus;
+  /** Para quién viene (si la lista de la fábrica trae bultos de varios clientes). */
+  client?: string;
   /** Lo contado por producto (si falta, se toma lo esperado). */
   counted?: Record<string, number>;
+  /** Lo que vino en este bulto y la lista no decía (lo contado, con el costo de ese producto en la importación). */
+  extras?: BaleItem[];
   note?: string;
   photoIds?: string[];
   checkedAt?: IsoDateTime;
@@ -158,6 +163,11 @@ export interface Arrival extends Entity {
   items: ArrivalItem[];
   /** Importación: lista de empaque por bulto (si se cargó). */
   bales?: Bale[];
+  /** Importación: el día que salió de la fábrica (lo dice la lista de empaque). */
+  shippedOn?: IsoDate;
+  /** Importación: la lista de empaque ya está completa (la marca quien la llena en la fábrica). */
+  packingDoneAt?: IsoDateTime;
+  packingDoneBy?: string;
   notes: string;
   createdAt: IsoDateTime;
   receivedAt?: IsoDateTime;

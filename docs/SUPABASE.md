@@ -180,12 +180,19 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
 4. Lo demás de la fase 2 que quedó afuera está en `docs/PENDIENTES.md` («Vendedores con cuenta»).
 5. ~~Aplicar `tabaco_9` y `tabaco_10`~~: **aplicadas el 9 de diciembre de 2026** (pagos de vendedor y mapa
    compartido), junto con una corrección de datos de 10 locales (dejó 10 líneas en la auditoría, «Corrección de datos»).
+6. ~~Aplicar `tabaco_11`~~: **aplicada el 10 de diciembre de 2026** (el enlace de la fábrica, Ronda 11); se comprobó
+   después que solo `tabaco_envio_ver` y `tabaco_envio_guardar` responden sin sesión y que las tablas nuevas no se leen.
 
 ## Riesgos que conviene tener presentes
 
 - **El mapa compartido no pide contraseña** (`tabaco_mapa_ver` responde a `anon`): el código del link es la llave. Con
   él se ve nombre, tipo, dirección, punto y zona de los locales por visitar de un mercado, nada más. Vence (30 días si
   no se elige otra cosa) y se anula desde la app.
+- **El enlace de la fábrica tampoco pide contraseña** (`tabaco_envio_ver` y `tabaco_envio_guardar` responden a `anon`):
+  quien tenga el link ve el código del envío y la lista que escribió la fábrica, y la puede cambiar mientras la
+  importación no se esté recibiendo. No ve productos, precios, costos, clientes ni otros envíos, y lo que escribe queda
+  aparte (`tabaco.listas_fabrica`): no toca la importación hasta que Administración la revisa y la guarda. Hasta 5,000
+  filas y 1 MB por guardada; vence (30 días si no se elige otra cosa) y se anula desde la app.
 
 - **La dirección del servidor y su llave pública van dentro de la app publicada.** Es así en toda app web con
   Supabase y no abre nada por sí sola: lo que protege los datos son las cuentas y las funciones `tabaco_*`.
@@ -242,6 +249,15 @@ pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue ha
   con solo nombre, tipo, dirección, punto y zona, y solo las zonas de ese mercado; un código inventado no abre; sin
   sesión no se listan ni se crean links ni se lee la tabla; las vistas se cuentan; la lista no trae el código; un link
   anulado o vencido ya no abre.
+- **El enlace de la fábrica, en Postgres** (`tabaco_11_envio_de_la_fabrica.sql`, 31 comprobaciones; corridas el 10/12
+  en PGlite —Postgres en WebAssembly— con todas las migraciones desde cero y las pruebas 5, 8, 9 y 10 también en verde,
+  porque la Mac no tiene Postgres para `correr.sh`): el servidor dice que lo sabe hacer; Administración crea el link de
+  una importación en tránsito (código de 48 letras, solo su huella guardada); se rechazan un tostado de café, una
+  importación ya recibida, un nombre vacío y 400 días; un vendedor no crea ni lee; sin sesión, `ver` da el código del
+  envío y para quién, y nada más de la importación; un código inventado no abre; guardar a medias suma bien y limpia
+  el texto; se rechazan cero mazos, mazos con decimales, una fila sin bulto, una columna que no conoce (costo) y avisar
+  sin bultos; marcarla lista; sin sesión no se lee la tabla; la importación no cambia; Administración ve el resumen, la
+  lista entera y la marca cargada; al confirmar bultos ya no se guarda; anulado y vencido no abren ni guardan.
 - **En el servidor de verdad** (con usuarios simulados y todo deshecho al final): alguien con sesión de otra app no ve ni
   escribe nada y no puede leer las tablas directo; sin sesión, solo responden «ver» y «aceptar» una invitación; el
   vendedor queda afuera en la fase 1; Administración guarda y lee; Dirección solo lee, no invita ni sube; la auditoría
