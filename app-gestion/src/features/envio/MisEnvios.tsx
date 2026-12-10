@@ -58,17 +58,18 @@ export function MisEnviosPage() {
 
   return (
     <Marco>
-      <header className="mb-5 flex flex-wrap items-start gap-3">
-        <LineMark line="tabaco" />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-2xl font-semibold">Envíos a Miami</h1>
-          <p className="text-muted">
-            Hola {sesion.cuenta?.nombre || sesion.usuario.correo}: aquí llenas la lista de empaque de cada envío.
-          </p>
+      {/* La marca y «Cerrar sesión» arriba, y el título debajo a todo el ancho: en el teléfono no cabían en una fila. */}
+      <header className="mb-5">
+        <div className="flex items-center justify-between gap-3">
+          <LineMark line="tabaco" />
+          <Button variant="ghost" icon={LogOut} onClick={() => void salir()}>
+            Cerrar sesión
+          </Button>
         </div>
-        <Button variant="ghost" icon={LogOut} onClick={() => void salir()}>
-          Cerrar sesión
-        </Button>
+        <h1 className="mt-4 font-display text-2xl font-semibold">Envíos a Miami</h1>
+        <p className="text-muted">
+          Hola {sesion.cuenta?.nombre || sesion.usuario.correo}: aquí llenas la lista de empaque de cada envío.
+        </p>
       </header>
 
       {envios.error && !envios.data ? <ErrorBox error={envios.error} /> : null}
