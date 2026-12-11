@@ -367,3 +367,18 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 - **Una contraseña olvidada** se arregla como con los demás: invitarla otra vez con el mismo correo.
 - **El enlace de la Ronda 11 sigue** para quien no quiera cuenta (un envío suelto, alguien de paso).
 
+
+## Revisión de seguridad (11 de diciembre de 2026)
+
+Todo el detalle en `docs/SEGURIDAD.md`. Lo que queda en manos de Juan (son cosas del proyecto compartido o de
+secretos, que no se tocan desde aquí):
+
+- **Supabase → Authentication**: protección de contraseñas filtradas, límites de intentos de inicio de sesión y,
+  si se quiere, CAPTCHA. Afecta también a las otras apps del proyecto.
+- **Tema de ntfy para las alertas** (`update tabaco.alertas set ntfy_tema = '…';` en la consola SQL). Sin tema, las
+  alertas quedan anotadas en `tabaco.auditoria` y no le llegan a nadie.
+- **Copia cifrada fuera de Supabase** (los esquemas `tabaco` y `tabaco_web`, y las fotos cuando haya), con un
+  simulacro de restauración anotado en `docs/SEGURIDAD.md`.
+- **`git config core.hooksPath .githooks`** en su copia del repo.
+- **Si se empieza a cobrar en línea**: agregar el dominio del proveedor a la política de contenido de la tienda
+  (`sitio-web/src/middleware.ts`) y verificar la firma de su webhook antes de marcar un pedido como pagado.

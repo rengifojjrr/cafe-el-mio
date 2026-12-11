@@ -113,6 +113,9 @@ Las reglas están en `supabase/migrations/tabaco_5_vendedores.sql` y, copiadas, 
   el aviso se pone amarillo. «Bajar una copia» guarda además una en el teléfono.
 - **Las fotos y los PDF no se borran nunca del depósito** (la app dejó de borrarlos): un registro que vuelve de una
   copia encuentra su archivo. No entran en la copia porque no hace falta.
+- **Simulacro del 11 de diciembre de 2026**: en la base local, copia → desastre → restauración idéntica
+  (`tabaco_copias_simulacro.sql`); en el servidor de verdad, solo leyendo, la copia de ese día guarda los 1585
+  registros y su huella es igual a la de los datos que no cambiaron desde entonces.
 - **Volver a una copia** no se puede desde la app, a propósito. En la consola SQL del proyecto:
 
   ```sql
@@ -185,6 +188,11 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
 7. ~~Aplicar `tabaco_12`~~: **aplicada el 10 de diciembre de 2026** (la cuenta de la fábrica, Ronda 12); se comprobó
    después que las reglas de rol aceptan «fabrica», que las funciones internas no las llama nadie desde fuera, que
    `tabaco_fabrica_*` piden sesión y que no cambió ninguna cuenta ni lista.
+8. ~~Aplicar `tabaco_13`~~: **aplicada el 11 de diciembre de 2026** (revisión de seguridad, `docs/SEGURIDAD.md`):
+   depósito solo con WebP, JPEG, PNG y PDF de hasta 10 MB, freno de intentos en «Consultar un pedido», auditoría del
+   servidor (`tabaco.auditoria`) y alertas por ntfy (sin tema todavía: lo pone Juan). Se comprobó después, leyendo:
+   las mismas 12 funciones sin sesión, ninguna tabla abierta, RLS y `search_path` fijo en todas, las 7 anotaciones
+   puestas y las dos tareas diarias (copia y limpieza).
 
 ## Riesgos que conviene tener presentes
 
@@ -201,8 +209,12 @@ update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja 
   Supabase y no abre nada por sí sola: lo que protege los datos son las cuentas y las funciones `tabaco_*`.
 - **Mismo sitio, mismo almacenamiento.** Todas las páginas de `rengifojjrr.github.io` comparten el almacenamiento del
   navegador, también la sesión guardada. Con un dominio propio para el programa eso se cierra.
-- **Las copias automáticas viven en el mismo proyecto**: cubren errores, no la pérdida del proyecto. Hasta la mudanza,
-  una copia al mes en el teléfono («Bajar una copia»).
+- **Las copias automáticas viven en el mismo proyecto**: cubren errores, no la pérdida del proyecto. Hasta que Juan arme
+  la copia cifrada fuera de Supabase (`docs/SEGURIDAD.md`, punto 14), una copia al mes en el teléfono («Bajar una
+  copia»).
+- **El freno de «Consultar un pedido» es por referencia y por correo**: quien insista con la referencia de otro la deja
+  bloqueada 15 minutos para su dueño (que igual tiene el enlace del pedido en su correo). Se prefirió a dejarla
+  abierta a que la adivinen.
 - **Un vendedor manda cifras de sus propias ventas.** El servidor le impide ver o tocar lo ajeno, los costos, los pagos
   y las condiciones de sus locales, pero las cantidades y precios de lo que él reporta, y sus comisiones, salen de su
   teléfono. Alguien con conocimientos técnicos podría mandarlas cambiadas. Los controles: «Comisiones por revisar» antes
@@ -232,6 +244,13 @@ Lo que el Postgres local no imita: las políticas internas de Supabase (`storage
 pg_cron de verdad (la tarea solo queda anotada en `cron.job`). Para eso sigue haciendo falta mirar el servidor.
 
 ## Pruebas hechas
+
+- **Revisión de seguridad, en el Postgres local** (11/12; detalle en `docs/SEGURIDAD.md`):
+  `tabaco_seguridad_acceso.sql` (quién ejecuta qué, exacto; 13 operaciones de Administración rechazadas para cada
+  otro rol; `role: admin` en los metadatos no sirve; nada ajeno por id; el precio lo pone el servidor; textos de
+  inyección SQL en cada filtro público), `tabaco_13_seguridad.sql` (freno de intentos, depósito, auditoría, alertas y
+  retención; falla sin la migración), `paralelo.sh` (50 pedidos o aceptaciones a la vez: uno solo) y
+  `tabaco_copias_simulacro.sql` (copia, desastre y restauración idéntica).
 
 - **En el Postgres local** (`npm run db:probar`): las 8 migraciones entran desde cero; `tabaco_5_vendedores_pruebas.sql`
   (36 comprobaciones, las mismas que en el servidor de verdad) y `tabaco_8_sin_fecha_de_nacimiento.sql` (23: sin la
