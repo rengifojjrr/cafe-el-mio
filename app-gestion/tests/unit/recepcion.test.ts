@@ -198,7 +198,7 @@ describe('confirmar bultos y recibir (servicios)', () => {
     const before = new Map<string, number>();
     for (const it of arrival.items) before.set(it.productId, await qty(it.productId));
     await expect(checkBale(T(admin), arrival.id, short.id, { damaged: true })).rejects.toThrow(/qué le pasó/);
-    await expect(checkBale(T(admin), arrival.id, short.id, { counted: { 'otro-producto': 3 } })).rejects.toThrow(/no viene en el bulto/);
+    await expect(checkBale(T(admin), arrival.id, short.id, { counted: { 'otro-producto': 3 } })).rejects.toThrow(/ya no existe/);
     const b = await checkBale(T(admin), arrival.id, short.id, { counted: { [item.productId]: item.qty - 3 }, note: 'Faltan 3 mazos, el bulto venía abierto' });
     expect(b.status).toBe('falta');
     await expect(savePackingList(T(admin), arrival.id, { bales: [{ number: '1', items: [{ productId: item.productId, qty: 1 }] }] })).rejects.toThrow(/mitad de camino/);

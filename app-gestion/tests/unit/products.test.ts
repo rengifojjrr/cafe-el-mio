@@ -9,6 +9,7 @@ import {
   mixedUnitsText,
   orderStep,
   packText,
+  matchesSearch,
   searchText,
   stockText,
   variantLabelFor,
@@ -57,6 +58,31 @@ describe('unidades', () => {
     expect(orderStep(premium)).toBe(20);
     expect(packText(mazo)).toBe('Caja de 50 mazos (1,250 tabacos)');
     expect(mixedUnitsText([{ product: mazo, qty: 10 }, { product: premium, qty: 40 }, { product: mazo, qty: 5 }])).toBe('15 mazos y 40 tabacos');
+  });
+});
+
+describe('buscar productos', () => {
+  const bp = (name: string, capa: string) => ({ name, sku: '', brandLine: '', attrs: { capa }, familyName: name.split(' · ')[0] });
+  const lista = [
+    bp('Box Press · Habano · 6½ × 54', 'habano'),
+    bp('Box Press · Habano · 6½ × 56', 'habano'),
+    bp('Box Press Churchill · Habano · 7 × 48', 'habano'),
+    bp('Box Press Gordo 6 × 60 · Connecticut', 'connecticut'),
+    bp('Box Press Torpedo · Maduro · 6 × 52', 'maduro'),
+    bp('Box Press Robusto · Maduro · 5 × 50', 'maduro'),
+    bp('Box Press Lancero · Habano · 7½ × 38', 'habano'),
+    bp('Toro · Maduro · 6 × 52', 'maduro'),
+  ];
+  it('saca todos los que contienen lo buscado, sin tope', () => {
+    expect(lista.filter((x) => matchesSearch(x, 'box press'))).toHaveLength(7);
+    expect(lista.filter((x) => matchesSearch(x, 'BOX  press '))).toHaveLength(7);
+  });
+  it('cada palabra puede estar en cualquier sitio', () => {
+    expect(lista.filter((x) => matchesSearch(x, 'press maduro')).map((x) => x.name)).toEqual(['Box Press Torpedo · Maduro · 6 × 52', 'Box Press Robusto · Maduro · 5 × 50']);
+    expect(lista.filter((x) => matchesSearch(x, 'habano churchill'))).toHaveLength(1);
+  });
+  it('sin palabras no sale nada', () => {
+    expect(matchesSearch(lista[0]!, '   ')).toBe(false);
   });
 });
 

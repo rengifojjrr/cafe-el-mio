@@ -654,3 +654,47 @@ Pedido: «mete el tabaco también, y que quede como separado, que cuando paguemo
 - **El mercado de un local:** el suyo si lo tiene; si no, el de su zona; si no, el primero (como en el resto de la
   app). Solo salen las zonas de ese mercado; un local cuya zona es de otro mercado sale en «Sin zona».
 - **Solo Administración** crea, ve y anula links, y solo con el servidor (sin servidor no hay a dónde apuntar el link).
+
+## Ronda 11 · El envío de la fábrica (10 de diciembre de 2026)
+
+- **La hoja de la fábrica se lee como viene**, no se le pide a la fábrica que cambie su Excel: título, fecha, resumen
+  por cliente, un bloque por cliente con sus encabezados y su «TOTAL». La app la rearma y lo dice («la ordené…»). Una
+  hoja normal (encabezados en la primera fila) pasa igual que antes.
+- **Lo que dice el resumen se compara, no se cree**: «Leí N bultos · M mazos · T tabacos» contra «La hoja dice…», en
+  total y por cliente. Si no cuadra, se avisa y se puede guardar igual (la lista manda; la diferencia se ve al recibir).
+- **Una línea con varias capas nunca se elige sola** («HAB, CON, MAD»): hay que elegir el producto. Box press (BXP) se
+  busca entre los productos prensados si los hay.
+- **«Para» es del bulto**, no de la importación: una importación puede traer bultos de varios clientes, y se eligen al
+  cargar los que entran en esta.
+- **Un mazo que llegó en otro bulto se anota en el bulto donde vino** («Vino otro»), al costo promedio de ese producto
+  en el envío, y no en el bulto de la lista. Las diferencias juntan por producto lo que faltó en un bulto y sobró en
+  otro: eso «llegó en otro bulto» y no se reclama. Así la recepción refleja lo que hay de verdad en cada bulto.
+- **La fábrica escribe por un enlace, no con una cuenta.** Una cuenta pediría un rol nuevo en el servidor (traer,
+  aplicar, permisos) y una contraseña para alguien que lo usa una vez por envío. El enlace es por importación, vence y
+  se anula, como el mapa compartido. Lo que escribe la fábrica queda aparte y **no toca la importación** hasta que
+  Administración lo revisa con el mismo importador del Excel (reconocer cada producto) y lo guarda.
+- **La fábrica escribe como en su Excel** (nombre, medida, capa, mazos, tabacos, para): no ve el catálogo, ni precios,
+  ni costos. Reconocer el producto es trabajo de Miami, que conoce el catálogo.
+- **Hasta que Miami empieza a confirmar bultos, la fábrica puede corregir**; después ya no (la lista es la base del
+  conteo). Si hace falta un cambio después, lo hace Miami en «Cambiar la lista» antes de confirmar.
+- **Lo escrito se guarda en el teléfono de la fábrica** hasta que toca «Guardar», para no perderlo si se va la señal.
+  Al volver a abrir el link, sigue lo último (lo del teléfono si es más nuevo que lo guardado).
+
+## Ronda 12 · La cuenta de la fábrica (10 de diciembre de 2026)
+
+- **La fábrica también entra con cuenta** (pedido de Juan: «un usuario con contraseña y todo para la gente de
+  Nicaragua»). Cambia lo decidido en la Ronda 11: el enlace sigue, pero lo normal es la cuenta, que sirve para todos
+  los envíos sin mandar un link por cada uno.
+- **Un rol nuevo, «fabrica», que no baja nada del programa.** `tabaco_traer` y `tabaco_aplicar` ya solo dejaban pasar
+  a Administración, Dirección y vendedores, y el depósito de archivos a Administración y vendedores: la fábrica no
+  llega a ninguno. Tiene tres funciones propias (sus envíos, ver uno, guardar su lista) y escribe en la misma tabla
+  que el enlace, así que Miami la carga igual y ve quién la llenó.
+- **Atada a un proveedor**, para que una fábrica no vea los envíos de otra (ni su nombre). Se guarda en la columna
+  `usuario_app` de la cuenta, que en los otros roles es el usuario de la app; así no hubo que tocar las funciones de
+  aceptar la invitación, que crean el usuario en `auth.users`.
+- **Ve lo justo para saber cuál envío es**: el código, el estado (en producción, en tránsito, en aduana) y la fecha
+  estimada. Nada de productos, cantidades pedidas, costos, clientes ni proveedor.
+- **En el teléfono de la fábrica no queda nada del programa**: al entrar no se conecta la sincronización; si el
+  teléfono tenía datos de otra cuenta se borran antes (o no deja entrar si había cambios sin subir), y si abre una
+  pantalla de las líneas vuelve a sus envíos.
+

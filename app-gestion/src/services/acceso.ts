@@ -1,6 +1,7 @@
 // Entrar al programa con el servidor: correo y contraseña e invitaciones. Lo de Administración
 // (quién tiene acceso, invitar) está en acceso-admin.ts, que solo se baja en Usuarios.
-// Entran Administración, Dirección y los vendedores (cada uno con lo suyo); los locales, después.
+// Entran Administración, Dirección y los vendedores (cada uno con lo suyo) y la fábrica (solo sus listas de
+// empaque: no baja nada del programa); los locales, después.
 import { getCoreRepo } from '../data';
 import { PROGRAM_LINE } from '../lines/programa';
 import { type Cuenta, anotarCuenta, entrar, rpc, salir, sesionActual } from '../servidor/cliente';
@@ -44,6 +45,7 @@ async function despuesDeEntrar(): Promise<Entrada> {
     await salir();
     throw new Error('Tu cuenta es de un local: todavía no entra al servidor (llega en la próxima etapa).');
   }
+  if (cuenta.rol === 'fabrica') return entrarComoFabrica(cuenta);
   await ensureSeeded();
   try {
     // Si este teléfono era de otra persona, lo suyo se borra antes de seguir (o no se deja entrar).
@@ -61,6 +63,23 @@ async function despuesDeEntrar(): Promise<Entrada> {
   }
   return terminar();
 }
+
+/** La fábrica no baja nada del programa: va a sus envíos. Si este teléfono tenía datos de otra cuenta, se borran antes. */
+async function entrarComoFabrica(cuenta: Cuenta): Promise<Entrada> {
+  try {
+    await prepararParaCuenta(sesionActual()!.usuario.id, cuenta.rol);
+    // Ninguna cuenta del programa queda abierta en este teléfono.
+    await leave();
+    anotarCuenta(cuenta, CUENTA_FABRICA);
+  } catch (e) {
+    await salir();
+    throw e;
+  }
+  return { tipo: 'adentro', destino: '/fabrica' };
+}
+
+/** La cuenta de la app que se anota para la fábrica (no hay usuario del programa detrás). */
+export const CUENTA_FABRICA = 'fabrica';
 
 async function terminar(): Promise<Entrada> {
   const s = sesionActual();
@@ -87,6 +106,7 @@ export async function decidirConexion(eleccion: 'servidor' | 'equipo'): Promise<
 export async function seguir(): Promise<Entrada> {
   const s = sesionActual();
   if (!s?.cuenta) throw new Error('Entra con tu correo y tu contraseña.');
+  if (s.cuenta.rol === 'fabrica') return { tipo: 'adentro', destino: '/fabrica' };
   if (!conectado()) return despuesDeEntrar();
   void sincronizar();
   return terminar();
@@ -104,7 +124,7 @@ export async function cerrarSesion(): Promise<void> {
 export interface InvitacionServidor {
   estado: 'vigente' | 'vencida' | 'usada' | 'anulada' | 'no_existe';
   nombre?: string;
-  rol?: 'admin' | 'direccion' | 'seller';
+  rol?: 'admin' | 'direccion' | 'seller' | 'fabrica';
   correo?: string;
   vence_en?: string;
   /** `nueva`: crea su contraseña; `tabaco`: ya tenía cuenta del programa (pone una nueva); `otra`: ya tenía cuenta en el servidor (entra con la suya). */

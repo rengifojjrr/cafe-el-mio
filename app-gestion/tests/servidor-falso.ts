@@ -8,7 +8,7 @@
 import { NoVendedor, costear, paraVendedor, revisarVendedor } from './servidor-falso-vendedor';
 
 export interface CuentaFalsa {
-  rol: 'admin' | 'seller' | 'store' | 'direccion';
+  rol: 'admin' | 'seller' | 'store' | 'direccion' | 'fabrica';
   usuario_app: string | null;
   tienda: string | null;
   nombre: string;
@@ -41,11 +41,35 @@ interface InvitacionFalsa {
   token: string;
   correo: string;
   nombre: string;
-  rol: 'admin' | 'direccion' | 'seller';
+  rol: 'admin' | 'direccion' | 'seller' | 'fabrica';
   usuario_app: string | null;
   vence: number;
   usada: boolean;
   anulada: boolean;
+}
+
+/** Un enlace de la fábrica (migración tabaco_11). */
+export interface EnlaceEnvioFalso {
+  id: string;
+  token: string;
+  llegada: string;
+  nombre: string;
+  creado_en: string;
+  vence: number;
+  anulado_en: string | null;
+  vistas: number;
+  visto_en: string | null;
+}
+/** Lo que escribió la fábrica para una importación. */
+export interface ListaFabricaFalsa {
+  filas: Record<string, unknown>[];
+  fecha_envio: string | null;
+  nota: string | null;
+  lista_en: string | null;
+  guardada_en: string;
+  usada_en: string | null;
+  /** Quién la llenó (la cuenta de la fábrica o el nombre del enlace). */
+  por: string | null;
 }
 
 interface EnlaceMapaFalso {
@@ -108,6 +132,9 @@ export class ServidorFalso {
   invitaciones: InvitacionFalsa[] = [];
   /** Los enlaces del mapa compartido (migración tabaco_10). */
   enlacesMapa: EnlaceMapaFalso[] = [];
+  /** Los enlaces de la fábrica y lo que escribió (migración tabaco_11). */
+  enlacesEnvio: EnlaceEnvioFalso[] = [];
+  listasFabrica = new Map<string, ListaFabricaFalsa>();
   /** Lo que contesta `tabaco_capacidades`; `null`: la función no existe (un servidor de antes). */
   capacidades: Record<string, boolean> | null = null;
   /** Lo que contesta `tabaco_copias`: por defecto, una copia automática de hace 3 horas. */
@@ -238,8 +265,12 @@ export class ServidorFalso {
     return yo?.cuenta?.activa ? yo.cuenta.rol : null;
   }
 
+  /** Cada llamada a una función (y de quién), para comprobar qué pidió cada teléfono. */
+  funciones: { fn: string; correo: string | null }[] = [];
+
   private rpc(fn: string, a: Record<string, unknown>, yo: UsuarioFalso | null): unknown {
-    const anon = ['tabaco_invitacion_ver', 'tabaco_invitacion_aceptar', 'tabaco_mapa_ver'];
+    this.funciones.push({ fn, correo: yo?.correo ?? null });
+    const anon = ['tabaco_invitacion_ver', 'tabaco_invitacion_aceptar', 'tabaco_mapa_ver', 'tabaco_envio_ver', 'tabaco_envio_guardar'];
     if (!yo && !anon.includes(fn)) throw new NoSePuede(`permission denied for function ${fn}`);
     switch (fn) {
       case 'tabaco_soy': {
@@ -296,6 +327,76 @@ export class ServidorFalso {
       }
       case 'tabaco_mapa_ver':
         return this.verMapa(String(a.p_token ?? ''));
+      case 'tabaco_envio_crear':
+        return this.crearEnlaceEnvio(yo, a);
+      case 'tabaco_envio_enlaces': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración ve los enlaces de la fábrica.');
+        const llegada = String(a.p_llegada ?? '');
+        const l = this.listasFabrica.get(llegada);
+        return {
+          enlaces: this.enlacesEnvio
+            .filter((e) => e.llegada === llegada)
+            .reverse()
+            .map(({ token: _t, vence, llegada: _l, ...e }) => ({ ...e, vence_en: new Date(vence).toISOString(), estado: this.estadoEnlace({ vence, anulado_en: e.anulado_en }) })),
+          lista: l ? { ...this.totalesFabrica(l.filas), guardada_en: l.guardada_en, lista_en: l.lista_en, usada_en: l.usada_en, fecha_envio: l.fecha_envio, por: l.por } : null,
+        };
+      }
+      case 'tabaco_envio_anular': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración anula los enlaces de la fábrica.');
+        const e = this.enlacesEnvio.find((x) => x.id === a.p_id);
+        if (e && !e.anulado_en) e.anulado_en = new Date().toISOString();
+        return undefined;
+      }
+      case 'tabaco_envio_lista': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración carga la lista de la fábrica.');
+        return this.listasFabrica.get(String(a.p_llegada ?? '')) ?? null;
+      }
+      case 'tabaco_envio_usada': {
+        if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración carga la lista de la fábrica.');
+        const l = this.listasFabrica.get(String(a.p_llegada ?? ''));
+        if (l) l.usada_en = new Date().toISOString();
+        return undefined;
+      }
+      case 'tabaco_envio_ver':
+        return this.verEnvio(String(a.p_token ?? ''));
+      case 'tabaco_envio_guardar':
+        return this.guardarEnvio(a);
+      case 'tabaco_fabrica_envios': {
+        if (this.rol(yo) !== 'fabrica') throw new NoSePuede('Esta pantalla es para la fábrica.');
+        return [...this.registros.values()]
+          .filter((f) => f.tabla === 'arrivals' && this.importacionDeLaFabrica(yo!, f.id) && this.abierta(f.datos))
+          .sort((x, y) => String(x.datos.eta ?? '').localeCompare(String(y.datos.eta ?? '')) || String(x.datos.code).localeCompare(String(y.datos.code)))
+          .map((f) => {
+            const l = this.listasFabrica.get(f.id);
+            return {
+              llegada: f.id,
+              codigo: f.datos.code,
+              estado: f.datos.status,
+              eta: f.datos.eta ?? null,
+              lista: l ? { ...this.totalesFabrica(l.filas), guardada_en: l.guardada_en, lista_en: l.lista_en } : null,
+            };
+          });
+      }
+      case 'tabaco_fabrica_ver': {
+        if (this.rol(yo) !== 'fabrica') throw new NoSePuede('Esta pantalla es para la fábrica.');
+        const llegada = String(a.p_llegada ?? '');
+        const d = this.importacionDeLaFabrica(yo!, llegada);
+        if (!d) return { estado: 'no_existe' };
+        const l = this.listasFabrica.get(llegada);
+        return {
+          estado: 'vigente',
+          codigo: d.code,
+          abierta: this.abierta(d),
+          eta: d.eta ?? null,
+          lista: l ? { filas: l.filas, fecha_envio: l.fecha_envio, nota: l.nota, lista_en: l.lista_en, guardada_en: l.guardada_en } : null,
+        };
+      }
+      case 'tabaco_fabrica_guardar': {
+        if (this.rol(yo) !== 'fabrica') throw new NoSePuede('Solo la fábrica guarda su lista de empaque aquí.');
+        const llegada = String(a.p_llegada ?? '');
+        if (!this.importacionDeLaFabrica(yo!, llegada)) throw new NoSePuede('Ese envío ya no está: vuelve a la lista de envíos.', '22023');
+        return this.guardarLista(llegada, a, yo!.cuenta!.nombre);
+      }
       default:
         throw new NoSePuede(`No existe la función ${fn}`, 'PGRST202');
     }
@@ -338,6 +439,111 @@ export class ServidorFalso {
     };
     this.enlacesMapa.push(e);
     return { id: e.id, token: e.token, vence_en: new Date(e.vence).toISOString() };
+  }
+
+  // ---------- El enlace de la fábrica (como tabaco_11) ----------
+  private importacion(id: string): Record<string, unknown> | null {
+    const f = this.buscar('arrivals', id);
+    return f && !f.borrado && f.datos.kind === 'import' ? f.datos : null;
+  }
+
+  private abierta(d: Record<string, unknown>): boolean {
+    return ['produccion', 'transito', 'aduana'].includes(String(d.status ?? ''));
+  }
+
+  private totalesFabrica(filas: Record<string, unknown>[]) {
+    return {
+      filas: filas.length,
+      bultos: new Set(filas.map((f) => String(f.bulto).toUpperCase())).size,
+      mazos: filas.reduce((s, f) => s + Number(f.mazos ?? 0), 0),
+      tabacos: filas.reduce((s, f) => s + Number(f.tabacos ?? 0), 0),
+    };
+  }
+
+  private crearEnlaceEnvio(yo: UsuarioFalso | null, a: Record<string, unknown>) {
+    if (this.rol(yo) !== 'admin') throw new NoSePuede('Solo Administración crea el enlace para la fábrica.');
+    const llegada = String(a.p_llegada ?? '');
+    const d = this.importacion(llegada);
+    if (!d) throw new NoSePuede('Esa importación no existe.', '22023');
+    if (!this.abierta(d)) throw new NoSePuede('Esa importación ya se está recibiendo (o está cerrada): la lista ya no se cambia.', '22023');
+    const nombre = String(a.p_nombre ?? '').trim();
+    const dias = Number(a.p_dias ?? 30);
+    if (!nombre || nombre.length > 80) throw new NoSePuede('Escribe para quién es el enlace.', '22023');
+    if (!Number.isInteger(dias) || dias < 1 || dias > 365) throw new NoSePuede('El enlace vale entre 1 y 365 días.', '22023');
+    const e: EnlaceEnvioFalso = {
+      id: nuevoId('env'),
+      token: Array.from({ length: 48 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+      llegada,
+      nombre,
+      creado_en: new Date().toISOString(),
+      vence: Date.now() + dias * 86_400_000,
+      anulado_en: null,
+      vistas: 0,
+      visto_en: null,
+    };
+    this.enlacesEnvio.push(e);
+    return { id: e.id, token: e.token, vence_en: new Date(e.vence).toISOString() };
+  }
+
+  private verEnvio(token: string) {
+    const e = this.enlacesEnvio.find((x) => x.token === token);
+    if (!e) return { estado: 'no_existe' };
+    const estado = this.estadoEnlace(e);
+    if (estado !== 'vigente') return { estado };
+    const d = this.importacion(e.llegada);
+    if (!d) return { estado: 'no_existe' };
+    e.vistas += 1;
+    e.visto_en = new Date().toISOString();
+    const l = this.listasFabrica.get(e.llegada);
+    return {
+      estado: 'vigente',
+      codigo: d.code,
+      para: e.nombre,
+      abierta: this.abierta(d),
+      vence_en: new Date(e.vence).toISOString(),
+      lista: l ? { filas: l.filas, fecha_envio: l.fecha_envio, nota: l.nota, lista_en: l.lista_en, guardada_en: l.guardada_en } : null,
+    };
+  }
+
+  /** La importación, si la cuenta de la fábrica la puede ver (las de su proveedor, si tiene uno). */
+  private importacionDeLaFabrica(yo: UsuarioFalso, id: string): Record<string, unknown> | null {
+    const d = this.importacion(id);
+    const prov = (yo.cuenta?.usuario_app ?? '').trim().toLowerCase();
+    if (!d || (prov && String(d.supplier ?? '').trim().toLowerCase() !== prov)) return null;
+    return d;
+  }
+
+  private guardarEnvio(a: Record<string, unknown>) {
+    const e = this.enlacesEnvio.find((x) => x.token === String(a.p_token ?? ''));
+    if (!e || this.estadoEnlace(e) !== 'vigente') throw new NoSePuede('Este enlace ya no vale: pídele uno nuevo a quien te lo mandó.');
+    if (!this.importacion(e.llegada)) throw new NoSePuede('Este enlace ya no vale: pídele uno nuevo a quien te lo mandó.');
+    return this.guardarLista(e.llegada, a, e.nombre);
+  }
+
+  private guardarLista(llegada: string, a: Record<string, unknown>, por: string) {
+    const d = this.importacion(llegada);
+    if (!d) throw new NoSePuede('Ese envío ya no está.', '22023');
+    if (!this.abierta(d)) throw new NoSePuede('En Miami ya están recibiendo este envío: la lista ya no se cambia.', '22023');
+    const filas = a.p_filas as Record<string, unknown>[];
+    if (!Array.isArray(filas)) throw new NoSePuede('La lista llegó mal: vuelve a intentarlo.', '22023');
+    filas.forEach((f, i) => {
+      for (const k of Object.keys(f)) if (!['bulto', 'nombre', 'medida', 'capa', 'mazos', 'tabacos', 'para'].includes(k)) throw new NoSePuede(`Fila ${i + 1}: no conozco «${k}».`, '22023');
+      if (!String(f.bulto ?? '').trim()) throw new NoSePuede(`Fila ${i + 1}: falta el número de bulto.`, '22023');
+      if (!Number.isInteger(f.mazos) || Number(f.mazos) < 1) throw new NoSePuede(`Fila ${i + 1}: los mazos van de 1 a 100,000, sin decimales.`, '22023');
+    });
+    if (a.p_lista && filas.length === 0) throw new NoSePuede('Escribe al menos un bulto antes de avisar que está lista.', '22023');
+    const ahora = new Date().toISOString();
+    const l: ListaFabricaFalsa = {
+      filas: filas.map((f) => ({ ...f, bulto: String(f.bulto).trim() })),
+      fecha_envio: (a.p_fecha_envio as string | null) ?? null,
+      nota: (a.p_nota as string | null) ?? null,
+      lista_en: a.p_lista ? ahora : null,
+      guardada_en: ahora,
+      usada_en: null,
+      por,
+    };
+    this.listasFabrica.set(llegada, l);
+    return { ...this.totalesFabrica(l.filas), guardada_en: l.guardada_en, lista_en: l.lista_en };
   }
 
   private verMapa(token: string) {
@@ -488,7 +694,7 @@ export class ServidorFalso {
       token: nuevoId('tok').replace(/-/g, '') + Math.random().toString(16).slice(2),
       correo,
       nombre: String(a.p_nombre).trim(),
-      rol: a.p_rol === 'admin' ? 'admin' : a.p_rol === 'seller' ? 'seller' : 'direccion',
+      rol: a.p_rol === 'admin' ? 'admin' : a.p_rol === 'seller' ? 'seller' : a.p_rol === 'fabrica' ? 'fabrica' : 'direccion',
       usuario_app: (a.p_usuario_app as string | null) ?? null,
       vence: Date.now() + Number(a.p_dias ?? 7) * 86_400_000,
       usada: false,

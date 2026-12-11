@@ -122,6 +122,12 @@ export async function differencesPdf(input: DifferencesPdfInput): Promise<Uint8A
     ],
   );
 
+  if (r.moved) {
+    ensure(20);
+    text(`${r.moved} llegaron en otro bulto: faltaron donde decía la lista y aparecieron en otro. No se reclaman.`, { size: 9, gray: 0.25, width: W - 2 * M });
+    y -= 18;
+  }
+
   if (r.rows.length) {
     table(
       'Por bulto (solo los que tienen algo que reclamar)',
@@ -139,7 +145,7 @@ export async function differencesPdf(input: DifferencesPdfInput): Promise<Uint8A
         const firstOfBale = !prev || prev.bale !== x.bale;
         const lastOfBale = r.rows[i + 1]?.bale !== x.bale;
         return {
-          cells: [firstOfBale ? x.bale : '', input.info(x.productId).name, qty(x.productId, x.expected), qty(x.productId, x.counted), signed(x.productId, x.diff), fmtMoney(x.value), firstOfBale ? BALE_STATUS_LABEL[x.status] : ''],
+          cells: [firstOfBale ? x.bale : '', `${input.info(x.productId).name}${x.extra ? ' (no venía en este bulto)' : ''}`, qty(x.productId, x.expected), qty(x.productId, x.counted), signed(x.productId, x.diff), fmtMoney(x.value), firstOfBale ? BALE_STATUS_LABEL[x.status] : ''],
           note: lastOfBale ? x.note : undefined,
         };
       }),

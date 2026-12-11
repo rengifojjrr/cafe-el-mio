@@ -342,3 +342,28 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 - **Direcciones de prospectos por confirmar en la visita:** varios locales cargados desde el mapa no traen el número de
   la calle. Algunos se completaron con listados públicos (sus notas lo dicen); muchos no aparecen en internet y pueden
   haber cerrado o cambiado de nombre. Al visitarlos, «Estaba cerrado o ya no existe» los saca del recorrido y del mapa.
+
+## Ronda 11 · El envío de la fábrica (10 de diciembre de 2026)
+
+- **La migración `tabaco_11_envio_de_la_fabrica.sql` se aplicó el 10 de diciembre de 2026**: ya sale «Enlace para la
+  fábrica» en las importaciones que no se están recibiendo. Sin ella la app no ofrece
+  «Enlace para la fábrica» (pregunta `tabaco_capacidades`); lo demás de la ronda (cargar la hoja de la fábrica, «Vino
+  otro», «Este bulto no llegó», «llegaron en otro bulto») funciona sin servidor nuevo.
+- **El link es la llave:** quien lo tenga puede escribir la lista de ese envío. Mandarlo solo a quien empaca, con el
+  plazo más corto que sirva, y anularlo cuando el envío salga.
+- **Probar con la hoja de verdad:** la primera lista real seguramente traerá productos que no reconoce (nombres en
+  blanco, medidas escritas distinto, capas mezcladas). Elegirlos una vez en «Productos»; si un nombre de la fábrica
+  se repite siempre, conviene que el producto del catálogo lo lleve en su nombre o atributos.
+
+## Ronda 12 · La cuenta de la fábrica (10 de diciembre de 2026)
+
+- **La migración `tabaco_12_cuenta_de_la_fabrica.sql` se aplicó el 10 de diciembre de 2026**: en Usuarios → Invitar
+  ya sale «Fábrica (solo llena las listas de empaque)». Para dar de alta a la gente de Nicaragua: Invitar → «Entra
+  como: Fábrica» → «¿De qué proveedor?» (el nombre tal como está en el campo Proveedor de las importaciones) → nombre y
+  correo → mandar el link. Pone su contraseña y entra a «Envíos a Miami».
+- **El proveedor tiene que estar escrito igual** en la importación y en la cuenta (mayúsculas y espacios dan igual).
+  Si una importación nueva se carga con otro nombre de proveedor, esa fábrica no la ve. Si se elige «De todos los
+  proveedores», la cuenta ve todas las importaciones abiertas (solo el código, el estado y la fecha estimada).
+- **Una contraseña olvidada** se arregla como con los demás: invitarla otra vez con el mismo correo.
+- **El enlace de la Ronda 11 sigue** para quien no quiera cuenta (un envío suelto, alguien de paso).
+

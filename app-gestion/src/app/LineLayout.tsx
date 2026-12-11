@@ -8,6 +8,7 @@ import { PROGRAM_LINE, isProgramLine } from '../lines/programa';
 import { requestPersistentStorage } from '../lib/storage';
 import { EstadoServidor } from '../features/acceso/EstadoServidor';
 import { conServidor } from '../services/puerta';
+import { sesionActual } from '../servidor/cliente';
 import { lineCtx } from '../services/context';
 import { unreadNotifications } from '../services/messages';
 import { directorOpenLine, getEcosystem, leave, listAccounts, resolveActor, saveEcosystem, viewAs } from '../services/session';
@@ -63,6 +64,8 @@ function LineShell({ line }: { line: 'tabaco' | 'cafe' }) {
     );
   }
   if (!state) {
+    // La cuenta de la fábrica no entra a las líneas: va a sus envíos.
+    if (sesionActual()?.cuenta?.rol === 'fabrica') return <Navigate to="/fabrica" replace />;
     return (
       <div className="mx-auto grid min-h-dvh max-w-md place-items-center p-6 text-center">
         <div className="glass p-6">

@@ -21,7 +21,9 @@ import { RoleGate } from '../common';
 import { buildLabelsUrl, FORMAT_OPTIONS, PdfReady } from '../labels/LabelsSheet';
 import { caseLabel } from '../labels/specs';
 import { ConfirmSection, DifferencesSection } from './bales';
+import { FabricaCard } from './fabrica';
 import { PackingListSheet } from './packing';
+import type { ListaFabrica } from '../../services/envio-fabrica';
 
 export function ArrivalPage() {
   return (
@@ -109,8 +111,14 @@ function Summary({ d }: { d: ArrivalDetail }) {
 function PackingSection({ d }: { d: ArrivalDetail }) {
   const { ctx, actor } = useLine();
   const { run, busy } = useAction();
-  const [sheet, setSheet] = useState<'archivo' | 'mano' | 'editar' | null>(null);
+  const [sheet, setSheet] = useState<'archivo' | 'mano' | 'editar' | 'fabrica' | null>(null);
+  const [fabrica, setFabrica] = useState<ListaFabrica | null>(null);
   const a = d.arrival;
+  const usarFabrica = (l: ListaFabrica) => {
+    setFabrica(l);
+    setSheet('fabrica');
+  };
+  const sheetEl = sheet ? <PackingListSheet arrival={a} products={d.products} start={sheet} fabrica={fabrica} onClose={() => setSheet(null)} /> : null;
   const bales = a.bales ?? [];
   const editable = !actor.readOnly && BEFORE_CONFIRMING.includes(a.status);
   if (a.status === 'confirmando') return null;
@@ -118,6 +126,7 @@ function PackingSection({ d }: { d: ArrivalDetail }) {
     if (!editable) return null;
     return (
       <Section title="Lista de empaque">
+        <FabricaCard arrival={a} onUsar={usarFabrica} />
         <EmptyState
           icon={FileSpreadsheet}
           title="Sin lista de empaque"
@@ -134,7 +143,7 @@ function PackingSection({ d }: { d: ArrivalDetail }) {
         >
           Con la lista de la fábrica (bulto, vitola, capa, mazos y costo) se confirma bulto por bulto al llegar. Sin lista, se recibe todo de una vez.
         </EmptyState>
-        {sheet ? <PackingListSheet arrival={a} products={d.products} start={sheet} onClose={() => setSheet(null)} /> : null}
+        {sheetEl}
       </Section>
     );
   }
@@ -151,6 +160,7 @@ function PackingSection({ d }: { d: ArrivalDetail }) {
         ) : null
       }
     >
+      {editable ? <FabricaCard arrival={a} onUsar={usarFabrica} /> : null}
       <Card className="grid gap-3 p-4">
         <p className="font-semibold text-ink">
           {bales.length} bulto{bales.length === 1 ? '' : 's'} · {units} en total{mixed ? ` · ${mixed} mixto${mixed === 1 ? '' : 's'}` : ''}
@@ -173,7 +183,7 @@ function PackingSection({ d }: { d: ArrivalDetail }) {
           )
         ) : null}
       </Card>
-      {sheet ? <PackingListSheet arrival={a} products={d.products} start={sheet} onClose={() => setSheet(null)} /> : null}
+      {sheetEl}
     </Section>
   );
 }

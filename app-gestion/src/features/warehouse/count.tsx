@@ -5,7 +5,7 @@ import { CheckCircle2, ClipboardCheck, Link2, Plus, ScanBarcode, Search, Trash2,
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Product } from '../../data/types';
-import { normalize, searchText, stockText, unitOf, unitsText } from '../../domain/products';
+import { matchesSearch, stockText, unitOf, unitsText } from '../../domain/products';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
 import { fmtDateTime } from '../../lib/time';
@@ -71,6 +71,8 @@ function Count() {
   const [assign, setAssign] = useState<string | null>(null);
   const [review, setReview] = useState(false);
   const [q, setQ] = useState('');
+  // Lo marcado en la búsqueda (se puede buscar varias veces y agregar todo junto).
+  const [picked, setPicked] = useState<string[]>([]);
 
   useEffect(() => saveDraft(key, draft), [key, draft]);
 
@@ -122,11 +124,19 @@ function Count() {
     setFeedback('Ese código no es de un producto.');
   };
 
-  const matches = useMemo(() => {
-    const term = normalize(q);
-    if (!term) return [];
-    return [...byId.values()].filter((pr) => searchText(pr).includes(term)).slice(0, 6);
-  }, [byId, q]);
+  // Todos los que contienen lo buscado (sin tope): «box press» saca todos los Box Press.
+  const matches = useMemo(() => [...byId.values()].filter((pr) => matchesSearch(pr, q)), [byId, q]);
+  const togglePick = (id: string) => setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  const allPicked = matches.length > 0 && matches.every((pr) => picked.includes(pr.id));
+  const toggleAll = () =>
+    setPicked((ids) => (allPicked ? ids.filter((id) => !matches.some((pr) => pr.id === id)) : [...ids, ...matches.map((pr) => pr.id).filter((id) => !ids.includes(id))]));
+  const addPicked = () => {
+    // Al revés, para que queden arriba en el mismo orden en que se marcaron.
+    for (const id of [...picked].reverse()) if (byId.has(id)) add(id, 0);
+    setFeedback(`${picked.length === 1 ? 'Agregado 1 producto' : `Agregados ${picked.length} productos`} al conteo.`);
+    setPicked([]);
+    setQ('');
+  };
 
   if (products.loading && !products.data) return <Loading rows={4} />;
   const lines = draft.order.flatMap((id) => (byId.get(id) ? [byId.get(id)!] : []));
@@ -163,25 +173,45 @@ function Count() {
             <label className="relative block">
               <span className="sr-only">Buscar un producto para contarlo</span>
               <Search className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-faint" aria-hidden />
-              <input className="input pl-10" placeholder="O busca el producto por nombre o SKU" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input pl-10" placeholder="O busca por nombre, capa o SKU y marca varios" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
             {matches.length ? (
-              <ul className="mt-2 grid gap-1">
-                {matches.map((pr) => (
-                  <li key={pr.id}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost w-full justify-start text-left"
-                      onClick={() => {
-                        add(pr.id, 0);
-                        setQ('');
-                      }}
-                    >
-                      <Plus aria-hidden /> <span className="min-w-0 break-words">{pr.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2 grid gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="text-muted" data-testid="resultados-conteo">
+                    {matches.length} resultado{matches.length === 1 ? '' : 's'}
+                  </span>
+                  <Button variant="ghost" onClick={toggleAll}>
+                    {allPicked ? 'Quitar todos' : 'Elegir todos'}
+                  </Button>
+                </div>
+                <ul className="grid max-h-80 gap-1 overflow-y-auto" aria-label="Productos encontrados">
+                  {matches.map((pr) => {
+                    const on = picked.includes(pr.id);
+                    return (
+                      <li key={pr.id}>
+                        <label className={`btn btn-ghost w-full justify-start gap-3 text-left ${on ? 'ring-2 ring-accent' : ''}`}>
+                          <input type="checkbox" className="h-5 w-5 flex-none" checked={on} onChange={() => togglePick(pr.id)} />
+                          <span className="min-w-0 break-words">{pr.name}</span>
+                          {draft.counts[pr.id] !== undefined ? <span className="ml-auto flex-none text-xs text-muted">ya en el conteo</span> : null}
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : q.trim() ? (
+              <p className="mt-2 text-sm text-muted">No encuentro «{q.trim()}».</p>
+            ) : null}
+            {picked.length ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Button variant="primary" icon={Plus} onClick={addPicked}>
+                  {picked.length === 1 ? 'Agregar 1 al conteo' : `Agregar ${picked.length} al conteo`}
+                </Button>
+                <Button variant="ghost" onClick={() => setPicked([])}>
+                  Desmarcar
+                </Button>
+              </div>
             ) : null}
           </div>
         </div>

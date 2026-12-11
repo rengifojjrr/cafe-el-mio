@@ -34,6 +34,8 @@ const red = () => import('../features/red/pages');
 const sales = () => import('../features/sales/pages');
 const acceso = () => import('../features/acceso/AccesoPage');
 const mapaCompartido = () => import('../features/mapa/MapaCompartidoPage');
+const envioFabrica = () => import('../features/envio/EnvioFabricaPage');
+const misEnviosFabrica = () => import('../features/envio/MisEnvios');
 const web = () => import('../features/web/pages');
 const LineLayoutLazy = lazy(() => import('./LineLayout').then((m) => ({ default: m.LineLayout })));
 
@@ -70,6 +72,10 @@ const router = createHashRouter([
       { path: '/acceso/:token', element: page(acceso, 'AccesoPage') },
       // El mapa de los recorridos que Administración comparte: solo mirar, sin entrar al programa.
       { path: '/mapa/:token', element: page(mapaCompartido, 'MapaCompartidoPage') },
+      // La lista de empaque que llena la fábrica por su enlace: sin entrar al programa.
+      { path: '/envio/:token', element: page(envioFabrica, 'EnvioFabricaPage') },
+      { path: '/fabrica', element: page(misEnviosFabrica, 'MisEnviosPage') },
+      { path: '/fabrica/:llegada', element: page(misEnviosFabrica, 'MiEnvioPage') },
       {
         path: '/:line',
         element: (

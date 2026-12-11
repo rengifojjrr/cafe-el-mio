@@ -1,10 +1,10 @@
 // «Confirmar bultos»: la lista de bultos con su avance («37 de 147»), «Bien» de un toque, contar
 // un bulto (escribiendo, con los botones o escaneando), «Dañado» con nota y foto, recibir en el
 // almacén lo contado y «Diferencias de la importación» en CSV y PDF para reclamar a la fábrica.
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Download, FileDown, PackageCheck, Printer } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Download, FileDown, PackageCheck, PackageX, Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Arrival, Bale, BaleStatus, Product } from '../../data/types';
-import { unitOf, unitsText } from '../../domain/products';
+import { matchesSearch, unitOf, unitsText } from '../../domain/products';
 import { BALE_STATUS_LABEL, baleStatusFor, countedOf, differencesCsv, receivedFromBales, type DiffReport } from '../../domain/receiving';
 import { cleanCode } from '../../lib/barcode';
 import type { NewPhoto } from '../../lib/image';
@@ -17,7 +17,7 @@ import { getPhoto } from '../../services/catalog';
 import { findByCode } from '../../services/codes';
 import { receiveArrival } from '../../services/inventory';
 import { checkBale, type ArrivalDetail } from '../../services/receiving';
-import { Button, Card, EmptyState, Pill, QtyStepper, Section, Sheet, Tabs, TextArea } from '../../ui/kit';
+import { Button, Card, EmptyState, Pill, QtyStepper, Section, SelectInput, Sheet, Tabs, TextArea } from '../../ui/kit';
 import { PhotoPicker, useStoredPhoto } from '../../ui/media';
 import { ScanButton } from '../../ui/scanner';
 import { useAction } from '../../ui/toast';
@@ -29,7 +29,7 @@ function signedMoney(n: number): string {
   return `${n < 0 ? '−' : '+'}${fmtMoney(Math.abs(n))}`;
 }
 
-const TONE: Record<BaleStatus, 'ok' | 'warn' | 'danger' | 'info' | undefined> = { pendiente: undefined, bien: 'ok', falta: 'warn', sobra: 'info', danado: 'danger' };
+const TONE: Record<BaleStatus, 'ok' | 'warn' | 'danger' | 'info' | undefined> = { pendiente: undefined, bien: 'ok', falta: 'warn', sobra: 'info', danado: 'danger', distinto: 'info' };
 
 export function BaleStatusPill({ status }: { status: BaleStatus }) {
   return (
@@ -39,18 +39,20 @@ export function BaleStatusPill({ status }: { status: BaleStatus }) {
   );
 }
 
-/** «Faltan 2 mazos de Toro…; sobra 1 de…». */
+/** «Faltan 2 mazos de Toro…; sobra 1 de…; vinieron 5 de Robusto (no estaba en la lista)». */
 function diffText(b: Bale, products: Map<string, Product>): string {
-  return b.items
-    .map((i) => {
-      const d = countedOf(b, i.productId) - i.qty;
-      if (!d) return '';
-      const p = products.get(i.productId);
-      const n = Math.abs(d);
-      return `${d < 0 ? (n === 1 ? 'Falta' : 'Faltan') : n === 1 ? 'Sobra' : 'Sobran'} ${p ? unitsText(p, n) : n} de ${p?.name ?? i.productId}`;
-    })
-    .filter(Boolean)
-    .join('; ');
+  const listed = b.items.map((i) => {
+    const d = countedOf(b, i.productId) - i.qty;
+    if (!d) return '';
+    const p = products.get(i.productId);
+    const n = Math.abs(d);
+    return `${d < 0 ? (n === 1 ? 'Falta' : 'Faltan') : n === 1 ? 'Sobra' : 'Sobran'} ${p ? unitsText(p, n) : n} de ${p?.name ?? i.productId}`;
+  });
+  const more = (b.extras ?? []).map((x) => {
+    const p = products.get(x.productId);
+    return `${x.qty === 1 ? 'Vino' : 'Vinieron'} ${p ? unitsText(p, x.qty) : x.qty} de ${p?.name ?? x.productId} (no estaba en la lista)`;
+  });
+  return [...listed, ...more].filter(Boolean).join('; ');
 }
 
 function itemsText(b: Bale, products: Map<string, Product>): string {
@@ -83,10 +85,17 @@ export function ConfirmSection({ d }: { d: ArrivalDetail }) {
   const [scanNote, setScanNote] = useState<string>();
   const [labelFormat, setLabelFormat] = useState<LabelFormat>('termica');
   const [labelsUrl, setLabelsUrl] = useState<string | null>(null);
+  const [who, setWho] = useState('');
+  const clients = [...new Set(bales.map((b) => b.client ?? '').filter(Boolean))];
   const checked = bales.filter((b) => b.status !== 'pendiente');
   const issues = checked.filter((b) => b.status !== 'bien');
   const pending = bales.length - checked.length;
-  const shown = bales.filter((b) => (tab === 'pendientes' ? b.status === 'pendiente' : tab === 'diferencias' ? b.status !== 'pendiente' && b.status !== 'bien' : tab === 'revisados' ? b.status !== 'pendiente' : true));
+  const notArrived = checked.filter((b) => b.status === 'falta' && b.items.every((i) => countedOf(b, i.productId) === 0) && !(b.extras ?? []).length).length;
+  const shown = bales.filter(
+    (b) =>
+      (!who || b.client === who) &&
+      (tab === 'pendientes' ? b.status === 'pendiente' : tab === 'diferencias' ? b.status !== 'pendiente' && b.status !== 'bien' : tab === 'revisados' ? b.status !== 'pendiente' : true),
+  );
   const pct = bales.length ? Math.round((checked.length / bales.length) * 100) : 0;
   const canWrite = !actor.readOnly;
   const openBale = bales.find((b) => b.id === open) ?? null;
@@ -133,14 +142,19 @@ export function ConfirmSection({ d }: { d: ArrivalDetail }) {
             {checked.length} de {bales.length} bultos revisados
           </p>
           <p className="text-sm text-muted">
-            {counts('bien')} bien · {counts('falta')} con falta · {counts('sobra')} con sobra · {counts('danado')} dañados
+            {counts('bien')} bien · {counts('falta')} con falta{notArrived ? ` (${notArrived} no llegaron)` : ''} · {counts('sobra')} con sobra · {counts('distinto')} con otro producto · {counts('danado')} dañados
           </p>
         </div>
         <div className="h-3 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label="Bultos revisados" aria-valuemin={0} aria-valuemax={bales.length} aria-valuenow={checked.length}>
           <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
         </div>
-        <p className="text-sm text-muted">Toca «Bien» si el bulto trae lo que dice la lista. Si no, «Contar»: anota lo que vino y, si llegó dañado, una nota y una foto. Puedes dejarlo y seguir después.</p>
+        <p className="text-sm text-muted">Toca «Bien» si el bulto trae lo que dice la lista. Si no, «Contar»: anota lo que vino (también un producto que no estaba en la lista de ese bulto) y, si llegó dañado, una nota y una foto. Puedes dejarlo y seguir después.</p>
       </Card>
+      {clients.length > 1 ? (
+        <div className="mt-4 max-w-sm">
+          <SelectInput label="Para quién" value={who} onChange={(e) => setWho(e.target.value)} options={[{ value: '', label: `Todos (${bales.length} bultos)` }, ...clients.map((c) => ({ value: c, label: `${c} (${bales.filter((b) => b.client === c).length})` }))]} />
+        </div>
+      ) : null}
       <div className="my-4">
         <Tabs<BTab>
           label="Bultos"
@@ -168,6 +182,7 @@ export function ConfirmSection({ d }: { d: ArrivalDetail }) {
                 <p className="font-bold text-ink">
                   Bulto {b.number}
                   {b.items.length > 1 ? <span className="ml-2 text-sm font-normal text-muted">mixto</span> : null}
+                  {b.client ? <span className="block text-sm font-normal text-muted">Para {b.client}</span> : null}
                 </p>
                 <BaleStatusPill status={b.status} />
               </div>
@@ -225,21 +240,38 @@ function BaleSheet({ arrival, bale, products, onClose }: { arrival: Arrival; bal
   const { ctx } = useLine();
   const { run, busy } = useAction();
   const [counted, setCounted] = useState<Record<string, number>>(() => Object.fromEntries(bale.items.map((i) => [i.productId, countedOf(bale, i.productId)])));
+  /** Lo que vino y la lista no decía en este bulto. */
+  const [extras, setExtras] = useState<{ productId: string; qty: number }[]>(() => (bale.extras ?? []).map((x) => ({ productId: x.productId, qty: x.qty })));
+  const [q, setQ] = useState('');
   const [scanning, setScanning] = useState(false);
   const [feedback, setFeedback] = useState<string>();
   const [damaged, setDamaged] = useState(bale.status === 'danado');
   const [note, setNote] = useState(bale.note ?? '');
   const [photo, setPhoto] = useState<NewPhoto | undefined>();
-  const status = baleStatusFor(bale, counted, damaged);
+  const status = baleStatusFor(bale, counted, damaged, extras);
   const total = bale.items.reduce((s, i) => s + i.qty, 0);
   const first = products.get(bale.items[0]?.productId ?? '');
+  const found = q.trim()
+    ? [...products.values()].filter((p) => p.active !== false && !bale.items.some((i) => i.productId === p.id) && !extras.some((x) => x.productId === p.id) && matchesSearch(p, q)).sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    : [];
+  const addExtra = (productId: string, qty = 1) => {
+    setExtras((s) => (s.some((x) => x.productId === productId) ? s.map((x) => (x.productId === productId ? { ...x, qty: x.qty + qty } : x)) : [...s, { productId, qty }]));
+    setQ('');
+  };
 
   const onScan = async (code: string) => {
     const m = await findByCode(ctx, code);
     const pid = m.kind === 'product' ? m.product.id : null;
     const item = bale.items.find((i) => i.productId === pid);
     if (!item) {
-      setFeedback(m.kind === 'product' ? `${m.product.name} no viene en este bulto: anótalo en la nota.` : m.kind === 'none' ? `No conozco el código ${m.code}.` : 'Ese código no es de un producto.');
+      if (m.kind === 'product') {
+        addExtra(m.product.id);
+        setScanning(true);
+        const now = (extras.find((x) => x.productId === m.product.id)?.qty ?? 0) + 1;
+        setFeedback(`+1 · ${m.product.name}: ${now} (no estaba en la lista de este bulto)`);
+        return;
+      }
+      setFeedback(m.kind === 'none' ? `No conozco el código ${m.code}.` : 'Ese código no es de un producto.');
       return;
     }
     const base = scanning ? counted : Object.fromEntries(bale.items.map((i) => [i.productId, 0]));
@@ -250,14 +282,14 @@ function BaleSheet({ arrival, bale, products, onClose }: { arrival: Arrival; bal
     setFeedback(`+1 · ${p?.name ?? ''}: ${now} de ${item.qty}`);
   };
 
-  const save = (bien: boolean) =>
+  const save = (how: 'bien' | 'contado' | 'noLlego') =>
     void run(
       async () => {
-        const b = await checkBale(ctx, arrival.id, bale.id, bien ? { bien: true, note } : { counted, damaged, note, photo });
+        const b = await checkBale(ctx, arrival.id, bale.id, how === 'bien' ? { bien: true, note } : how === 'noLlego' ? { noLlego: true, note } : { counted, extras, damaged, note, photo });
         onClose();
         return b;
       },
-      (b) => `Bulto ${b.number}: ${BALE_STATUS_LABEL[b.status].toLowerCase()}.`,
+      (b) => (how === 'noLlego' ? `Bulto ${b.number}: no llegó.` : `Bulto ${b.number}: ${BALE_STATUS_LABEL[b.status].toLowerCase()}.`),
     );
 
   return (
@@ -291,7 +323,51 @@ function BaleSheet({ arrival, bale, products, onClose }: { arrival: Arrival; bal
               </li>
             );
           })}
+          {extras.map((x) => {
+            const p = products.get(x.productId);
+            return (
+              <li key={x.productId} className="grid gap-2 rounded-2xl border border-accent p-3" aria-label={`Vino de más: ${p?.name ?? x.productId}`}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="min-w-0 font-semibold break-words">{p?.name ?? x.productId}</p>
+                  <Pill tone="info">No estaba en la lista</Pill>
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <QtyStepper label={`Vinieron de ${p?.name ?? 'el producto'}`} value={x.qty} onChange={(v) => setExtras((s) => s.map((y) => (y.productId === x.productId ? { ...y, qty: v } : y)))} unit={p ? unitOf(p).many : 'u.'} />
+                  </div>
+                  <Button variant="ghost" icon={Trash2} aria-label={`Quitar ${p?.name ?? 'este producto'}`} onClick={() => setExtras((s) => s.filter((y) => y.productId !== x.productId))} />
+                </div>
+              </li>
+            );
+          })}
         </ul>
+        <div className="grid gap-2 rounded-2xl bg-surface-2 p-3">
+          <p className="font-semibold">¿Vino otro producto?</p>
+          <p className="text-sm text-muted">Si en este bulto vino un mazo que la lista no decía (por ejemplo, el de otro bulto), búscalo y anota cuántos. No cuenta como falta: queda como «llegó en otro bulto».</p>
+          <label className="field">
+            <span className="field-label sr-only">Buscar el producto que vino</span>
+            <span className="relative block">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input className="input pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca por nombre, medida o capa" aria-label="Buscar el producto que vino" />
+            </span>
+          </label>
+          {q.trim() ? (
+            found.length ? (
+              <ul className="grid max-h-60 gap-1 overflow-y-auto" aria-label="Productos para agregar al bulto">
+                {found.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-left" onClick={() => addExtra(p.id)}>
+                      <Plus className="h-4 w-4 flex-none text-accent" aria-hidden />
+                      <span className="min-w-0 break-words">{p.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">No encuentro «{q.trim()}».</p>
+            )
+          ) : null}
+        </div>
         <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface-2 p-3">
           <input type="checkbox" className="h-5 w-5 flex-none" checked={damaged} onChange={(e) => setDamaged(e.target.checked)} />
           <span>
@@ -306,14 +382,25 @@ function BaleSheet({ arrival, bale, products, onClose }: { arrival: Arrival; bal
           {bale.photoIds?.length ? <span className="text-sm text-muted">{bale.photoIds.length} foto(s) guardada(s)</span> : null}
         </div>
         <p className={`rounded-2xl p-3 font-semibold ${status === 'bien' ? 'bg-ok-soft text-ok' : status === 'danado' ? 'bg-danger-soft text-danger' : 'bg-warn-soft text-warn'}`}>
-          {status === 'bien' ? 'Todo cuadra con la lista.' : status === 'danado' ? 'Queda como dañado.' : status === 'falta' ? 'Queda con falta.' : 'Queda con sobra.'}
+          {status === 'bien'
+            ? 'Todo cuadra con la lista.'
+            : status === 'danado'
+              ? 'Queda como dañado.'
+              : status === 'distinto'
+                ? 'Queda como «vino otro producto».'
+                : status === 'falta'
+                  ? 'Queda con falta.'
+                  : 'Queda con sobra.'}
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Button variant="primary" icon={CheckCircle2} busy={busy} onClick={() => save(true)} disabled={damaged}>
+          <Button variant="primary" icon={CheckCircle2} busy={busy} onClick={() => save('bien')} disabled={damaged || extras.length > 0}>
             Bien, está completo
           </Button>
-          <Button icon={ClipboardCheck} busy={busy} onClick={() => save(false)} disabled={damaged && !note.trim()}>
+          <Button icon={ClipboardCheck} busy={busy} onClick={() => save('contado')} disabled={damaged && !note.trim()}>
             Guardar conteo
+          </Button>
+          <Button variant="ghost" icon={PackageX} busy={busy} className="sm:col-span-2" onClick={() => save('noLlego')}>
+            Este bulto no llegó
           </Button>
         </div>
       </div>
@@ -402,6 +489,7 @@ export function DifferencesSection({ d, report }: { d: ArrivalDetail; report: Di
       setPdfUrl(pdfObjectUrl(bytes));
     }, 'PDF de diferencias listo.');
   const changed = report.byProduct.filter((x) => x.diff !== 0);
+  const moved = report.byProduct.filter((x) => x.moved > 0);
   return (
     <Section title="Diferencias de la importación">
       <Card className="grid gap-4 p-4 sm:p-5" aria-label="Diferencias de la importación">
@@ -413,6 +501,21 @@ export function DifferencesSection({ d, report }: { d: ArrivalDetail; report: Di
             {report.diff === 0 ? 'Cuadra' : `${report.diff > 0 ? 'Sobran' : 'Faltan'} ${Math.abs(report.diff)} · ${signedMoney(report.value)}`}
           </p>
         </div>
+        {moved.length ? (
+          <div className="grid gap-2 rounded-2xl bg-info-soft p-3" aria-label="Llegaron en otro bulto">
+            <p className="font-semibold text-ink">{report.moved} llegaron en otro bulto (no faltan)</p>
+            <ul className="grid gap-1 text-sm">
+              {moved.map((x) => {
+                const p = d.products.get(x.productId);
+                return (
+                  <li key={x.productId} className="break-words">
+                    {p?.name ?? x.productId}: {p ? unitsText(p, x.moved) : x.moved} en otro bulto
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
         {changed.length ? (
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {changed.map((x) => {

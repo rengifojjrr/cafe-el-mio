@@ -1,13 +1,16 @@
 // «Cargar lista de empaque»: de un Excel o CSV (se eligen las columnas y se reconoce cada producto
 // por su código o por vitola, medida y capa; lo que no se reconoce se elige a mano) o escrita a
 // mano. Al final se revisan los bultos (pueden ser mixtos) y se guarda.
-import { ArrowRight, FileSpreadsheet, Keyboard, PackagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, FileSpreadsheet, Keyboard, PackagePlus, Plus, Save, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { Arrival, Product } from '../../data/types';
 import { unitOf } from '../../domain/products';
-import { PACKING_ROLES, detectPackingColumns, groupIntoBales, parsePackingList, type PackingColumns, type PackingLine, type PackingRole } from '../../domain/receiving';
+import { PACKING_ROLES, detectPackingColumns, groupIntoBales, packingTotals, parsePackingList, reshapePackingRows, type PackingColumns, type PackingLine, type PackingRole, type PackingSheetInfo } from '../../domain/receiving';
 import { fmtMoney } from '../../lib/money';
-import { readSheetFile, type SheetTable } from '../../lib/sheets';
+import { readSheetRows, type SheetTable } from '../../lib/sheets';
+import { hojaDesdeFilas } from '../../domain/envio-fabrica';
+import { marcarListaUsada, type ListaFabrica } from '../../services/envio-fabrica';
+import { fmtDate } from '../../lib/time';
 import { useLine } from '../../app/line-context';
 import { savePackingList } from '../../services/receiving';
 import { Button, Pill, SelectInput, Sheet } from '../../ui/kit';
@@ -24,6 +27,8 @@ interface EditItem {
 interface EditBale {
   key: number;
   number: string;
+  /** Para quién viene (si la lista trae varios clientes). */
+  client: string;
   items: EditItem[];
 }
 
@@ -33,24 +38,44 @@ let keySeq = 0;
 const nextKey = () => (keySeq += 1);
 
 function fromArrival(a: Arrival): EditBale[] {
-  return (a.bales ?? []).map((b) => ({ key: nextKey(), number: b.number, items: b.items.map((i) => ({ key: nextKey(), productId: i.productId, qty: i.qty, unitCost: i.unitCost })) }));
+  return (a.bales ?? []).map((b) => ({ key: nextKey(), number: b.number, client: b.client ?? '', items: b.items.map((i) => ({ key: nextKey(), productId: i.productId, qty: i.qty, unitCost: i.unitCost })) }));
 }
 
-export function PackingListSheet({ arrival, products, onClose, start }: { arrival: Arrival; products: Map<string, Product>; onClose: () => void; start: 'archivo' | 'mano' | 'editar' }) {
+export function PackingListSheet({
+  arrival,
+  products,
+  onClose,
+  start,
+  fabrica,
+}: {
+  arrival: Arrival;
+  products: Map<string, Product>;
+  onClose: () => void;
+  start: 'archivo' | 'mano' | 'editar' | 'fabrica';
+  /** La lista que escribió la fábrica por su enlace (con start = 'fabrica'). */
+  fabrica?: ListaFabrica | null;
+}) {
   const { ctx } = useLine();
   const { push } = useToast();
   const { run, busy } = useAction();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [step, setStep] = useState<Step>(start === 'editar' ? 'revisar' : start === 'mano' ? 'revisar' : 'inicio');
-  const [table, setTable] = useState<SheetTable | null>(null);
-  const [fileName, setFileName] = useState('');
-  const [cols, setCols] = useState<PackingColumns>({});
+  // La lista de la fábrica entra como si fuera su Excel: mismas columnas, mismo reconocer productos.
+  const deFabrica = useMemo(() => (start === 'fabrica' && fabrica?.filas.length ? hojaDesdeFilas(fabrica.filas, fabrica.fecha_envio) : null), [start, fabrica]);
+  const [step, setStep] = useState<Step>(deFabrica ? 'columnas' : start === 'editar' || start === 'mano' ? 'revisar' : 'inicio');
+  const [table, setTable] = useState<SheetTable | null>(deFabrica?.table ?? null);
+  const [fileName, setFileName] = useState(deFabrica ? 'La lista de la fábrica' : '');
+  const [cols, setCols] = useState<PackingColumns>(() => (deFabrica ? detectPackingColumns(deFabrica.table.headers) : {}));
   const [lines, setLines] = useState<PackingLine[]>([]);
   const [skipped, setSkipped] = useState<{ row: number; reason: string }[]>([]);
   /** Producto elegido para cada descripción (texto de la lista → producto). */
   const [picks, setPicks] = useState<Record<string, string>>({});
-  const [bales, setBales] = useState<EditBale[]>(() => (start === 'editar' ? fromArrival(arrival) : start === 'mano' ? [{ key: nextKey(), number: '1', items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }] : []));
+  const [bales, setBales] = useState<EditBale[]>(() => (start === 'editar' ? fromArrival(arrival) : start === 'mano' ? [{ key: nextKey(), number: '1', client: '', items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }] : []));
   const [reading, setReading] = useState(false);
+  /** Lo que dice la hoja de la fábrica (fecha de envío, resumen, clientes). */
+  const [info, setInfo] = useState<PackingSheetInfo | null>(deFabrica?.info ?? null);
+  /** Los clientes de la lista que entran en esta importación. */
+  const [included, setIncluded] = useState<string[]>(deFabrica?.info.clients ?? []);
+  const [shippedOn, setShippedOn] = useState(deFabrica?.info.shipDate ?? arrival.shippedOn ?? '');
 
   const all = useMemo(() => [...products.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')), [products]);
   const options = (preferred: string[] = []) => {
@@ -62,8 +87,12 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
   const onFile = async (f: File) => {
     setReading(true);
     try {
-      const t = await readSheetFile(f);
+      const { table: t, info: meta } = reshapePackingRows(await readSheetRows(f));
+      if (!t.headers.length) throw new Error('El archivo está vacío.');
       setTable(t);
+      setInfo(meta);
+      setIncluded(meta.clients);
+      if (meta.shipDate) setShippedOn(meta.shipDate);
       setFileName(f.name);
       setCols(detectPackingColumns(t.headers));
       setStep('columnas');
@@ -84,7 +113,13 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
       push('error', 'Elige con qué se reconoce el producto: medida o vitola, capa, código o descripción.');
       return;
     }
-    const r = parsePackingList(table, cols, all);
+    const parsed = parsePackingList(table, cols, all);
+    const someClients = Boolean(info?.clients.length);
+    if (someClients && included.length === 0) {
+      push('error', 'Marca al menos un cliente cuyos bultos entran en esta importación.');
+      return;
+    }
+    const r = someClients ? { ...parsed, lines: parsed.lines.filter((l) => !l.client || included.includes(l.client)) } : parsed;
     if (r.lines.length === 0) {
       push('error', 'No encontré líneas con bulto y mazos. Revisa las columnas elegidas.');
       return;
@@ -99,9 +134,9 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
 
   // Descripciones distintas de la lista (cada una se resuelve una vez).
   const groups = useMemo(() => {
-    const map = new Map<string, { text: string; lines: number; qty: number; candidates: string[]; auto: boolean }>();
+    const map = new Map<string, { text: string; lines: number; qty: number; candidates: string[]; auto: boolean; mixed: boolean }>();
     for (const l of lines) {
-      const g = map.get(l.text) ?? { text: l.text, lines: 0, qty: 0, candidates: l.candidates, auto: Boolean(l.productId) };
+      const g = map.get(l.text) ?? { text: l.text, lines: 0, qty: 0, candidates: l.candidates, auto: Boolean(l.productId), mixed: Boolean(l.mixed) };
       g.lines += 1;
       g.qty += l.qty;
       map.set(l.text, g);
@@ -109,13 +144,24 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
     return [...map.values()].sort((a, b) => Number(a.auto) - Number(b.auto));
   }, [lines]);
   const unresolved = groups.filter((g) => !picks[g.text]).length;
+  const read = useMemo(() => packingTotals(lines), [lines]);
+  /** ¿Lo leído cuadra con el resumen de la hoja? (solo si se cargó la hoja entera, con todos sus clientes). */
+  const allClients = !info?.clients.length || included.length === info.clients.length;
+  const declared = info?.declared;
+  const sameAsSheet = declared && allClients ? (declared.bales === undefined || declared.bales === read.bales) && (declared.qty === undefined || declared.qty === read.qty) && (declared.units === undefined || !read.units || declared.units === read.units) : null;
+  const clientChecks = (info?.declaredByClient ?? [])
+    .filter((c) => included.includes(c.client))
+    .map((c) => {
+      const got = read.byClient.find((x) => x.client === c.client);
+      return { ...c, got, ok: Boolean(got) && (c.qty === undefined || got!.qty === c.qty) && (c.units === undefined || !got!.units || got!.units === c.units) };
+    });
 
   const toEditor = () => {
     const resolved = lines.map((l) => {
       const productId = picks[l.text]!;
-      return { bale: l.bale, productId, qty: l.qty, unitCost: l.unitCost ?? products.get(productId)?.cost ?? 0 };
+      return { bale: l.bale, productId, qty: l.qty, unitCost: l.unitCost ?? products.get(productId)?.cost ?? 0, client: l.client };
     });
-    setBales(groupIntoBales(resolved).map((b) => ({ key: nextKey(), number: b.number, items: b.items.map((i) => ({ key: nextKey(), productId: i.productId, qty: i.qty, unitCost: i.unitCost })) })));
+    setBales(groupIntoBales(resolved).map((b) => ({ key: nextKey(), number: b.number, client: b.client ?? '', items: b.items.map((i) => ({ key: nextKey(), productId: i.productId, qty: i.qty, unitCost: i.unitCost })) })));
     setStep('revisar');
   };
 
@@ -134,11 +180,15 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
   const save = () =>
     void run(async () => {
       const a = await savePackingList(ctx, arrival.id, {
+        ...(shippedOn ? { shippedOn } : {}),
         bales: bales.map((b) => ({
           number: b.number,
+          ...(b.client.trim() ? { client: b.client.trim() } : {}),
           items: b.items.map((i) => ({ productId: i.productId, qty: i.qty === '' ? 0 : i.qty, unitCost: i.unitCost === '' ? undefined : i.unitCost })),
         })),
       });
+      // La tarjeta de la fábrica deja de ofrecerla como nueva (si falla, solo se vuelve a ofrecer).
+      if (deFabrica) await marcarListaUsada(arrival.id).catch(() => undefined);
       onClose();
       return a;
     }, (a) => `Lista de empaque guardada: ${a.bales?.length ?? 0} bultos.`);
@@ -147,7 +197,7 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
     <Sheet open onClose={onClose} title="Lista de empaque" wide>
       {step === 'inicio' ? (
         <div className="grid gap-4">
-          <p className="text-muted">Carga la lista que manda la fábrica (Excel o CSV con bulto, medida o vitola, capa, mazos, tabacos por mazo y costo) o escríbela a mano. Un bulto puede traer varios productos.</p>
+          <p className="text-muted">Carga la lista que manda la fábrica (su «Control de empaque» en Excel tal como viene, aunque traiga varios clientes, o un CSV con bulto, medida o vitola, capa, mazos y costo) o escríbela a mano. Un bulto puede traer varios productos.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Button variant="primary" big icon={FileSpreadsheet} busy={reading} onClick={() => fileRef.current?.click()}>
               Cargar Excel o CSV
@@ -156,7 +206,7 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
               big
               icon={Keyboard}
               onClick={() => {
-                setBales([{ key: nextKey(), number: '1', items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }]);
+                setBales([{ key: nextKey(), number: '1', client: '', items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }]);
                 setStep('revisar');
               }}
             >
@@ -183,8 +233,22 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
       {step === 'columnas' && table ? (
         <div className="grid gap-4">
           <p className="text-muted">
-            <b className="text-ink">{fileName}</b>: {table.rows.length} filas. Revisa qué columna es cada cosa (las que encontré ya están elegidas).
+            <b className="text-ink">{fileName}</b>: {table.rows.length} filas{info?.reshaped ? ' (la ordené: quité títulos, totales y encabezados repetidos)' : ''}. Revisa qué columna es cada cosa (las que encontré ya están elegidas).
+            {info?.shipDate ? <> Salió de la fábrica el <b className="text-ink">{fmtDate(info.shipDate)}</b>.</> : null}
           </p>
+          {info && info.clients.length > 1 ? (
+            <fieldset className="grid gap-2 rounded-2xl border border-line p-3">
+              <legend className="px-1 font-semibold">La lista trae bultos de {info.clients.length} clientes: ¿cuáles entran en esta importación?</legend>
+              <div className="flex flex-wrap gap-2">
+                {info.clients.map((c) => (
+                  <label key={c} className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 ${included.includes(c) ? 'border-accent bg-accent-soft' : 'border-line'}`}>
+                    <input type="checkbox" className="h-5 w-5" checked={included.includes(c)} onChange={(e) => setIncluded((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))} />
+                    <span>{c}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           <div className="min-w-0 overflow-x-auto rounded-2xl border border-line">
             <table className="table text-sm">
               <thead>
@@ -231,6 +295,30 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
             {lines.length} líneas en {new Set(lines.map((l) => l.bale)).size} bultos.{' '}
             {unresolved ? <b className="text-warn">Elige el producto de {unresolved === 1 ? 'la línea que no reconocí' : `las ${unresolved} descripciones que no reconocí`}.</b> : 'Reconocí todos los productos: revisa que estén bien.'}
           </p>
+          <div className={`grid gap-1 rounded-2xl p-3 text-sm ${sameAsSheet === false ? 'bg-warn-soft' : 'bg-surface-2'}`} aria-label="Lo que leí">
+            <p className="font-semibold text-ink">
+              Leí {read.bales} bulto{read.bales === 1 ? '' : 's'} · {read.qty.toLocaleString('en-US')} mazos{read.units ? ` · ${read.units.toLocaleString('en-US')} tabacos` : ''}
+            </p>
+            {declared && sameAsSheet !== null ? (
+              <p className={`flex items-center gap-2 ${sameAsSheet ? 'text-ok' : 'font-semibold text-warn'}`}>
+                {sameAsSheet ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <AlertTriangle className="h-4 w-4" aria-hidden />}
+                La hoja dice {declared.bales !== undefined ? `${declared.bales} bultos · ` : ''}
+                {declared.qty !== undefined ? `${declared.qty.toLocaleString('en-US')} mazos` : ''}
+                {declared.units !== undefined ? ` · ${declared.units.toLocaleString('en-US')} tabacos` : ''}
+                {sameAsSheet ? ': cuadra.' : ': no cuadra, revisa la lista antes de guardar.'}
+              </p>
+            ) : null}
+            {clientChecks.length ? (
+              <ul className="grid gap-0.5">
+                {clientChecks.map((c) => (
+                  <li key={c.client} className={c.ok ? 'text-muted' : 'font-semibold text-warn'}>
+                    {c.client}: {c.got ? `${c.got.qty.toLocaleString('en-US')} mazos` : 'nada'}
+                    {c.ok ? ' ✓' : ` (la hoja dice ${c.qty?.toLocaleString('en-US') ?? '—'} mazos)`}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           {skipped.length ? (
             <p className="text-sm text-muted">
               Salté {skipped.length} fila{skipped.length === 1 ? '' : 's'}: {skipped.slice(0, 4).map((s) => `fila ${s.row} (${s.reason.toLowerCase()})`).join(', ')}
@@ -243,7 +331,7 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="min-w-0 font-semibold break-words">«{g.text}»</p>
                   <span className="text-sm text-muted">
-                    {g.lines} línea{g.lines === 1 ? '' : 's'} · {g.qty} mazos {g.auto ? <Pill tone="ok">Reconocido</Pill> : <Pill tone="warn">Elegir</Pill>}
+                    {g.lines} línea{g.lines === 1 ? '' : 's'} · {g.qty} mazos {g.auto ? <Pill tone="ok">Reconocido</Pill> : g.mixed ? <Pill tone="warn">Varias capas: elige</Pill> : <Pill tone="warn">Elegir</Pill>}
                   </span>
                 </div>
                 <SelectInput
@@ -267,13 +355,21 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
           <p className="text-muted">
             {bales.length} bulto{bales.length === 1 ? '' : 's'} · {totals.qty} en total · {fmtMoney(totals.cost)} al costo. Cada bulto puede traer varios productos.
           </p>
+          <label className="field max-w-xs">
+            <span className="field-label">Salió de la fábrica el (opcional)</span>
+            <input className="input" type="date" value={shippedOn} onChange={(e) => setShippedOn(e.target.value)} aria-label="Fecha de envío" />
+          </label>
           <ul className="grid gap-3">
             {bales.map((b) => (
               <li key={b.key} className="grid gap-2 rounded-2xl border border-line p-3" aria-label={`Bulto ${b.number || 'sin número'}`}>
                 <div className="flex items-end gap-2">
-                  <label className="field min-w-0 flex-1">
+                  <label className="field w-24 flex-none">
                     <span className="field-label">Bulto</span>
                     <input className="input" value={b.number} onChange={(e) => update(b.key, (x) => ({ ...x, number: e.target.value }))} aria-label="Número de bulto" />
+                  </label>
+                  <label className="field min-w-0 flex-1">
+                    <span className="field-label">Para (opcional)</span>
+                    <input className="input" value={b.client} onChange={(e) => update(b.key, (x) => ({ ...x, client: e.target.value }))} aria-label={`Para quién es el bulto ${b.number}`} placeholder="Cliente" />
                   </label>
                   <Button variant="ghost" icon={Trash2} aria-label={`Quitar el bulto ${b.number}`} onClick={() => setBales((s) => s.filter((x) => x.key !== b.key))} />
                 </div>
@@ -329,7 +425,7 @@ export function PackingListSheet({ arrival, products, onClose, start }: { arriva
             onClick={() =>
               setBales((s) => {
                 const last = Number(s.at(-1)?.number);
-                return [...s, { key: nextKey(), number: Number.isFinite(last) ? String(last + 1) : String(s.length + 1), items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }];
+                return [...s, { key: nextKey(), number: Number.isFinite(last) ? String(last + 1) : String(s.length + 1), client: s.at(-1)?.client ?? '', items: [{ key: nextKey(), productId: '', qty: '', unitCost: '' }] }];
               })
             }
           >

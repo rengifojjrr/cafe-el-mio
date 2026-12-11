@@ -242,6 +242,18 @@ export function searchText(p: Pick<Product, 'name' | 'sku' | 'brandLine' | 'attr
   return normalize([p.name, p.familyName, p.variantLabel, p.sku, p.barcode, p.brandLine, capa, ...attrs].filter(Boolean).join(' '));
 }
 
+/**
+ * ¿El producto sale al buscar `query`? Cada palabra tiene que estar en algún sitio del nombre, la familia, la
+ * capa, el SKU… («box press» saca todos los Box Press; «press 54» o «habano churchill» también sirven).
+ * Sin palabras, no sale nada.
+ */
+export function matchesSearch(p: Parameters<typeof searchText>[0], query: string): boolean {
+  const words = normalize(query).split(' ').filter(Boolean);
+  if (!words.length) return false;
+  const text = searchText(p);
+  return words.every((w) => text.includes(w));
+}
+
 /** Cantidad que se propone al pedir: 10 mazos o una caja. */
 export function defaultOrderQty(p: Pick<Product, 'unitName' | 'packSize'>): number {
   return p.unitName === 'mazo' ? 10 : Math.max(1, p.packSize);

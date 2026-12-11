@@ -23,7 +23,7 @@ export interface InvitacionAbierta {
   id: string;
   nombre: string;
   correo: string;
-  rol: 'admin' | 'direccion' | 'seller';
+  rol: 'admin' | 'direccion' | 'seller' | 'fabrica';
   creada_en: string;
   vence_en: string;
   estado: 'vigente' | 'vencida';
@@ -45,7 +45,7 @@ export function linkDeAcceso(token: string): string {
  */
 export async function invitar(
   ctx: Ctx,
-  input: { nombre: string; correo: string; rol: 'admin' | 'direccion' | 'seller'; dias: number; vendedorId?: string },
+  input: { nombre: string; correo: string; rol: 'admin' | 'direccion' | 'seller' | 'fabrica'; dias: number; vendedorId?: string; proveedor?: string },
 ): Promise<{ link: string; venceEn: string }> {
   const correo = input.correo.trim().toLowerCase();
   const nombre = input.nombre.trim();
@@ -58,6 +58,12 @@ export async function invitar(
     const v = input.vendedorId ? await getLineRepo(PROGRAM_LINE).users.get(input.vendedorId) : undefined;
     if (!v || v.role !== 'seller' || !v.active) throw new Error('Elige el vendedor (dado de alta y activo en Usuarios).');
     usuarioApp = v.id;
+  }
+  // La fábrica, si se elige, queda atada a un proveedor: solo ve sus importaciones.
+  if (input.rol === 'fabrica') {
+    const p = (input.proveedor ?? '').trim();
+    if (p.length > 120) throw new Error('El nombre del proveedor es muy largo.');
+    usuarioApp = p || null;
   }
   // Lo que todavía no subió este teléfono (por ejemplo, el vendedor recién dado de alta).
   await sincronizar();
