@@ -373,8 +373,9 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 Todo el detalle en `docs/SEGURIDAD.md`. Lo que queda en manos de Juan (son cosas del proyecto compartido o de
 secretos, que no se tocan desde aquí):
 
-- **Supabase → Authentication**: protección de contraseñas filtradas, límites de intentos de inicio de sesión y,
-  si se quiere, CAPTCHA. Afecta también a las otras apps del proyecto.
+- **Supabase → Authentication (opcional)**: bajar el límite de «sign ups and sign ins» de 30 a 15 cada 5 minutos.
+  Afecta a todas las apps del proyecto y gana poco. CAPTCHA no (deja sin entrar a todas las apps); las contraseñas
+  filtradas ya las revisa la app (`docs/SEGURIDAD.md`, «Supabase Auth»).
 - **Tema de ntfy para las alertas** (`update tabaco.alertas set ntfy_tema = '…';` en la consola SQL). Sin tema, las
   alertas quedan anotadas en `tabaco.auditoria` y no le llegan a nadie.
 - **Copia cifrada fuera de Supabase** (los esquemas `tabaco` y `tabaco_web`, y las fotos cuando haya), con un
