@@ -36,7 +36,8 @@ create table auth.users (
   reauthentication_token text,
   phone_change text,
   phone_change_token text,
-  is_super_admin boolean
+  is_super_admin boolean,
+  last_sign_in_at timestamptz
 );
 
 create table auth.identities (
@@ -99,6 +100,20 @@ language sql as $$
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command;
   select 1::bigint;
 $$;
+
+-- ---------- Permisos por omisión de Supabase ----------
+-- Supabase deja que anon y authenticated ejecuten toda función nueva del esquema public: una función
+-- que se olvida de quitárselo queda abierta. Se imita para que las pruebas lo noten.
+alter default privileges in schema public grant execute on functions to anon, authenticated;
+
+-- ---------- pg_net ----------
+-- No sale a internet: guarda cada llamada para poder comprobar que la alerta salió y a dónde.
+create schema net;
+create table net.prueba_envios (id bigint generated always as identity primary key, url text, body jsonb);
+create function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+                              headers jsonb default '{"Content-Type": "application/json"}'::jsonb,
+                              timeout_milliseconds integer default 5000) returns bigint
+language sql as $$ insert into net.prueba_envios (url, body) values (url, body) returning id $$;
 
 -- ---------- Ayuda para las pruebas ----------
 create schema prueba;
