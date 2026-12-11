@@ -1,0 +1,1 @@
+var e=(e,t,n=0)=>t.every((t,r)=>e[n+r]===t);async function t(t){let n=new Uint8Array(await t.slice(0,16).arrayBuffer());return e(n,[137,80,78,71,13,10,26,10])?`image/png`:e(n,[255,216,255])?`image/jpeg`:e(n,[82,73,70,70])&&e(n,[87,69,66,80],8)?`image/webp`:e(n,[37,80,68,70,45])?`application/pdf`:null}async function n(e){return await t(e)===`application/pdf`}export{t as n,n as t};
