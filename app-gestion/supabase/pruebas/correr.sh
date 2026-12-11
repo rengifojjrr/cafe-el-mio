@@ -52,4 +52,9 @@ for p in $(ls "$AQUI"/*.sql | grep -v '/00_supabase_simulado\.sql$' | sort -V); 
   echo "· prueba $(basename "$p")"
   correr_psql -c 'begin' -f "$p" -c 'rollback'
 done
+# Pruebas que necesitan varias conexiones a la vez (carreras): escriben de verdad en esta base desechable.
+for p in $(ls "$AQUI"/*.sh 2>/dev/null | grep -v '/correr\.sh$' | sort -V); do
+  echo "· prueba $(basename "$p")"
+  PGHOST="$TMP" PGPORT="$PUERTO" bash "$p"
+done
 echo "Todo en orden: las migraciones entran desde cero y las pruebas pasan."
