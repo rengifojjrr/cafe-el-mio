@@ -1,0 +1,25 @@
+# Puntos 4 y 5 de docs/SEGURIDAD.md: en cada subida, ninguna llave secreta en el repo ni en su historial.
+name: Seguridad
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Escáner propio (archivos, compilación e historial)
+        run: node app-gestion/scripts/revisar-secretos.mjs --historial
+      - name: gitleaks (historial completo)
+        run: |
+          curl -sSL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gl.tgz" | sha256sum -c -
+          tar xzf gl.tgz gitleaks
+          ./gitleaks git --redact --no-banner .
