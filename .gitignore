@@ -8,3 +8,8 @@ app-gestion/public/marca
 app-gestion/test-results
 app-gestion/playwright-report
 app-gestion/.vite
+
+# Secretos: ningún .env entra al repo (es público). Las plantillas sin valores sí.
+.env
+.env.*
+!.env.example
