@@ -1,0 +1,1 @@
+import{d as e}from"./cliente-Cvyz_F9e.js";var t=null;function n(){if(t!==null)return t;try{return typeof localStorage<`u`&&localStorage.getItem(`pruebas:datos-de-ejemplo`)===`1`}catch{return!1}}var r=!0;function i(){return r&&!n()}function a(t){if(!i())return!0;if(!t)return!1;let n=e();return!!n?.cuentaApp&&n.cuentaApp===t}export{a as n,n as r,i as t};
