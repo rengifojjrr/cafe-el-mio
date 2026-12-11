@@ -373,6 +373,9 @@ Lo que sigue dependiendo de Odoo **fuera del código** y hay que resolver antes 
 Todo el detalle en `docs/SEGURIDAD.md`. Lo que queda en manos de Juan (son cosas del proyecto compartido o de
 secretos, que no se tocan desde aquí):
 
+- **Vercel no publica la tienda desde el 10/12** (el «Ignored Build Step» no encuentra la versión anterior en su clon
+  corto): la política de contenido y las rondas 11 y 12 no están en línea. El comando que lo arregla está en
+  `docs/SEGURIDAD.md`, punto 1 de la lista de Juan.
 - **Supabase → Authentication**: protección de contraseñas filtradas, límites de intentos de inicio de sesión y,
   si se quiere, CAPTCHA. Afecta también a las otras apps del proyecto.
 - **Tema de ntfy para las alertas** (`update tabaco.alertas set ntfy_tema = '…';` en la consola SQL). Sin tema, las

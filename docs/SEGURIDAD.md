@@ -33,7 +33,7 @@ Estados de la tabla:
 | 8 | **Carreras** (50 a la vez → 1 éxito) | bien | `app-gestion/supabase/pruebas/paralelo.sh`: 50 pedidos a la vez con la misma clave dan 1 pedido y la misma referencia; 50 aceptaciones a la vez de una invitación dan 1 cuenta y 49 «ya no vale». | — |
 | 9 | **Fuerza bruta** (20 fallos → bloqueo, contar antes de comprobar) | arreglado (lo nuestro) / falta algo de Juan (el inicio de sesión) | «Consultar un pedido» no tenía freno en el servidor. Migración `tabaco_13_seguridad.sql`: cada intento se anota antes de comprobar. Bloquea con más de 10 fallos en 15 minutos por referencia o por correo, más de 30 en un día o más de 100 de todos en 10 minutos, y avisa una sola vez. Prueba: `tabaco_13_seguridad.sql` (20 fallos bloquean hasta el par correcto, otras referencias siguen, ventanas de tiempo, freno general); falla sin la migración. Los enlaces (invitación, mapa, envío) llevan 24 bytes al azar: no se adivinan. | El inicio de sesión con contraseña lo frena Supabase Auth, que es del proyecto compartido (abajo). |
 | 10 | **Inyección de instrucciones a una IA** | no aplica | Ninguna de las dos apps usa IA ni modelos de lenguaje (revisado en el código y en las dependencias). | Si un día se agrega, revisar este punto antes. |
-| 11 | **XSS guardado** | arreglado | El marcador del mapa metía el estado y el tamaño del local en el HTML sin escapar: `app-gestion/tests/unit/mapa-marcadores.test.ts` prueba 5 ataques en cada dato (fallaba en los locales). Política de contenido (CSP) **sin scripts en línea ni eval**: en la app, al compilar (`vite.config.ts`); en la tienda, con un nonce nuevo por página (`sitio-web/src/middleware.ts`, sin `'strict-dynamic'`, que dejaba correr un script armado con `createElement`). Pruebas: `app-gestion/tests/e2e/seguridad.spec.ts` (la política está; un script metido no corre; un local llamado `<img onerror=…><script>…` se ve como texto en la ficha, la lista y el mapa; la app no choca con su política) y `sitio-web/tests/unit/seguridad-csp.test.ts` más `tests/e2e/g-seguridad.spec.ts` (todas las páginas con la política; la cesta funciona; un script metido no corre). | Ver «Lo que no se pudo cerrar» (marcos). |
+| 11 | **XSS guardado** | arreglado | El marcador del mapa metía el estado y el tamaño del local en el HTML sin escapar: `app-gestion/tests/unit/mapa-marcadores.test.ts` prueba 5 ataques en cada dato (fallaba en los locales). Política de contenido (CSP) **sin scripts en línea ni eval**: en la app, al compilar (`vite.config.ts`); en la tienda, con un nonce nuevo por página (`sitio-web/src/middleware.ts`, sin `'strict-dynamic'`, que dejaba correr un script armado con `createElement`). Pruebas: `app-gestion/tests/e2e/seguridad.spec.ts` (la política está; un script metido no corre; un local llamado `<img onerror=…><script>…` se ve como texto en la ficha, la lista y el mapa; la app no choca con su política) y `sitio-web/tests/unit/seguridad-csp.test.ts` más `tests/e2e/g-seguridad.spec.ts` (todas las páginas con la política; la cesta funciona; un script metido no corre). | La tienda en producción todavía no la tiene: Vercel no publica desde el 10/12 (abajo, punto 1). Ver también «Lo que no se pudo cerrar» (marcos). |
 | 12 | **Subir un web-shell** | arreglado | El depósito aceptaba SVG (puede llevar código) y no tenía tope. Ahora: solo WebP, JPEG, PNG y PDF, hasta 10 MB (migración 13), y la app mira los **bytes** del archivo, no su nombre ni el tipo que dice traer. `app-gestion/tests/unit/archivos.test.ts`: `.php`, `.html`, `.svg` (y uno con espacios delante) renombrados a `.jpg` se rechazan sin salir del teléfono; lo bueno sube con su tipo real. `tests/unit/red-fiscal.test.ts`: lo mismo en los documentos del local. `tabaco_13_seguridad.sql`: los tipos del depósito. | — |
 | 13 | **Inyección SQL** | bien | `tabaco_seguridad_acceso.sql`, «punto 13»: 7 textos de ataque en cada filtro público; las tablas siguen intactas; ninguna función arma SQL con texto (`EXECUTE` dinámico). En la tienda local, las consultas van con parámetros (`?`). | — |
 | 14 | **Copias** (programadas, cifradas, fuera del proveedor, simulacro) | bien (dentro de Supabase) / falta algo de Juan (fuera) | Copia diaria a las 08:17 UTC (pg_cron), 30 días; hoy hay 32 copias (desde el 12/11). **Simulacro del 11 de diciembre de 2026**: en la base local, `tabaco_copias_simulacro.sql` (copia → desastre → restauración idéntica, auditoría intacta, deshacer posible); en producción, solo lectura: la copia 35 (11/12, 08:17 UTC) guarda los 1585 registros y su huella (md5) es igual a la de los 1585 que no cambiaron desde entonces; 10 son posteriores. | Las copias viven en el mismo proyecto y sin cifrar aparte: una copia **cifrada y fuera de Supabase** (abajo). |
@@ -42,20 +42,30 @@ Estados de la tabla:
 
 ## Lo que tiene que hacer Juan a mano
 
-1. **Supabase → Authentication**: encender la protección de contraseñas filtradas («leaked password protection»),
+1. **Vercel: la tienda no se publica desde el 10 de diciembre** (todas las publicaciones salen en ERROR, antes de
+   compilar). El «Ignored Build Step» del proyecto (`git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- .`)
+   compara con la última versión publicada, que quedó 25 commits atrás y ya no entra en el clon corto de Vercel
+   (`fatal: bad object c06de82…`). Mientras tanto sigue en línea la versión vieja: **la política de contenido de la
+   tienda (punto 11) y las rondas 11 y 12 están en el código, no en producción.** Arreglo: en Vercel → Settings → Git
+   → Ignored Build Step, poner
+   `P=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}; git cat-file -e "$P^{commit}" 2>/dev/null || exit 1; git diff --quiet "$P" HEAD -- .`
+   (si no encuentra la versión anterior, compila) y volver a publicar la última de `main`. Después, comprobar que la
+   página responde con la cabecera `Content-Security-Policy`. No se cambió desde aquí: el permiso para tocar la
+   configuración del proyecto de Vercel fue denegado.
+2. **Supabase → Authentication**: encender la protección de contraseñas filtradas («leaked password protection»),
    revisar los límites de intentos de inicio de sesión y considerar CAPTCHA. Son del proyecto compartido: afectan
    también a las otras apps, por eso no se tocaron.
-2. **Alertas**: elegir un tema de ntfy largo y difícil de adivinar (quien lo sepa ve las alertas), suscribirse en el
+3. **Alertas**: elegir un tema de ntfy largo y difícil de adivinar (quien lo sepa ve las alertas), suscribirse en el
    teléfono con la app ntfy y ponerlo en la consola SQL del proyecto:
    `update tabaco.alertas set ntfy_tema = '<el tema>';`
-3. **Copia fuera de Supabase, cifrada**: por ejemplo, una vez por semana un `pg_dump` de los esquemas `tabaco` y
+4. **Copia fuera de Supabase, cifrada**: por ejemplo, una vez por semana un `pg_dump` de los esquemas `tabaco` y
    `tabaco_web`, cifrado (age o gpg) y guardado fuera del proveedor (su computadora, Drive, Backblaze). La cadena de
    conexión es un secreto: nunca en este repo, que es público. Después, restaurarla una vez en una base de prueba y
    anotar la fecha aquí. Hasta entonces, una copia al mes desde la app («Bajar una copia») es lo mínimo.
-4. **En su copia del repo**: `git config core.hooksPath .githooks`, para que el aviso de secretos corra antes de
+5. **En su copia del repo**: `git config core.hooksPath .githooks`, para que el aviso de secretos corra antes de
    cada commit (en GitHub ya corre solo).
-5. **Nada que rotar**: no se encontró ningún secreto expuesto, ni hoy ni en el historial.
-6. **Lo compartido que no se tocó**: los permisos por omisión de `public` (Supabase da ejecutar a `anon` en cada
+6. **Nada que rotar**: no se encontró ningún secreto expuesto, ni hoy ni en el historial.
+7. **Lo compartido que no se tocó**: los permisos por omisión de `public` (Supabase da ejecutar a `anon` en cada
    función nueva; las nuestras se lo quitan una por una) y extensiones instaladas en `public` por otras apps. Si un día
    el proyecto es solo de Tabaco (`docs/MUDANZA.md`), conviene cerrarlos.
 
