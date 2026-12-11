@@ -104,6 +104,6 @@ describe('escáner de secretos', () => {
     const enHistorial: Hallazgo[] = revisar(dir, { historial: true });
     expect(enHistorial).toHaveLength(1);
     expect(enHistorial[0]).toMatchObject({ archivo: 'config.js', nombre: 'Stripe: llave secreta' });
-    expect(enHistorial[0].commit).toMatch(/^[0-9a-f]{7}$/);
+    expect(enHistorial[0]?.commit).toMatch(/^[0-9a-f]{7}$/);
   });
 });
