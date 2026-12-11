@@ -11,6 +11,7 @@ import { type Ctx, NotFoundError, ValidationError, audit, guard, mutate, nowIso 
 import { loadMarketIndex } from './markets';
 import { loadStoreForActor, scopedStores } from './stores';
 import { vigente } from '../domain/invoices';
+import { tipoReal } from '../lib/archivos';
 
 /** Tamaño máximo de un PDF de documento (las fotos se comprimen antes). */
 export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
@@ -64,15 +65,18 @@ export interface NewDocument {
 
 /** Sube la foto o el PDF de un documento del local (reemplaza el anterior). */
 export async function uploadStoreDocument(ctx: Ctx, storeId: string, kind: StoreDocumentKind, file: NewDocument): Promise<string> {
-  const isPdf = file.mime === 'application/pdf';
-  if (!isPdf && !file.mime.startsWith('image/')) throw new ValidationError('Sube una foto o un PDF.');
+  // Lo que cuenta son los bytes, no el tipo que dice traer: un .html o .svg con nombre de foto no entra
+  // (docs/SEGURIDAD.md, punto 12).
+  const tipo = await tipoReal(file.blob);
+  if (!tipo) throw new ValidationError('Sube una foto o un PDF.');
+  const isPdf = tipo === 'application/pdf';
   if (file.blob.size > MAX_DOCUMENT_BYTES) throw new ValidationError('El archivo pasa de 8 MB: súbelo más liviano.');
   return mutate(ctx, async () => {
     const s = await ctx.repo.stores.get(storeId);
     if (!s) throw new NotFoundError('el local');
     guard(ctx, 'store.update', { type: 'store', store: s });
     const id = ctx.newId('doc');
-    const photo: Photo = { id, ownerType: 'document', ownerId: storeId, blob: file.blob, mime: file.mime, width: file.width, height: file.height, createdAt: nowIso(ctx) };
+    const photo: Photo = { id, ownerType: 'document', ownerId: storeId, blob: file.blob, mime: tipo, width: file.width, height: file.height, createdAt: nowIso(ctx) };
     await ctx.repo.photos.put(photo);
     const prev = s.documents?.[kind];
     if (prev) await ctx.repo.photos.remove(prev);

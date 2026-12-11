@@ -6,6 +6,7 @@
 // lo renueva una sola (con un candado del navegador), porque el servidor anula un token de
 // renovación que se usa dos veces.
 import { SERVIDOR } from './config';
+import { tipoReal } from '../lib/archivos';
 
 export interface Cuenta {
   rol: 'admin' | 'seller' | 'store' | 'direccion' | 'fabrica';
@@ -277,11 +278,16 @@ function rutaDeposito(ruta: string): string {
   return ruta.split('/').map(encodeURIComponent).join('/');
 }
 
-/** Sube (o reemplaza) un archivo del depósito del programa. */
+/**
+ * Sube (o reemplaza) un archivo del depósito del programa. Solo sale lo que por sus bytes es WebP, JPEG,
+ * PNG o PDF, y con ese tipo (no con el que dice traer): un HTML o un SVG renombrado no sube.
+ */
 export async function subirArchivo(ruta: string, blob: Blob): Promise<void> {
+  const tipo = await tipoReal(blob);
+  if (!tipo) throw new ErrorServidor('Ese archivo no es una foto (WebP, JPEG o PNG) ni un PDF: no se sube.', 415);
   const res = await pedir(
     `/storage/v1/object/${SERVIDOR.deposito}/${rutaDeposito(ruta)}`,
-    { method: 'POST', headers: { 'content-type': blob.type || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': '3600' }, body: blob },
+    { method: 'POST', headers: { 'content-type': tipo, 'x-upsert': 'true', 'cache-control': '3600' }, body: blob },
     await tokenVigente(),
   );
   if (!res.ok) throw await leerError(res);

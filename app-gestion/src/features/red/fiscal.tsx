@@ -6,6 +6,7 @@ import { useLine } from '../../app/line-context';
 import type { Photo, Store, StoreDocumentKind } from '../../data/types';
 import { DOC_LABEL, PERMIT_ISSUERS, emisorPorEstado, isValidEin, storeDocWarnings } from '../../domain/fiscal';
 import { estadoDelLocal } from '../../domain/lugares';
+import { esPdf } from '../../lib/archivos';
 import { compressImage } from '../../lib/image';
 import { addDaysToDate, fmtDate, toIsoDate } from '../../lib/time';
 import { MAX_DOCUMENT_BYTES, getStoreDocument, removeStoreDocument, saveStoreFiscal, uploadStoreDocument } from '../../services/fiscal';
@@ -73,7 +74,8 @@ function DocumentRow({ store, kind, canEdit }: { store: Store; kind: StoreDocume
   const label = DOC_LABEL[kind];
 
   const pick = async (file: File) => {
-    const isPdf = file.type === 'application/pdf';
+    // PDF o no lo dicen sus bytes, no el nombre ni el tipo que trae (docs/SEGURIDAD.md, punto 12).
+    const isPdf = await esPdf(file);
     if (isPdf && file.size > MAX_DOCUMENT_BYTES) {
       push('error', 'El PDF pasa de 8 MB: súbelo más liviano.');
       return;

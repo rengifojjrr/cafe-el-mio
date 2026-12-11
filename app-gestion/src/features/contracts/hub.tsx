@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { ContractTemplate, TemplateField, TemplateKind } from '../../data/types';
 import { CONTRACT_VARIABLES, renderTemplate } from '../../domain/contract';
+import { esPdf } from '../../lib/archivos';
 import { blobBytes, readPdfInfo, stampPdf, textToPdfWithSlots, type PdfSlot } from '../../lib/pdf';
 import { fmtDate, fmtDateTime } from '../../lib/time';
 import { useAsync, useBackState } from '../../app/hooks';
@@ -280,7 +281,8 @@ function TemplateCard({ kind, onEdit, onPreview }: { kind: TemplateKind; onEdit:
 
   const upload = (f: File) =>
     guarded(async () => {
-      if (f.type && f.type !== 'application/pdf') throw new Error('Elige un archivo PDF.');
+      // Un PDF de verdad por sus bytes, no por el nombre (docs/SEGURIDAD.md, punto 12).
+      if (!(await esPdf(f))) throw new Error('Elige un archivo PDF.');
       const bytes = new Uint8Array(await f.arrayBuffer());
       const { pageSizes } = await readPdfInfo(bytes);
       onEdit({ kind, bytes, pageSizes, fields: [], name: f.name.replace(/\.pdf$/i, '') });

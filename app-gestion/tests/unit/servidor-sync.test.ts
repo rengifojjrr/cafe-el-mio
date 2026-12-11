@@ -75,8 +75,11 @@ function producto(id: string, name: string): Product {
   return { id, sku: id, name, brandLine: 'Prueba', active: true, cost: 2, priceToStore: 5, suggestedRetail: 9 } as unknown as Product;
 }
 
+// Lo que sube al depósito tiene que ser una foto de verdad por sus bytes (punto 12 de docs/SEGURIDAD.md):
+// las fotos de prueba llevan la cabecera de un WebP delante de sus bytes.
+const WEBP = [...new TextEncoder().encode('RIFF'), 20, 0, 0, 0, ...new TextEncoder().encode('WEBPVP8 ')];
 function foto(id: string, ownerId: string, bytes: number[]): Photo {
-  return { id, ownerType: 'product', ownerId, blob: new Blob([new Uint8Array(bytes)], { type: 'image/webp' }), mime: 'image/webp', width: 10, height: 10, createdAt: NOW.toISOString() };
+  return { id, ownerType: 'product', ownerId, blob: new Blob([new Uint8Array([...WEBP, ...bytes])], { type: 'image/webp' }), mime: 'image/webp', width: 10, height: 10, createdAt: NOW.toISOString() };
 }
 
 async function bytesDe(blob: Blob): Promise<number[]> {
@@ -136,7 +139,7 @@ describe('servidor', () => {
     expect(vivos.get('products/t-prd_1')).not.toHaveProperty('id');
     expect(vivos.get('photos/t-pho_1')).toMatchObject({ archivo: 'photos/t-pho_1', mime: 'image/webp' });
     expect(vivos.get('photos/t-pho_1')).not.toHaveProperty('blob');
-    expect([...servidor.archivos.get('photos/t-pho_1')!.bytes]).toEqual([1, 2, 3]);
+    expect([...servidor.archivos.get('photos/t-pho_1')!.bytes]).toEqual([...WEBP, 1, 2, 3]);
     expect(vivos.get('settings/settings')).toMatchObject({ dataMode: 'real' });
     expect(vivos.get('audit/t-aud_inicio')).toBeTruthy();
     expect(await pendientes()).toBe(0);
@@ -155,7 +158,7 @@ describe('servidor', () => {
     const f = await repo().photos.get('t-pho_1');
     expect(f).toBeTruthy();
     expect(f).not.toHaveProperty('archivo');
-    expect(await bytesDe(f!.blob)).toEqual([1, 2, 3]);
+    expect(await bytesDe(f!.blob)).toEqual([...WEBP, 1, 2, 3]);
     expect(await pendientes()).toBe(0);
   });
 

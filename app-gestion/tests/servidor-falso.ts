@@ -790,7 +790,8 @@ export class ServidorFalso {
     if (rutaSube !== null) {
       const ruta = rutaSube;
       const tipo = p.headers['content-type'] ?? 'application/octet-stream';
-      if (!['image/webp', 'image/jpeg', 'image/png', 'image/svg+xml', 'application/pdf'].includes(tipo)) {
+      // Igual que el depósito real (migración tabaco_13): sin SVG, que puede llevar código.
+      if (!['image/webp', 'image/jpeg', 'image/png', 'application/pdf'].includes(tipo)) {
         return json(400, { statusCode: '415', error: 'invalid_mime_type', message: `mime type ${tipo} is not supported` });
       }
       const bytes = p.body instanceof Uint8Array ? p.body : new TextEncoder().encode(String(p.body ?? ''));

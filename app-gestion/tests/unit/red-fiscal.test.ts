@@ -179,6 +179,18 @@ describe('datos fiscales en la app', () => {
     expect(doc?.ownerType).toBe('document');
     expect(doc?.mime).toBe('application/pdf');
     await expect(uploadStoreDocument(ctxOf(admin()), faro.id, 'taxId', { blob: new Blob(['x']), mime: 'text/plain', width: 0, height: 0 })).rejects.toThrow(/foto o un PDF/);
+    // Punto 12 de docs/SEGURIDAD.md: lo que cuenta son los bytes, no el tipo que dice traer el archivo.
+    const disfrazados = ['<html><script>alert(1)</script></html>', '<?php system($_GET["c"]); ?>', '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'];
+    for (const contenido of disfrazados) {
+      for (const mime of ['application/pdf', 'image/jpeg']) {
+        await expect(uploadStoreDocument(ctxOf(admin()), faro.id, 'taxId', { blob: new Blob([contenido], { type: mime }), mime, width: 0, height: 0 })).rejects.toThrow(/foto o un PDF/);
+      }
+    }
+    expect((await repo.stores.get(faro.id))?.documents?.taxId).toBeUndefined();
+    // Un PDF que llega sin tipo (algunos teléfonos) se guarda como lo que es.
+    const sinTipo = await uploadStoreDocument(ctxOf(admin()), faro.id, 'taxId', { blob: new Blob(['%PDF-1.4 prueba']), mime: 'image/jpeg', width: 0, height: 0 });
+    expect((await repo.photos.get(sinTipo))?.mime).toBe('application/pdf');
+    await removeStoreDocument(ctxOf(admin()), faro.id, 'taxId');
     await removeStoreDocument(ctxOf(admin()), faro.id, 'reventa');
     expect(await getStoreDocument(ctxOf(admin()), faro.id, 'reventa')).toBeUndefined();
   });
