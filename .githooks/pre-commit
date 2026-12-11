@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de cada commit: ninguna llave secreta en lo que se va a subir (el repo es público).
+# Se activa una vez por copia del repo con:  git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/app-gestion/scripts/revisar-secretos.mjs"
