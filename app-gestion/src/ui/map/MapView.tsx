@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import type { StoreStatus } from '../../data/types';
+import { iconoDeMarcador } from './marcadores';
 
 export interface MapMarker {
   id: string;
@@ -42,29 +43,9 @@ const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenS
 // nunca saltaba. Se dejó de usar y se borra lo que su caché del service worker guardó en los teléfonos.
 if (typeof caches !== 'undefined') void caches.delete('teselas-carto').catch(() => undefined);
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
-
-const WAREHOUSE_SVG =
-  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>';
-
 function iconFor(m: MapMarker): L.DivIcon {
-  if (m.kind === 'warehouse') {
-    return L.divIcon({ className: 'mk-wrap', html: `<span class="mk mk-warehouse" title="${escapeHtml(m.title)}">${WAREHOUSE_SVG}</span>`, iconSize: [38, 38], iconAnchor: [19, 19] });
-  }
-  if (m.kind === 'seller') {
-    // El vendedor se dibuja arriba a la derecha de su punto, para no tapar el local de su última visita.
-    return L.divIcon({ className: 'mk-wrap', html: `<span class="mk mk-seller" title="${escapeHtml(m.title)}">${escapeHtml(m.label ?? '')}</span>`, iconSize: [34, 34], iconAnchor: [-4, 38] });
-  }
-  const size = Math.round(16 + (m.weight ?? 0) * 18);
-  const cls = ['mk', 'mk-store', `mk-${m.status ?? 'activo'}`, m.pulse ? 'mk-pulse' : '', m.selected ? 'mk-selected' : ''].join(' ');
-  return L.divIcon({
-    className: 'mk-wrap',
-    html: `<span class="${cls}" style="width:${size}px;height:${size}px" title="${escapeHtml(m.title)}">${m.label ? `<b>${escapeHtml(m.label)}</b>` : ''}</span>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
+  const { html, size, anchor } = iconoDeMarcador(m);
+  return L.divIcon({ className: 'mk-wrap', html, iconSize: size, iconAnchor: anchor });
 }
 
 function pickIcon(): L.DivIcon {

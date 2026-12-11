@@ -6,6 +6,8 @@
 //    otro idioma redirige al canónico (/es/catalog → /es/catalogo, /en/catalogo → /en/catalog).
 // 3) Acceso 21+: sin la confirmación de esta sesión, cualquier página del sitio lleva a /<lang>/acceso
 //    con la ruta pedida (filtros incluidos) para volver a ella.
+// 4) Política de contenido (CSP) con un nonce nuevo por página: solo corren los scripts que Next firma con
+//    él; un script metido en un dato (XSS) no corre. Ver docs/SEGURIDAD.md, punto 11.
 import { type NextRequest, NextResponse } from 'next/server';
 import productMap from '../data/odoo-snapshot/product-map.json';
 import { SEGMENTS, href, internalSegment } from './lib/paths';
@@ -16,6 +18,29 @@ const ODOO_ID_TO_SKU = new Map((productMap as { sku: string; odooId: number }[])
 const ODOO_CATEGORY: Record<string, string> = { 'bundles-2': 'mazos', 'cigarros-premium-1': 'premium' };
 /** Páginas que se ven sin confirmar la edad: el propio acceso y las políticas. */
 const UNGATED = new Set(['access', 'privacy', 'terms', 'cookies']);
+
+/**
+ * La política de cada página. Estilos en línea sí (los usan React y Next para tamaños y posiciones, y no
+ * ejecutan código); scripts solo con el nonce. En desarrollo Next necesita eval para recargar en caliente.
+ * Si un día se cobra en línea (Stripe, Square), su dominio se agrega aquí (script-src, frame-src y connect-src).
+ */
+export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV === 'development'): string {
+  return [
+    "default-src 'self'",
+    // Sin 'strict-dynamic' (lo que sugiere la guía de Next): con él, un script que arme otro con
+    // createElement lo hace correr aunque no lleve el nonce. Next carga sus trozos desde 'self'.
+    `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src 'self'${dev ? ' ws:' : ''}`,
+    "object-src 'none'",
+    "frame-src 'none'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+}
 
 function preferredLang(req: NextRequest): Lang {
   const c = req.cookies.get('tnc_lang')?.value;
@@ -94,7 +119,17 @@ export function middleware(req: NextRequest) {
     return res;
   }
 
-  const res = internal && seg !== internal ? NextResponse.rewrite(new URL(`${['', lang, internal, ...parts.slice(3)].join('/')}${req.nextUrl.search}`, req.url)) : NextResponse.next();
+  // Next toma el nonce de la cabecera de la petición y firma con él sus propios scripts.
+  const nonce = btoa(crypto.randomUUID());
+  const csp = contentSecurityPolicy(nonce);
+  const headers = new Headers(req.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('Content-Security-Policy', csp);
+  const res =
+    internal && seg !== internal
+      ? NextResponse.rewrite(new URL(`${['', lang, internal, ...parts.slice(3)].join('/')}${req.nextUrl.search}`, req.url), { request: { headers } })
+      : NextResponse.next({ request: { headers } });
+  res.headers.set('Content-Security-Policy', csp);
   if (req.cookies.get('tnc_lang')?.value !== lang) res.cookies.set('tnc_lang', lang, { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 });
   return res;
 }

@@ -1,15 +1,49 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { SERVIDOR } from './src/servidor/config';
 
 // La app se publica en GitHub Pages bajo /cafe-el-mio/gestion/.
 // El service worker vive en esa carpeta, así que su alcance nunca llega a la web de marca.
 const BASE = '/cafe-el-mio/gestion/';
 
+// Política de contenido (CSP) de la app compilada: solo corren los scripts de la propia app (nada en línea,
+// nada de eval), y solo se habla con el servidor del programa y con OpenStreetMap. Si alguien lograra meter
+// HTML con código en un dato, el navegador no lo ejecuta (docs/SEGURIDAD.md, punto 11). Los estilos en
+// línea sí se permiten: Leaflet y React los usan para posiciones y tamaños, y no ejecutan código.
+// GitHub Pages no deja poner cabeceras, por eso va como <meta> (y por eso no lleva frame-ancestors).
+// Solo al compilar: el servidor de desarrollo de Vite usa scripts en línea.
+const SERVIDOR_WSS = SERVIDOR.url.replace(/^https:/, 'wss:');
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  "font-src 'self' data:",
+  // blob: son archivos que arma la propia app (un CSV, un PDF) y a veces se leen con fetch.
+  `connect-src 'self' blob: ${SERVIDOR.url} ${SERVIDOR_WSS} https://nominatim.openstreetmap.org`,
+  "worker-src 'self' blob:",
+  "media-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+function politicaDeContenido(): Plugin {
+  return {
+    name: 'politica-de-contenido',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+  };
+}
+
 export default defineConfig({
   base: BASE,
   plugins: [
+    politicaDeContenido(),
     react(),
     tailwindcss(),
     VitePWA({
