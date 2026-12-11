@@ -1,11 +1,12 @@
-// Para las pruebas del navegador con el servidor: todo lo que va al servidor lo responde uno de
-// mentira (tests/servidor-falso.ts). Nada sale a internet.
-import { expect, type BrowserContext, type Page } from '@playwright/test';
+// Para las pruebas del navegador con el servidor: todo lo que va al servidor (y a Pwned Passwords,
+// para las contraseñas filtradas) lo responde uno de mentira (tests/servidor-falso.ts). Nada sale a internet.
+import { expect, type BrowserContext, type Page, type Route } from '@playwright/test';
+import { PWNED_PASSWORDS } from '../../src/servidor/claves';
 import { SERVIDOR } from '../../src/servidor/config';
 import type { ServidorFalso } from '../servidor-falso';
 
 export async function conServidorFalso(context: BrowserContext, servidor: ServidorFalso): Promise<void> {
-  await context.route(`${SERVIDOR.url}/**`, async (route) => {
+  const responder = async (route: Route) => {
     const req = route.request();
     const headers = req.headers();
     const buf = req.postDataBuffer();
@@ -17,7 +18,9 @@ export async function conServidorFalso(context: BrowserContext, servidor: Servid
     } catch {
       await route.abort('internetdisconnected');
     }
-  });
+  };
+  await context.route(`${SERVIDOR.url}/**`, responder);
+  await context.route(`${PWNED_PASSWORDS}/**`, responder);
 }
 
 /** Entra desde la portada con correo y contraseña. */

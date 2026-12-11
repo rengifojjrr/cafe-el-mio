@@ -377,6 +377,11 @@ describe('invitaciones del servidor', () => {
     await nuevo('socia');
     expect(await verInvitacion(token)).toMatchObject({ estado: 'vigente', nombre: 'Socia Nueva', rol: 'direccion', correo: 'socia@example.com', cuenta: 'nueva' });
     await expect(aceptarInvitacion(token, 'corta')).rejects.toThrow(/8 caracteres/);
+    // Una contraseña de las filtradas no llega al servidor y la invitación sigue sin usar.
+    const antes = servidor.llamadas.length;
+    await expect(aceptarInvitacion(token, 'password123')).rejects.toThrow(/filtraciones/);
+    expect(servidor.llamadas.slice(antes)).toEqual([expect.stringMatching(/^GET \/range\/[0-9A-F]{5}$/)]);
+    expect((await verInvitacion(token)).estado).toBe('vigente');
     const r = await aceptarInvitacion(token, 'clave-de-la-socia');
     expect(r).toEqual({ tipo: 'adentro', destino: '/direccion' });
     expect(sesionActual()?.cuenta).toMatchObject({ rol: 'direccion', nombre: 'Socia Nueva' });

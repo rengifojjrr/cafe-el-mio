@@ -74,6 +74,12 @@ export function usarFetch(fn: Fetch | null): void {
   fetchFn = fn ?? ((input, init) => fetch(input, init));
 }
 
+/** Lo poco que se pregunta fuera del servidor (las contraseñas filtradas, en claves.ts), con el mismo
+ *  `fetch` que cambian las pruebas: así tampoco salen a internet. */
+export function fetchAfuera(url: string, init?: RequestInit): Promise<Response> {
+  return fetchFn(url, init);
+}
+
 // ---------- La sesión guardada ----------
 
 const oyentes = new Set<() => void>();

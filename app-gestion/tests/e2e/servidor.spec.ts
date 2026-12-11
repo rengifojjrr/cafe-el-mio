@@ -104,6 +104,12 @@ test.describe('con el servidor', () => {
     await tres.getByLabel('Repítela').fill('clave-distinta');
     await tres.getByRole('button', { name: 'Guardar y entrar' }).click();
     await expect(tres.getByRole('alert')).toContainText('no son iguales');
+    // Una contraseña de las filtradas no se acepta (y la política de contenido deja preguntar a Pwned Passwords).
+    await tres.getByLabel('Crea tu contraseña').fill('password123');
+    await tres.getByLabel('Repítela').fill('password123');
+    await tres.getByRole('button', { name: 'Guardar y entrar' }).click();
+    await expect(tres.getByRole('alert')).toContainText('filtraciones');
+    await tres.getByLabel('Crea tu contraseña').fill('clave-de-la-socia');
     await tres.getByLabel('Repítela').fill('clave-de-la-socia');
     await tres.getByRole('button', { name: 'Guardar y entrar' }).click();
     // Mientras entra, nunca dice que la invitación «ya se usó» (la acaba de usar ella).

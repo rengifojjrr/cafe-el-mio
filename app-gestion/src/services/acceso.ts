@@ -5,6 +5,7 @@
 import { getCoreRepo } from '../data';
 import { PROGRAM_LINE } from '../lines/programa';
 import { type Cuenta, anotarCuenta, entrar, rpc, salir, sesionActual } from '../servidor/cliente';
+import { claveFiltrada } from '../servidor/claves';
 import { type Conexion, type Diferencias, conectar, conectado, prepararParaCuenta, resolver, sincronizar } from '../servidor/sincronizar';
 import { ensureSeeded, enterAs, findAccount, leave } from './session';
 
@@ -135,8 +136,11 @@ export function verInvitacion(token: string): Promise<InvitacionServidor> {
   return rpc<InvitacionServidor>('tabaco_invitacion_ver', { p_token: token }, { anonimo: true });
 }
 
-/** Acepta la invitación poniendo una contraseña, y entra. */
+export const CLAVE_FILTRADA = 'Esa contraseña ya salió en filtraciones de otras páginas: es de las primeras que se prueban para entrar. Elige otra.';
+
+/** Acepta la invitación poniendo una contraseña, y entra. Una contraseña filtrada ni llega al servidor. */
 export async function aceptarInvitacion(token: string, clave: string): Promise<Entrada> {
+  if ((await claveFiltrada(clave)) === true) throw new Error(CLAVE_FILTRADA);
   const r = await rpc<{ correo: string }>('tabaco_invitacion_aceptar', { p_token: token, p_clave: clave }, { anonimo: true });
   await entrar(r.correo, clave);
   return despuesDeEntrar();

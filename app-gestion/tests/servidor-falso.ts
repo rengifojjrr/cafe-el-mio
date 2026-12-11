@@ -150,6 +150,8 @@ export class ServidorFalso {
   llamadas: string[] = [];
   /** Tamaño máximo de los datos de un registro (el de verdad: 1 MB). */
   maxDatos = 1_000_000;
+  /** Lo que el Pwned Passwords de mentira da por filtrado (el de verdad: cientos de millones). */
+  clavesFiltradas = new Set(['password123', '12345678', 'qwerty123']);
 
   agregarUsuario(correo: string, clave: string, cuenta: Omit<CuentaFalsa, 'activa'> | null, opts: { programa?: boolean } = {}): string {
     const id = nuevoId('usr');
@@ -192,11 +194,28 @@ export class ServidorFalso {
     return new Response(r.status === 204 ? null : (payload as BodyInit), { status: r.status, headers: r.headers });
   };
 
+  /** Pwned Passwords: con los 5 primeros caracteres de la huella SHA-1, las filtradas que empiezan
+   *  igual (sin esos 5) y una línea de relleno con 0, como el de verdad. */
+  private async pwned(ruta: string): Promise<RespuestaFalsa> {
+    const cabeceras = { 'access-control-allow-origin': '*', 'content-type': 'text/plain' };
+    const m = /^\/range\/([0-9A-F]{5})$/.exec(ruta);
+    if (!m) return { status: 400, headers: cabeceras, body: 'The hash prefix was not in a valid format' };
+    const lineas: string[] = [];
+    for (const c of this.clavesFiltradas) {
+      const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(c));
+      const h = Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+      if (h.startsWith(m[1]!)) lineas.push(`${h.slice(5)}:1000`);
+    }
+    lineas.push(`${'0'.repeat(35)}:0`);
+    return { status: 200, headers: cabeceras, body: lineas.join('\r\n') };
+  }
+
   async responder(p: PedidoFalso): Promise<RespuestaFalsa> {
     if (p.method === 'OPTIONS') return { status: 200, headers: CORS, body: '' };
     if (this.sinSenal) throw new Error('Sin señal');
     const url = new URL(p.url);
     this.llamadas.push(`${p.method} ${url.pathname}`);
+    if (url.host === 'api.pwnedpasswords.com') return this.pwned(url.pathname);
     const texto = typeof p.body === 'string' ? p.body : '';
     try {
       if (url.pathname === '/auth/v1/token') return this.token(url.searchParams.get('grant_type'), texto ? (JSON.parse(texto) as Record<string, string>) : {});

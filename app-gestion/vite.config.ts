@@ -22,7 +22,7 @@ const CSP = [
   "img-src 'self' data: blob: https://tile.openstreetmap.org",
   "font-src 'self' data:",
   // blob: son archivos que arma la propia app (un CSV, un PDF) y a veces se leen con fetch.
-  `connect-src 'self' blob: ${SERVIDOR.url} ${SERVIDOR_WSS} https://nominatim.openstreetmap.org`,
+  `connect-src 'self' blob: ${SERVIDOR.url} ${SERVIDOR_WSS} https://nominatim.openstreetmap.org https://api.pwnedpasswords.com`,
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
   "manifest-src 'self'",
