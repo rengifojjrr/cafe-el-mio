@@ -6,6 +6,7 @@
 //    otro idioma redirige al canónico (/es/catalog → /es/catalogo, /en/catalogo → /en/catalog).
 // 3) Acceso 21+ (src/lib/age.ts): sin la confirmación de esta sesión, las rutas de compra llevan a /<lang>/acceso
 //    con la ruta pedida para volver a ella; las demás se sirven con el aviso encima (Google ve el contenido).
+// 0) Dominios de marca sin web propia (src/lib/hosts.ts) → la tienda.
 // 4) Política de contenido (CSP) con un nonce nuevo por página: solo corren los scripts que Next firma con
 //    él; un script metido en un dato (XSS) no corre. Ver docs/SEGURIDAD.md, punto 11.
 import { type NextRequest, NextResponse } from 'next/server';
@@ -13,6 +14,7 @@ import productMap from '../data/odoo-snapshot/product-map.json';
 import { SEGMENTS, href, internalSegment } from './lib/paths';
 import type { Lang } from './lib/i18n';
 import { AGE_COOKIE, AGE_GATE_HEADER, PATH_HEADER, ageGate } from './lib/age';
+import { hostRedirect } from './lib/hosts';
 
 export { AGE_COOKIE };
 const ODOO_ID_TO_SKU = new Map((productMap as { sku: string; odooId: number }[]).map((p) => [p.odooId, p.sku]));
@@ -79,6 +81,10 @@ export function legacyTarget(path: string, search: URLSearchParams, fallbackLang
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+
+  // Dominios de marca sin web propia (hfcigars.com) → la tienda; 307 porque es provisional.
+  const other = hostRedirect(req.headers.get('host'), pathname, req.nextUrl.search, preferredLang(req));
+  if (other) return NextResponse.redirect(other, 307);
 
   // Raíz → idioma del visitante.
   if (pathname === '/') return redirect(req, `/${preferredLang(req)}`, 307);

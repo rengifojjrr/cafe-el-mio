@@ -63,3 +63,22 @@ describe('acceso 21+: aviso encima o redirección', async () => {
     expect(ageGate('cart', 'yes')).toBe(null);
   });
 });
+
+describe('dominios de marca → la tienda', async () => {
+  const { hostRedirect, MAIN_ORIGIN } = await import('@/lib/hosts');
+  it('hfcigars.com abre la ficha de su marca, en el idioma del visitante', () => {
+    expect(hostRedirect('hfcigars.com', '/', '', 'es')).toBe(`${MAIN_ORIGIN}/es/marcas/hernandez-family-cigars`);
+    expect(hostRedirect('www.hfcigars.com', '/', '', 'en')).toBe(`${MAIN_ORIGIN}/en/brands/hernandez-family-cigars`);
+    expect(hostRedirect('HFCigars.com:443', '/', '', 'es')).toBe(`${MAIN_ORIGIN}/es/marcas/hernandez-family-cigars`);
+  });
+  it('cualquier otra ruta pasa igual a la tienda', () => {
+    expect(hostRedirect('hfcigars.com', '/en/catalog', '?q=6x52', 'es')).toBe(`${MAIN_ORIGIN}/en/catalog?q=6x52`);
+  });
+  it('la tienda y sus pruebas se sirven aquí', () => {
+    expect(hostRedirect('www.tobacconationalcompany.com', '/', '', 'es')).toBeNull();
+    expect(hostRedirect('localhost:3000', '/', '', 'es')).toBeNull();
+    expect(hostRedirect('tobacco-national-company.vercel.app', '/es', '', 'es')).toBeNull();
+    expect(hostRedirect(null, '/', '', 'es')).toBeNull();
+    expect(hostRedirect('hfcigars.com.evil.example', '/', '', 'es')).toBeNull();
+  });
+});
