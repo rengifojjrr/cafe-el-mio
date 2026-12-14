@@ -46,3 +46,20 @@ describe('Direcciones de la tienda anterior (Odoo), sin llamar a Odoo', () => {
     expect(t('/es/shop/desconocido-99999')).toBe('/es/catalogo');
   });
 });
+
+describe('acceso 21+: aviso encima o redirección', async () => {
+  const { ageGate } = await import('@/lib/age');
+  it('las páginas para ver llevan el aviso encima (Google ve el contenido); las de compra redirigen', () => {
+    expect(ageGate(null, undefined)).toBe('overlay');
+    expect(ageGate('catalog', undefined)).toBe('overlay');
+    expect(ageGate('brands', undefined)).toBe('overlay');
+    for (const k of ['cart', 'checkout', 'order', 'account', 'sandbox-pay']) expect(ageGate(k, undefined)).toBe('redirect');
+  });
+  it('«No» deja el estado neutro encima; las políticas y el acceso no lo llevan; «Sí» lo quita', () => {
+    expect(ageGate('catalog', 'no')).toBe('denied');
+    expect(ageGate('cart', 'no')).toBe('redirect');
+    for (const k of ['access', 'privacy', 'terms', 'cookies']) expect(ageGate(k, undefined)).toBe(null);
+    expect(ageGate('catalog', 'yes')).toBe(null);
+    expect(ageGate('cart', 'yes')).toBe(null);
+  });
+});

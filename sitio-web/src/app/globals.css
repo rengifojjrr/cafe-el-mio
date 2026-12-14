@@ -33,3 +33,7 @@ html {
 body {
   background-color: #f7f3ea;
 }
+/* Con el aviso 21+ encima, la página de debajo no se desplaza (src/components/AgeOverlay.tsx). */
+body:has(> #age-overlay) {
+  overflow: hidden;
+}

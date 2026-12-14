@@ -41,7 +41,9 @@ servidor del programa de Tabaco, y cada pedido o solicitud entra a la app de ges
   cliente ve en la página de su pedido.
 - **Las reglas las pone el servidor**: precio por referencia (`tabaco_web.productos`), estados de entrega,
   edad mínima, envío y apertura de pedidos (`tabaco_web.ajustes`). El sitio solo las muestra.
-- **Edad**: la puerta 21+ al entrar y, al comprar, la casilla «Confirmo que tengo 21 años o más». No se pide
+- **Edad**: el aviso 21+ al entrar, encima de la página (desde el 14/12/2026: el catálogo y las fichas ya no
+  redirigen, así Google los indexa; la cesta, la compra, el pedido y la cuenta sí llevan al acceso, y la API de la cesta
+  y de la compra lo exige en el servidor; `src/lib/age.ts`) y, al comprar, la casilla «Confirmo que tengo 21 años o más». No se pide
   fecha de nacimiento: era otra declaración del cliente y no verificaba nada más. La identificación se pide al entregar.
 - **Entrada del equipo**: «Acceso del equipo» en el pie de cada página y una tarjeta en **Cuenta** llevan a la
   app de gestión (`SITE.teamAppUrl` en `src/lib/site.ts`). El enlace es público, pero la app pide correo y
