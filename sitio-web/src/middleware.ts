@@ -136,5 +136,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Ni la API ni los archivos estáticos pasan por aquí.
-  matcher: ['/((?!api/|_next/|img/|fonts/|favicon|icon|apple-icon|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|txt|xml)$).*)'],
+  matcher: ['/((?!api/|_next/|img/|fonts/|favicon|icon|apple-icon|robots.txt|sitemap.xml|google[0-9a-f]+\\.html|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|txt|xml)$).*)'],
 };

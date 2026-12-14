@@ -35,3 +35,13 @@ describe('sitemap.xml', () => {
     for (const e of s) expect(e.url).not.toMatch(/cesta|cart|compra|checkout|pedido|order|cuenta|account|prueba|test-payment|\/api\//);
   });
 });
+
+describe('verificación de Google Search Console', () => {
+  it('el archivo google….html no pasa por el filtro de edad ni por la redirección al idioma', async () => {
+    const { config: mw } = await import('@/middleware');
+    const re = new RegExp(`^${mw.matcher[0]}$`);
+    expect(re.test('/google648aa6e6ab660f72.html')).toBe(false);
+    expect(re.test('/robots.txt')).toBe(false);
+    expect(re.test('/es/catalogo')).toBe(true);
+  });
+});
