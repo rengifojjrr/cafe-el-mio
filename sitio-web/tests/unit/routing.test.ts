@@ -46,3 +46,39 @@ describe('Direcciones de la tienda anterior (Odoo), sin llamar a Odoo', () => {
     expect(t('/es/shop/desconocido-99999')).toBe('/es/catalogo');
   });
 });
+
+describe('acceso 21+: aviso encima o redirección', async () => {
+  const { ageGate } = await import('@/lib/age');
+  it('las páginas para ver llevan el aviso encima (Google ve el contenido); las de compra redirigen', () => {
+    expect(ageGate(null, undefined)).toBe('overlay');
+    expect(ageGate('catalog', undefined)).toBe('overlay');
+    expect(ageGate('brands', undefined)).toBe('overlay');
+    for (const k of ['cart', 'checkout', 'order', 'account', 'sandbox-pay']) expect(ageGate(k, undefined)).toBe('redirect');
+  });
+  it('«No» deja el estado neutro encima; las políticas y el acceso no lo llevan; «Sí» lo quita', () => {
+    expect(ageGate('catalog', 'no')).toBe('denied');
+    expect(ageGate('cart', 'no')).toBe('redirect');
+    for (const k of ['access', 'privacy', 'terms', 'cookies']) expect(ageGate(k, undefined)).toBe(null);
+    expect(ageGate('catalog', 'yes')).toBe(null);
+    expect(ageGate('cart', 'yes')).toBe(null);
+  });
+});
+
+describe('dominios de marca → la tienda', async () => {
+  const { hostRedirect, MAIN_ORIGIN } = await import('@/lib/hosts');
+  it('hfcigars.com abre la ficha de su marca, en el idioma del visitante', () => {
+    expect(hostRedirect('hfcigars.com', '/', '', 'es')).toBe(`${MAIN_ORIGIN}/es/marcas/hernandez-family-cigars`);
+    expect(hostRedirect('www.hfcigars.com', '/', '', 'en')).toBe(`${MAIN_ORIGIN}/en/brands/hernandez-family-cigars`);
+    expect(hostRedirect('HFCigars.com:443', '/', '', 'es')).toBe(`${MAIN_ORIGIN}/es/marcas/hernandez-family-cigars`);
+  });
+  it('cualquier otra ruta pasa igual a la tienda', () => {
+    expect(hostRedirect('hfcigars.com', '/en/catalog', '?q=6x52', 'es')).toBe(`${MAIN_ORIGIN}/en/catalog?q=6x52`);
+  });
+  it('la tienda y sus pruebas se sirven aquí', () => {
+    expect(hostRedirect('www.tobacconationalcompany.com', '/', '', 'es')).toBeNull();
+    expect(hostRedirect('localhost:3000', '/', '', 'es')).toBeNull();
+    expect(hostRedirect('tobacco-national-company.vercel.app', '/es', '', 'es')).toBeNull();
+    expect(hostRedirect(null, '/', '', 'es')).toBeNull();
+    expect(hostRedirect('hfcigars.com.evil.example', '/', '', 'es')).toBeNull();
+  });
+});

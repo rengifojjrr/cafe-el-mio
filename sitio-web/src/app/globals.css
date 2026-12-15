@@ -37,3 +37,7 @@ body {
 :is(input, select, textarea).border-outline-variant {
   border-color: rgb(var(--c-outline));
 }
+/* Con el aviso 21+ encima, la página de debajo no se desplaza (src/components/AgeOverlay.tsx). */
+body:has(> #age-overlay) {
+  overflow: hidden;
+}
