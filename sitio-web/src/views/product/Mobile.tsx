@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useCart, useI18n } from '@/components/providers';
 import { AddToCartButton, CartCount } from '@/components/shared';
-import { type Product, formatUSD } from '@/lib/products';
+import { type Product, formatUSD, imageAltOf, imageFitOf } from '@/lib/products';
 import { contactHref, href, searchHref } from '@/lib/paths';
 import { SITE } from '@/lib/site';
 import { MobileDrawer, useDrawer } from '../brands/Drawer';
@@ -138,7 +138,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 <div className="w-full bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden mb-5">
 {" "}
 {p.image ? (
-<img alt={`${p.sku} ${p.name}`} className="w-full aspect-[3/2] object-cover block" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full aspect-[3/2] ${imageFitOf(p)} block`} src={p.image} />
 ) : (
 <div className="w-full aspect-[3/2] bg-surface-container flex flex-col items-center justify-center p-6 text-center" data-typographic="true">
 {" "}
@@ -300,7 +300,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 <article className="relative flex-none w-44 bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden hover:border-primary transition-colors" data-related-sku={r.sku} key={r.sku}>
 {" "}
 {r.image ? (
-<img alt={`${r.sku} ${r.name}`} className="w-full aspect-[3/2] object-cover block" src={r.image} />
+<img alt={imageAltOf(r, lang)} className={`w-full aspect-[3/2] ${imageFitOf(r)} block`} src={r.image} />
 ) : (
 <div className="w-full aspect-[3/2] bg-surface-container flex flex-col items-center justify-center p-3 text-center">
 {" "}

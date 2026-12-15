@@ -9,6 +9,7 @@ import { useCart, useI18n } from '@/components/providers';
 import type { Lang } from '@/lib/i18n';
 import { contactHref, href, searchHref } from '@/lib/paths';
 import { SITE } from '@/lib/site';
+import { imageFitOf } from '@/lib/products';
 import type { CartLine } from '@/server/cart';
 
 const NAV = "font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
@@ -30,8 +31,8 @@ export function linePresentation(p: Pick<CartLine['product'], 'presentation'>, l
 }
 
 /** Miniatura de una línea: la foto local o, si no hay, el tratamiento tipográfico del diseño. */
-export function Thumb({ product, alt }: { product: Pick<CartLine['product'], 'image' | 'typo'>; alt: string }) {
-  if (product.image) return <img alt={alt} className="w-full h-full object-cover" src={product.image} />;
+export function Thumb({ product, alt }: { product: Pick<CartLine['product'], 'image' | 'typo'> & { imageSource?: CartLine['product']['imageSource'] }; alt: string }) {
+  if (product.image) return <img alt={alt} className={`w-full h-full ${imageFitOf(product)}`} src={product.image} />;
   return (
     <div aria-label={alt} className="w-full h-full flex flex-col items-center justify-center text-center px-1" role="img">
       <span className="font-title-md text-title-md text-primary tabular-nums leading-none">

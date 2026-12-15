@@ -32,8 +32,7 @@ const dict: Dict = {
     'Mazos, cajas y selecciones premium para tabaquerías, lounges y distribuidores.': 'Bundles, boxes and premium selections for tobacco shops, lounges and distributors.',
     'Explorar el catálogo': 'Explore the catalog',
     'Solicitar cuenta mayorista': 'Apply for a wholesale account',
-    'Cajas reales de puros hechos a mano de Tobacco National Company': 'Actual boxes of handmade cigars from Tobacco National Company',
-    'Selección de puros hechos a mano en Nicaragua': 'Selection of cigars handmade in Nicaragua',
+    'Cajas Hernandez Family Cigars Sunrise, la habano y la negra': 'Hernandez Family Cigars Sunrise boxes, the Habano one and the black one',
     'Selección de Cajas y Mazos': 'Boxes and bundles selection',
     'Despacho directo {city}, {region}': 'Direct dispatch from {city}, {region}',
     // Líneas del catálogo
@@ -49,8 +48,7 @@ const dict: Dict = {
     'Presentación comercial de alta rotación': 'High-turnover commercial presentation',
     'Robusto • Toro • Churchill': 'Robusto • Toro • Churchill',
     'Explorar mazos': 'Explore bundles',
-    'Cajas de puros premium': 'Premium cigar boxes',
-    'Puros premium en caja': 'Boxed premium cigars',
+    'Cajas de puros premium Hernandez Family Cigars Sunrise': 'Hernandez Family Cigars Sunrise premium cigar boxes',
     'Puros premium ({n})': 'Premium cigars ({n})',
     'Puros premium': 'Premium cigars',
     'Ediciones en caja de madera para lounges, cavas privadas y clientes que buscan formatos de colección.':
@@ -78,8 +76,7 @@ const dict: Dict = {
     'Dual Edition': 'Dual Edition',
     'Selección doble capa': 'Dual-wrapper selection',
     // Origen y oficio
-    'Manos de torcedor artesanal trabajando hojas de tabaco en Nicaragua': 'Hands of an artisan roller working tobacco leaves in Nicaragua',
-    'Torcedores elaborando puros a mano en Nicaragua': 'Rollers making cigars by hand in Nicaragua',
+    'Manos de un torcedor trabajando una hoja de tabaco': 'A cigar roller’s hands working a tobacco leaf',
     'Estelí, Nicaragua': 'Estelí, Nicaragua',
     'Origen y oficio': 'Origin and craft',
     'Cada puro se tuerce completamente a mano en nuestras galeras de Nicaragua siguiendo métodos tradicionales de fermentación y añejamiento. Controlamos la selección de capa, capote y tripa desde la finca hasta el empaque final para garantizar uniformidad de calibre, tiro y aroma en cada lote mayorista.':

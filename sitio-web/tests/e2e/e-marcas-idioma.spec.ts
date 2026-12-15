@@ -136,3 +136,37 @@ test('E · el equipo abre la app de gestión desde el pie y desde Cuenta', async
   await page.goto('/en/account');
   await expect(v.locator(`[data-team-app] a[href="${APP}"]`)).toContainText('Open the management app');
 });
+
+test('E · fotos de Miguel: galería de cada marca, portada, oficio y cajas enteras', async ({ page }, info) => {
+  const v = view(page, info);
+  const res = watchResources(page);
+  const cargadas = async (imgs: Locator) => {
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+  };
+  await page.goto('/es/marcas/hernandez-family-cigars');
+  await expect(v.locator('[data-brand-gallery="hernandez"] img')).toHaveCount(4);
+  await expect(v.locator('[data-brand-gallery="hernandez"] img').first()).toHaveAttribute('alt', /Hernandez Family Cigars/);
+  await cargadas(v.locator('[data-brand-gallery] img'));
+  await page.goto('/en/brands/moreno');
+  await expect(v.locator('[data-brand-gallery="moreno"] img')).toHaveCount(5);
+  await expect(v.locator('[data-brand-gallery="moreno"] figcaption')).toContainText('The items you can order are listed below.');
+  await cargadas(v.locator('[data-brand-gallery] img'));
+  // El índice de marcas no repite las galerías.
+  await page.goto('/es/marcas');
+  await expect(v.locator('[data-brand-gallery]')).toHaveCount(0);
+  // Portada (las dos cajas Sunrise) y «Origen y oficio» (el torcedor).
+  await page.goto('/es');
+  await expect(v.locator('img[src="/img/fotos/cajas-sunrise-habano-y-negra.webp"]')).toHaveCount(2);
+  await expect(v.locator('img[src="/img/fotos/torcedor-manos.webp"]')).toHaveCount(1);
+  await cargadas(v.locator('img[src^="/img/fotos/"]'));
+  // La caja va entera sobre blanco y su texto describe la caja.
+  await page.goto('/es/catalogo/CIG-068');
+  const caja = v.locator('img[src="/img/products/CIG-068-sunrise-habano.webp"]').first();
+  await expect(caja).toHaveAttribute('alt', 'Caja Hernandez Family Cigars Sunrise Habano, Toro 6 × 52, con un puro encima');
+  await expect(caja).toHaveClass(/object-contain/);
+  expect(res.broken).toEqual([]);
+  expect(res.external).toEqual([]);
+});

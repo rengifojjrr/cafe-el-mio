@@ -63,7 +63,7 @@ mayoristas sin el error de demostración, presentaciones del anexo en la cesta �
 | Empresa | Primera FAQ con «20–25» | Sin la cifra | No confirmada |
 | Empresa móvil | FAQ de envío «a todo EE. UU.» | Sin esa afirmación | La compra solo envía a los estados habilitados (FL por defecto) |
 | Todas | Teléfono y razón social de ejemplo | `+1 (786) 478-9441`, «TOBACCO NATIONAL & COMPANY LLC», 2705 NW 108th Ave, Doral, FL 33172 | Datos del encargo |
-| Ficha móvil | Relacionados con imágenes remotas de ejemplo | CIG-068, CIG0-070, CIG-072 con sus fotos locales y botón «Añadir» | Encargo; sin recursos remotos |
+| Ficha móvil | Relacionados con imágenes remotas de ejemplo | CIG-068, CIG0-070, CIG-072 con sus fotos locales (CIG0-070, tarjeta tipográfica desde el 14/12) y botón «Añadir» | Encargo; sin recursos remotos |
 
 ## Estado inicial en lugar de estado de demostración
 
@@ -108,3 +108,27 @@ Ninguna página pide nada fuera del propio sitio: fuentes (Cormorant Garamond, I
 `public/img/`. No queda ningún recurso irrecuperable: todas las imágenes remotas del export se descargaron
 (`design-reference/remote-images/`); las tres fotos de ejemplo de relacionados móviles se sustituyeron por
 las fotos verificadas de CIG-068, CIG0-070 y CIG-072.
+
+## Fotos de Miguel (14/12/2026)
+
+Las fotos del export mostraban cajas con nombres de otras marcas («La Aurora 1887», «Habana Reserve»,
+«Artisan Cigars», «La Flor de Estelí»…) y se cambiaron por las fotos reales que mandó Miguel, en WebP de
+1600 px o menos (`tests/unit/fotos.test.ts`):
+
+| Dónde | Antes | Ahora |
+|---|---|---|
+| CIG-067 Dual Edition | caja del export | `products/CIG-067-dual-edition.webp`: el estuche de 10 con los empaques de 5 |
+| CIG-068 HF Box Hab | caja «Habana Reserve» | `products/CIG-068-sunrise-habano.webp` |
+| CIG-069 HF Box Mad | caja «La Aurora 1887» | `products/CIG-069-sunrise-caja-negra.webp` (la etiqueta no dice «Maduro»: por confirmar con Juan) |
+| CIG-072 Moreno 5 Pack | caja «La Flor de Estelí» | `products/CIG-072-moreno-pack-5.webp` |
+| CIG0-070 HF 5 Pack | caja «Artisan Cigars» | tarjeta tipográfica «HF · 5» hasta que Miguel mande una foto sola del empaque |
+| Portada y tarjeta «Puros premium en caja» | `stitch/cajas-portada.webp` | `fotos/cajas-sunrise-habano-y-negra.webp`: las dos cajas Sunrise montadas juntas |
+| «Origen y oficio» (inicio) y Empresa | `stitch/oficio-artesanal.webp` | `fotos/torcedor-manos.webp` |
+| Ficha de Hernandez | — | galería `marcas/hernandez-puro-en-mano-1..4.webp` |
+| Ficha de Moreno | — | galería de latas `marcas/moreno-*.webp`; las de 10 Toro 6 × 50 y Churchill Connecticut 7 × 50 no son referencias del catálogo y solo se muestran ahí |
+
+Las cajas y empaques de la marca van enteros sobre blanco (`object-contain`, origen `marca` en
+`data/odoo-snapshot/photo-source.json`). El mazo del diseño (CIG-053, sin marca) se queda. Las placas de 88 y
+90 puntos «Reviewed by Cigar Journal» del paquete **no se publican** hasta que Miguel diga de dónde salen.
+Las fotos viejas se borraron de `public/`; siguen en el historial de git (el repositorio es público y no se
+reescribe la historia).

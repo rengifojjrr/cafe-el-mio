@@ -2,7 +2,7 @@
 // sus referencias reales (productsOfBrand). En el índice, Hernandez y Moreno no repiten la referencia de la
 // colección Dual Edition (CIG-067): la enlazan, como en el diseño; la ficha de cada marca las lista todas.
 import type { Brand } from '@/lib/brands';
-import type { Lang } from '@/lib/i18n';
+import type { Lang, T } from '@/lib/i18n';
 import { href } from '@/lib/paths';
 import type { Product } from '@/lib/products';
 
@@ -41,3 +41,36 @@ export function brandCta(lang: Lang, mode: BrandsMode, b: Brand): string {
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export interface BrandPhoto {
+  src: string;
+  alt: string;
+  /** contain: lata o empaque entero sobre blanco; cover: la foto llena su recuadro. */
+  fit: 'cover' | 'contain';
+}
+
+/**
+ * Fotos de la marca que mandó Miguel (14/12/2026), solo en la ficha de cada marca; la primera es la portada.
+ * Las latas Moreno de 10 Toro 6 × 50 y la Churchill Connecticut 7 × 50 no son referencias del catálogo: se
+ * muestran como fotos de la marca y no se venden desde aquí.
+ */
+export function brandPhotos(key: string, t: T): BrandPhoto[] {
+  if (key === 'hernandez') {
+    return [
+      { src: '/img/marcas/hernandez-puro-en-mano-1.webp', alt: t("Puro Hernandez Family Cigars en la mano, con su anillo a la vista"), fit: 'cover' },
+      { src: '/img/marcas/hernandez-puro-en-mano-2.webp', alt: t("Puro Hernandez Family Cigars sostenido entre los dedos"), fit: 'cover' },
+      { src: '/img/marcas/hernandez-puro-en-mano-3.webp', alt: t("Anillo Hernandez Family Cigars de cerca, en un puro sostenido en la mano"), fit: 'cover' },
+      { src: '/img/marcas/hernandez-puro-en-mano-4.webp', alt: t("Puro Hernandez Family Cigars en la mano sobre fondo oscuro"), fit: 'cover' },
+    ];
+  }
+  if (key === 'moreno') {
+    return [
+      { src: '/img/marcas/moreno-lata-negra.webp', alt: t("Lata negra Moreno Limited Edition"), fit: 'cover' },
+      { src: '/img/marcas/moreno-lata-roja.webp', alt: t("Lata roja Moreno Limited Edition"), fit: 'cover' },
+      { src: '/img/marcas/moreno-tres-latas.webp', alt: t("Tres latas Moreno: blanca, roja y negra"), fit: 'contain' },
+      { src: '/img/marcas/moreno-lata-blanca-churchill-connecticut.webp', alt: t("Lata blanca Moreno Churchill Connecticut 7 × 50"), fit: 'cover' },
+      { src: '/img/marcas/moreno-lata-roja-10-toro.webp', alt: t("Lata roja Moreno de 10 Toro 6 × 50 con un puro"), fit: 'contain' },
+    ];
+  }
+  return [];
+}

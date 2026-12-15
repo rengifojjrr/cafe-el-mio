@@ -137,7 +137,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </a>
 </div>
 <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-low">
-<img alt={t("Selección de puros hechos a mano en Nicaragua")} className="w-full aspect-[3/2] object-cover block" src="/img/stitch/cajas-portada.webp" />
+<img alt={t("Cajas Hernandez Family Cigars Sunrise, la habano y la negra")} className="w-full aspect-[3/2] object-cover block" src="/img/fotos/cajas-sunrise-habano-y-negra.webp" />
 </div>
 </section>
 <section className="px-4 py-8 border-b border-outline-variant" id="m-catalog">
@@ -173,7 +173,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </a>
 <a className="group block bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden focus:outline-2 focus:outline-primary focus:outline-offset-2" href={href(lang, 'catalog', undefined, { cat: 'premium' })}>
 <div className="aspect-[3/2] w-full overflow-hidden border-b border-outline-variant">
-<img alt={t("Puros premium en caja")} className="w-full h-full object-cover block" src="/img/stitch/cajas-portada.webp" />
+<img alt={t("Cajas de puros premium Hernandez Family Cigars Sunrise")} className="w-full h-full object-cover block" src="/img/fotos/cajas-sunrise-habano-y-negra.webp" />
 </div>
 <div className="p-4 flex items-center justify-between">
 <div>
@@ -249,7 +249,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </h2>
 </div>
 <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-low mb-4">
-<img alt={t("Torcedores elaborando puros a mano en Nicaragua")} className="w-full aspect-[4/3] object-cover block" src="/img/stitch/oficio-artesanal.webp" />
+<img alt={t("Manos de un torcedor trabajando una hoja de tabaco")} className="w-full aspect-[4/3] object-cover block" src="/img/fotos/torcedor-manos.webp" />
 </div>
 <p className="font-body-md text-body-md text-on-surface-variant mb-4">
 {t("Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de distintos orígenes, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.")}

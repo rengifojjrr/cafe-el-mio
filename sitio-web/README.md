@@ -99,8 +99,9 @@ viejos (Google, favoritos, mensajes) sigan funcionando cuando el dominio apunte 
 
 - `db/seed-products.json` (generado por `db/build-seed.py`) es la instantánea verificada del anexo: 58 mazos
   a US$40 y 6 puros premium, con los huecos de numeración y `CIG0-070`. Capa, piezas y vitola solo cuando
-  constan en el nombre o la presentación del anexo. Fotos: las aprobadas del diseño y las verificadas de la
-  tienda (`data/odoo-snapshot/photo-source.json`); el resto, tratamiento tipográfico del diseño.
+  constan en el nombre o la presentación del anexo. Fotos (`data/odoo-snapshot/photo-source.json`): las
+  verificadas de la tienda, las de la marca que mandó Miguel el 14/12/2026 para los puros premium (`marca`) y
+  el mazo del diseño; el resto, tratamiento tipográfico del diseño.
 - Migraciones en `db/migrations/` (se aplican solas al abrir la base o con `npm run db:init`).
 - Importes siempre en centavos y calculados en el servidor.
 

@@ -81,7 +81,7 @@ export default function CompanyMobile({ prefill }: { prefill: ContactPrefill }) 
 <span className="font-label-sm text-label-sm text-secondary uppercase">{t("Est. Nicaragua & FL")}</span>
 </div>
 <figure className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
-<img alt={t("Artesanía tabacalera de Tobacco National Company")} className="w-full aspect-[4/3] object-cover block" height="517" src="/img/stitch/oficio-artesanal.webp" width="690" />
+<img alt={t("Manos de un torcedor trabajando una hoja de tabaco")} className="w-full aspect-[4/3] object-cover block" height="827" src="/img/fotos/torcedor-manos.webp" width="1200" />
 <figcaption className="px-4 py-2.5 border-t border-outline-variant bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">
 {t("Selección manual de capa y tripa — Producción nicaragüense para el mercado mayorista.")}
 </figcaption>

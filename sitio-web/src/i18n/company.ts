@@ -21,7 +21,7 @@ const dict: Dict = {
     'Mazos, packs y cajas': 'Bundles, packs and boxes',
     'Sede Operativa': 'Operations base',
     'Logística y soporte comercial': 'Logistics and sales support',
-    'Artesanía tabacalera nicaragüense de Tobacco National Company': 'Nicaraguan tobacco craftsmanship by Tobacco National Company',
+    'Manos de un torcedor trabajando una hoja de tabaco': 'A cigar roller’s hands working a tobacco leaf',
     'Manufactura Artesanal': 'Artisan manufacturing',
     'Origen Nicaragua': 'Origin: Nicaragua',
     // Empresa (móvil)
@@ -30,7 +30,6 @@ const dict: Dict = {
     'Atención directa para estancos, distribuidores mayoristas y cuentas de hospitalidad desde nuestro centro logístico en Doral, Florida.':
       'Direct service for tobacco shops, wholesale distributors and hospitality accounts from our logistics center in Doral, Florida.',
     'Est. Nicaragua & FL': 'Nicaragua & FL',
-    'Artesanía tabacalera de Tobacco National Company': 'Tobacco craftsmanship by Tobacco National Company',
     'Selección manual de capa y tripa — Producción nicaragüense para el mercado mayorista.': 'Hand selection of wrapper and filler — Nicaraguan production for the wholesale market.',
     'suministra puros nicaragüenses hechos a mano, mazos comerciales y selecciones de marca propia a compradores profesionales en Estados Unidos y mercados internacionales.':
       'supplies handmade Nicaraguan cigars, commercial bundles and house-brand selections to professional buyers in the United States and international markets.',

@@ -85,19 +85,42 @@ def largo(label):
 
 odoo = {r['sku']: r for r in json.load(open('data/odoo-snapshot/product-map.json'))}
 fotos = json.load(open('data/odoo-snapshot/photo-source.json'))
-DESIGN_IMG = {'CIG-053':'/img/stitch/mazo.webp','CIG-067':'/img/products/CIG-067.webp','CIG-068':'/img/products/CIG-068.webp',
-              'CIG-069':'/img/products/CIG-069.webp','CIG0-070':'/img/products/CIG0-070.webp','CIG-072':'/img/products/CIG-072.webp'}
+# Mazos: la foto del diseño (sin marca). Puros premium: las fotos de la marca que mandó Miguel el 14/12/2026
+# (las del diseño mostraban cajas con nombres de otras marcas), con su texto alternativo.
+DESIGN_IMG = {'CIG-053':'/img/stitch/mazo.webp'}
+MARCA_IMG = {
+  'CIG-067': ('/img/products/CIG-067-dual-edition.webp',
+              {'es':'Dual Edition Hernandez & Moreno: estuche de 10 Toro 6 × 52 junto a los empaques de 5 de cada marca',
+               'en':'Hernandez & Moreno Dual Edition: case of 10 Toro 6 × 52 next to each brand’s 5-pack'}),
+  'CIG-068': ('/img/products/CIG-068-sunrise-habano.webp',
+              {'es':'Caja Hernandez Family Cigars Sunrise Habano, Toro 6 × 52, con un puro encima',
+               'en':'Hernandez Family Cigars Sunrise Habano box, Toro 6 × 52, with a cigar on top'}),
+  'CIG-069': ('/img/products/CIG-069-sunrise-caja-negra.webp',
+              {'es':'Caja negra Hernandez Family Cigars Sunrise con un puro encima',
+               'en':'Black Hernandez Family Cigars Sunrise box with a cigar on top'}),
+  'CIG-072': ('/img/products/CIG-072-moreno-pack-5.webp',
+              {'es':'Empaque Moreno de 5 puros Toro 6 × 52',
+               'en':'Moreno pack of 5 Toro 6 × 52 cigars'}),
+}
 # El diseño dibuja estas dos con su tratamiento tipográfico (tarjetas destacadas del catálogo).
-DESIGN_TYPO = {'CIG-054':{'big':'6 × 52','small':'Toro · Connecticut'}, 'CIG-071':{'big':'HF · 25','small':'Hernandez Family · mazo de 25'}}
+# CIG0-070 también, hasta que Miguel mande una foto sola del empaque HF de 5 (la de la Dual Edition lo tapa a medias).
+DESIGN_TYPO = {'CIG-054':{'big':'6 × 52','small':'Toro · Connecticut'}, 'CIG-071':{'big':'HF · 25','small':'Hernandez Family · mazo de 25'},
+               'CIG0-070':{'big':'HF · 5','small':'Hernandez Family · 5 Toro 6 × 52'}}
 # Orden de destacados verificado en el diseño (escritorio: ocho tarjetas; móvil: cuatro).
 FEATURED_DESKTOP = ['CIG-053','CIG-054','CIG-067','CIG-068','CIG-069','CIG0-070','CIG-071','CIG-072']
 FEATURED_MOBILE = ['CIG-067','CIG-068','CIG-071','CIG-053']
 
 def image_for(sku):
     if sku in DESIGN_TYPO: return None, 'tipografico'
+    if sku in MARCA_IMG:
+        assert fotos.get(sku)=='marca', sku
+        return MARCA_IMG[sku][0], 'marca'
     if sku in DESIGN_IMG: return DESIGN_IMG[sku], 'diseno'
     if fotos.get(sku)=='tienda': return f'/img/products/{sku}.webp', 'tienda'
     return None, 'tipografico'
+
+def alt_for(sku):
+    return MARCA_IMG[sku][1] if sku in MARCA_IMG else None
 
 out=[]
 for line in MAZOS.splitlines():
@@ -112,7 +135,7 @@ for line in MAZOS.splitlines():
     out.append({'sku':sku,'category':'mazos','name':name,'storeName':name,'presentation':{'es':'Mazo','en':'Bundle'},
       'measure':f'{L} × {ring}','lengthLabel':L,'lengthIn':largo(L),'ring':ring,'vitola':vit,'wrapper':wrapper,'format':fmt,
       'brands':[],'collection':None,'pieces':None,'priceCents':4000,
-      'image':img,'imageSource':kind,'typo':typo,
+      'image':img,'imageSource':kind,'imageAlt':alt_for(sku),'typo':typo,
       'featuredDesktop': FEATURED_DESKTOP.index(sku) if sku in FEATURED_DESKTOP else None,
       'featuredMobile': FEATURED_MOBILE.index(sku) if sku in FEATURED_MOBILE else None})
 for sku,store,pes,pen,price,measure,vit,wrapper,brands,col,pieces in PREMIUM:
@@ -124,7 +147,7 @@ for sku,store,pes,pen,price,measure,vit,wrapper,brands,col,pieces in PREMIUM:
     out.append({'sku':sku,'category':'premium','name':store,'storeName':store,'presentation':{'es':pes,'en':pen},
       'measure':measure,'lengthLabel':L,'lengthIn':largo(L) if L else None,'ring':ring,'vitola':vit,'wrapper':wrapper,'format':None,
       'brands':brands,'collection':col,'pieces':pieces,'priceCents':price*100,
-      'image':img,'imageSource':kind,'typo':typo,
+      'image':img,'imageSource':kind,'imageAlt':alt_for(sku),'typo':typo,
       'featuredDesktop': FEATURED_DESKTOP.index(sku) if sku in FEATURED_DESKTOP else None,
       'featuredMobile': FEATURED_MOBILE.index(sku) if sku in FEATURED_MOBILE else None})
 # Etiqueta y subtítulo de la tarjeta (formato del diseño, con los datos corregidos del anexo).

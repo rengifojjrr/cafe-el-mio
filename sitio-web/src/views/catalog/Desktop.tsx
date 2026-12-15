@@ -11,7 +11,7 @@ import { brandNames } from '@/lib/brands';
 import { type CatalogQuery, type FacetKey, type SortKey, clearFilters, toggleFacet } from '@/lib/catalog';
 import type { Lang } from '@/lib/i18n';
 import { contactHref, href, SEARCH_ANCHOR } from '@/lib/paths';
-import { formatUSD, presentationOf, type Product, subtitleOf } from '@/lib/products';
+import { formatUSD, imageAltOf, imageFitOf, presentationOf, type Product, subtitleOf } from '@/lib/products';
 import { SITE } from '@/lib/site';
 import {
   activeFilters, BRAND_OPTIONS, EXTRA_SORT, removeFilter, scrollToResults, setCategory, SORT_OPTIONS, toggleCategory, useCatalog,
@@ -451,7 +451,7 @@ function ProductCard({ p }: { p: Product }) {
 <Link href={href(lang, 'product', p.sku)} prefetch={false}>
 {p.image ? (
 <div className="aspect-[3/2] bg-surface-container-lowest border-b border-outline-variant overflow-hidden">
-<img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} />
 </div>
 ) : p.category === 'premium' ? (
 <div className="aspect-[3/2] bg-surface-container border-b border-outline-variant flex flex-col items-center justify-center p-6 text-center">

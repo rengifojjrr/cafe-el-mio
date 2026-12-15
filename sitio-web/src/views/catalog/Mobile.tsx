@@ -9,7 +9,7 @@ import { AddToCartButton, CartCount, LangLink } from '@/components/shared';
 import { type CatalogQuery, type FacetKey, type SortKey, clearFilters, toggleFacet } from '@/lib/catalog';
 import type { Lang } from '@/lib/i18n';
 import { contactHref, href } from '@/lib/paths';
-import { formatUSD, type Product, subtitleOf } from '@/lib/products';
+import { formatUSD, imageAltOf, imageFitOf, type Product, subtitleOf } from '@/lib/products';
 import {
   activeFilters, BRAND_OPTIONS, EXTRA_SORT, removeFilter, scrollToResults, setCategory, SORT_OPTIONS, toggleCategory, useCatalog,
   useFocusOnSearchAnchor,
@@ -406,7 +406,7 @@ function ProductCard({ p }: { p: Product }) {
 <article className="bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col" data-sku={p.sku}>
 {p.image ? (
 <Link aria-hidden="true" className="aspect-[3/2] w-full bg-surface-container border-b border-outline-variant overflow-hidden" href={url} prefetch={false} tabIndex={-1}>
-<img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} />
 </Link>
 ) : (
 <Link aria-hidden="true" className="aspect-[3/2] w-full bg-surface-container-lowest border-b border-outline-variant p-3 flex flex-col justify-between" href={url} prefetch={false} tabIndex={-1}>

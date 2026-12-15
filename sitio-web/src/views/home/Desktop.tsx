@@ -95,7 +95,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 <div className="lg:col-span-6">
 <div className="bg-surface border border-outline-variant rounded-lg p-6 md:p-10">
 <div className="overflow-hidden rounded">
-<img alt={t("Cajas reales de puros hechos a mano de Tobacco National Company")} className="w-full h-auto object-cover aspect-[3/2]" src="/img/stitch/cajas-portada.webp" />
+<img alt={t("Cajas Hernandez Family Cigars Sunrise, la habano y la negra")} className="w-full h-auto object-cover aspect-[3/2]" src="/img/fotos/cajas-sunrise-habano-y-negra.webp" />
 </div>
 <div className="mt-4 pt-3 border-t border-outline-variant flex justify-between items-center">
 <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
@@ -153,7 +153,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 </article>
 <article className="bg-surface border border-outline-variant rounded-lg overflow-hidden flex flex-col">
 <div className="p-6 pb-0">
-<img alt={t("Cajas de puros premium")} className="w-full h-72 object-cover rounded" src="/img/stitch/cajas-portada.webp" />
+<img alt={t("Cajas de puros premium Hernandez Family Cigars Sunrise")} className="w-full h-72 object-contain bg-surface-container-lowest rounded" src="/img/fotos/cajas-sunrise-habano-y-negra.webp" />
 </div>
 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
 <div>
@@ -244,7 +244,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 <div className="lg:col-span-6">
 <div className="bg-surface border border-outline-variant rounded-lg p-4">
-<img alt={t("Manos de torcedor artesanal trabajando hojas de tabaco en Nicaragua")} className="w-full h-auto object-cover rounded aspect-[4/3]" src="/img/stitch/oficio-artesanal.webp" />
+<img alt={t("Manos de un torcedor trabajando una hoja de tabaco")} className="w-full h-auto object-cover rounded aspect-[4/3]" src="/img/fotos/torcedor-manos.webp" />
 </div>
 </div>
 <div className="lg:col-span-6 space-y-5">

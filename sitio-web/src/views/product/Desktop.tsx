@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useCart, useI18n } from '@/components/providers';
 import { AddToCartButton, CartCount, LangLink } from '@/components/shared';
-import { type Product, formatUSD } from '@/lib/products';
+import { type Product, formatUSD, imageAltOf, imageFitOf } from '@/lib/products';
 import { contactHref, href, searchHref } from '@/lib/paths';
 import { SITE } from '@/lib/site';
 import { InquiryModal, useInquiry } from './InquiryModal';
@@ -171,7 +171,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 <div className="aspect-[3/2] w-full bg-surface-container-lowest flex items-center justify-center p-4 md:p-8">
 {" "}
 {p.image ? (
-<img alt={`${p.sku} ${p.name}`} className="w-full h-full object-contain" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p, 'object-contain')}`} src={p.image} />
 ) : (
 <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center p-6 text-center" data-typographic="true">
 {" "}
@@ -380,7 +380,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 <div className={`${i === 0 ? 'aspect-[4/3]' : 'aspect-[3/2]'} w-full bg-surface-container-lowest border-b border-outline-variant p-4 flex items-center justify-center`}>
 {" "}
 {r.image ? (
-<img alt={`${r.sku} ${r.name}`} className="w-full h-full object-contain" src={r.image} />
+<img alt={imageAltOf(r, lang)} className={`w-full h-full ${imageFitOf(r, 'object-contain')}`} src={r.image} />
 ) : (
 <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center p-6 text-center">
 {" "}

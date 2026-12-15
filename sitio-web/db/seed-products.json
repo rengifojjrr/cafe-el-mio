@@ -21,6 +21,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "4 × 52",
    "small": "Mazo"
@@ -55,6 +56,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "4 × 52",
    "small": "Maduro"
@@ -89,6 +91,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-003.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "4 × 60",
    "small": "Nub"
@@ -123,6 +126,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-004.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "4 × 60",
    "small": "Nub · Maduro"
@@ -157,6 +161,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "4½ × 60",
    "small": "Mazo"
@@ -191,6 +196,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "5 × 60",
    "small": "Mazo"
@@ -225,6 +231,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-007.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "5 × 50",
    "small": "Robusto · Box Press"
@@ -259,6 +266,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-008.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "5 × 50",
    "small": "Robusto · Connecticut"
@@ -293,6 +301,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "5 × 58",
    "small": "Connecticut"
@@ -327,6 +336,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-010.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 52",
    "small": "Toro · Box Press"
@@ -361,6 +371,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 54",
    "small": "Mazo"
@@ -395,6 +406,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 60",
    "small": "Maduro"
@@ -429,6 +441,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-013.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 52",
    "small": "Toro · Maduro · Box Press"
@@ -463,6 +476,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 54",
    "small": "Box Press"
@@ -497,6 +511,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 54",
    "small": "Connecticut"
@@ -531,6 +546,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-016.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 56",
    "small": "Mazo"
@@ -565,6 +581,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-017.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 56",
    "small": "Box Press"
@@ -599,6 +616,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-018.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 60",
    "small": "Gordo"
@@ -633,6 +651,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 60",
    "small": "Box Press"
@@ -667,6 +686,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 60",
    "small": "Connecticut · Box Press"
@@ -701,6 +721,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-021.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 60",
    "small": "Connecticut"
@@ -735,6 +756,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-022.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 54",
    "small": "Aleta"
@@ -769,6 +791,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-023.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 54",
    "small": "Connecticut"
@@ -803,6 +826,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-024.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 56",
    "small": "Connecticut · Aleta"
@@ -837,6 +861,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-025.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 64",
    "small": "Gran Toro"
@@ -871,6 +896,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-026.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 54",
    "small": "Sublime"
@@ -905,6 +931,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-027.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 54",
    "small": "Box Press"
@@ -939,6 +966,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-028.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 56",
    "small": "Doble Toro"
@@ -973,6 +1001,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-029.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 56",
    "small": "Aleta"
@@ -1007,6 +1036,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 58",
    "small": "Mazo"
@@ -1041,6 +1071,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 58",
    "small": "Aleta"
@@ -1075,6 +1106,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 58",
    "small": "Connecticut"
@@ -1109,6 +1141,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-034.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 50",
    "small": "Box Press"
@@ -1143,6 +1176,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 56",
    "small": "Aleta"
@@ -1177,6 +1211,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-036.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 60",
    "small": "Super Gordo"
@@ -1211,6 +1246,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-037.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 60",
    "small": "Connecticut"
@@ -1245,6 +1281,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 60",
    "small": "Maduro"
@@ -1279,6 +1316,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-039.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 48",
    "small": "Churchill"
@@ -1313,6 +1351,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-040.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 42",
    "small": "Coronita"
@@ -1347,6 +1386,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-041.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 46",
    "small": "Coronita"
@@ -1381,6 +1421,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 42",
    "small": "Coronita · Connecticut"
@@ -1415,6 +1456,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-043.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7½ × 50",
    "small": "Doble Corona · Connecticut"
@@ -1449,6 +1491,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-044.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7½ × 50",
    "small": "Doble Corona"
@@ -1483,6 +1526,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-045.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7½ × 38",
    "small": "Lancero"
@@ -1517,6 +1561,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "7 × 54",
    "small": "Pirámide"
@@ -1551,6 +1596,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-047.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "5 × 50",
    "small": "Robusto"
@@ -1585,6 +1631,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6½ × 56",
    "small": "Connecticut"
@@ -1619,6 +1666,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-049.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7¼ × 58",
    "small": "Salomón"
@@ -1653,6 +1701,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-050.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7¼ × 58",
    "small": "Salomón · Box Press"
@@ -1687,6 +1736,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-051.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "7¼ × 58",
    "small": "Salomón · Connecticut"
@@ -1721,6 +1771,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "7¼ × 58",
    "small": "Salomón · Maduro"
@@ -1755,6 +1806,7 @@
   "priceCents": 4000,
   "image": "/img/stitch/mazo.webp",
   "imageSource": "diseno",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 52",
    "small": "Toro"
@@ -1789,6 +1841,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 52",
    "small": "Toro · Connecticut"
@@ -1823,6 +1876,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6 × 52",
    "small": "Toro · Aleta"
@@ -1857,6 +1911,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-056.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6⅛ × 52",
    "small": "Torpedo"
@@ -1891,6 +1946,7 @@
   "priceCents": 4000,
   "image": "/img/products/CIG-057.webp",
   "imageSource": "tienda",
+  "imageAlt": null,
   "typo": {
    "big": "6⅛ × 52",
    "small": "Torpedo · Box Press"
@@ -1925,6 +1981,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6⅛ × 52",
    "small": "Torpedo · Connecticut"
@@ -1959,6 +2016,7 @@
   "priceCents": 4000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "6⅛ × 52",
    "small": "Torpedo · Maduro"
@@ -1994,8 +2052,12 @@
   "collection": "dual-edition",
   "pieces": 10,
   "priceCents": 5000,
-  "image": "/img/products/CIG-067.webp",
-  "imageSource": "diseno",
+  "image": "/img/products/CIG-067-dual-edition.webp",
+  "imageSource": "marca",
+  "imageAlt": {
+   "es": "Dual Edition Hernandez & Moreno: estuche de 10 Toro 6 × 52 junto a los empaques de 5 de cada marca",
+   "en": "Hernandez & Moreno Dual Edition: case of 10 Toro 6 × 52 next to each brand’s 5-pack"
+  },
   "typo": {
    "big": "6 × 52",
    "small": "Toro"
@@ -2030,8 +2092,12 @@
   "collection": null,
   "pieces": null,
   "priceCents": 12000,
-  "image": "/img/products/CIG-068.webp",
-  "imageSource": "diseno",
+  "image": "/img/products/CIG-068-sunrise-habano.webp",
+  "imageSource": "marca",
+  "imageAlt": {
+   "es": "Caja Hernandez Family Cigars Sunrise Habano, Toro 6 × 52, con un puro encima",
+   "en": "Hernandez Family Cigars Sunrise Habano box, Toro 6 × 52, with a cigar on top"
+  },
   "typo": {
    "big": "6 × 52",
    "small": "Toro · Habano"
@@ -2066,8 +2132,12 @@
   "collection": null,
   "pieces": null,
   "priceCents": 12000,
-  "image": "/img/products/CIG-069.webp",
-  "imageSource": "diseno",
+  "image": "/img/products/CIG-069-sunrise-caja-negra.webp",
+  "imageSource": "marca",
+  "imageAlt": {
+   "es": "Caja negra Hernandez Family Cigars Sunrise con un puro encima",
+   "en": "Black Hernandez Family Cigars Sunrise box with a cigar on top"
+  },
   "typo": {
    "big": "HF Box Mad",
    "small": "Puros premium"
@@ -2102,11 +2172,12 @@
   "collection": null,
   "pieces": 5,
   "priceCents": 2500,
-  "image": "/img/products/CIG0-070.webp",
-  "imageSource": "diseno",
+  "image": null,
+  "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
-   "big": "6 × 52",
-   "small": "Toro"
+   "big": "HF · 5",
+   "small": "Hernandez Family · 5 Toro 6 × 52"
   },
   "featuredDesktop": 5,
   "featuredMobile": null,
@@ -2140,6 +2211,7 @@
   "priceCents": 6000,
   "image": null,
   "imageSource": "tipografico",
+  "imageAlt": null,
   "typo": {
    "big": "HF · 25",
    "small": "Hernandez Family · mazo de 25"
@@ -2174,8 +2246,12 @@
   "collection": null,
   "pieces": 5,
   "priceCents": 2500,
-  "image": "/img/products/CIG-072.webp",
-  "imageSource": "diseno",
+  "image": "/img/products/CIG-072-moreno-pack-5.webp",
+  "imageSource": "marca",
+  "imageAlt": {
+   "es": "Empaque Moreno de 5 puros Toro 6 × 52",
+   "en": "Moreno pack of 5 Toro 6 × 52 cigars"
+  },
   "typo": {
    "big": "6 × 52",
    "small": "Toro"

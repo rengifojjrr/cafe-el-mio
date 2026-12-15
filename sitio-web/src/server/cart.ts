@@ -16,7 +16,7 @@ export interface CartLine {
   qty: number;
   unitCents: number;
   lineCents: number;
-  product: Pick<Product, 'sku' | 'name' | 'storeName' | 'category' | 'presentation' | 'measure' | 'image' | 'typo' | 'badge' | 'available' | 'subtitle'>;
+  product: Pick<Product, 'sku' | 'name' | 'storeName' | 'category' | 'presentation' | 'measure' | 'image' | 'imageSource' | 'typo' | 'badge' | 'available' | 'subtitle'>;
 }
 
 export interface Cart {
@@ -58,7 +58,7 @@ async function buildCart(rows: { sku: string; qty: number }[]): Promise<Cart> {
       lineCents: p.priceCents * r.qty,
       product: {
         sku: p.sku, name: p.name, storeName: p.storeName, category: p.category, presentation: p.presentation, measure: p.measure,
-        image: p.image, typo: p.typo, badge: p.badge, available: p.available, subtitle: p.subtitle,
+        image: p.image, imageSource: p.imageSource, typo: p.typo, badge: p.badge, available: p.available, subtitle: p.subtitle,
       },
     });
   }

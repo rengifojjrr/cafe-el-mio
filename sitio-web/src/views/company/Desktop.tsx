@@ -88,7 +88,7 @@ export default function CompanyDesktop({ prefill }: { prefill: ContactPrefill })
 </div>
 <div className="lg:col-span-5">
 <figure className="border border-outline-variant rounded-lg bg-surface-container-lowest overflow-hidden">
-<img alt={t("Artesanía tabacalera nicaragüense de Tobacco National Company")} className="w-full aspect-[4/3] object-cover block" src="/img/stitch/oficio-artesanal.webp" />
+<img alt={t("Manos de un torcedor trabajando una hoja de tabaco")} className="w-full aspect-[4/3] object-cover block" src="/img/fotos/torcedor-manos.webp" />
 <figcaption className="px-4 py-3 border-t border-outline-variant flex justify-between items-center bg-surface-container-lowest">
 <span className="font-label-sm text-label-sm uppercase text-on-surface-variant">{t("Manufactura Artesanal")}</span>
 <span className="font-body-md text-body-md text-on-surface-variant">{t("Origen Nicaragua")}</span>

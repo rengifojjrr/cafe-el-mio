@@ -5,13 +5,14 @@
 import Link from 'next/link';
 import { CartCount } from '@/components/shared';
 import { useI18n } from '@/components/providers';
-import { type Product, formatUSD, presentationOf } from '@/lib/products';
+import { type Product, formatUSD, imageAltOf, imageFitOf, presentationOf } from '@/lib/products';
 import { contactHref, href, searchHref } from '@/lib/paths';
 import { SITE } from '@/lib/site';
 import { cardTag, categoryLabel, trTerms } from '../product/parts';
 import { type BrandSection, type BrandsMode, pad2, sectionId, shownProducts } from './data';
 import { sectionTitle, skuCount } from './Desktop';
 import { MobileDrawer, useDrawer } from './Drawer';
+import { BrandGallery } from './Gallery';
 
 export const bodyClass = "bg-surface-container-low text-on-surface font-body-md text-body-md antialiased selection:bg-primary selection:text-on-primary";
 
@@ -32,7 +33,7 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 <div className={`w-full ${i < 2 ? 'aspect-[4/3]' : 'aspect-[3/2]'} bg-surface-container border-b border-outline-variant`}>
 {" "}
 {p.image ? (
-<img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} />
 ) : (
 <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
 {" "}
@@ -157,7 +158,7 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 {" "}
 <div className="w-full aspect-[3/2] bg-surface-container border-b border-outline-variant">
 {" "}
-{p.image ? <img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} /> : null}
+{p.image ? <img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} /> : null}
 {" "}
 </div>
 {" "}
@@ -211,6 +212,7 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 <section className={cls} id={sectionId(s.brand, 'm')} key={s.brand.slug}>
 {" "}
 {sectionHead(s, s.brand.key === 'moreno' ? t("Línea Tradicional") : t("Colección {n}", { n: pad2(s.index) }), true)}
+{mode.kind === 'detail' ? <div className="-mt-4 mb-6"><BrandGallery brandKey={s.brand.key} t={t} /></div> : null}
 {" "}
 {shown.length === 1 ? card(shown[0]!, 2) : (
 <div className="flex flex-col gap-5">

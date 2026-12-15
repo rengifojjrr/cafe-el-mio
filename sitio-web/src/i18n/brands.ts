@@ -87,6 +87,18 @@ const dict: Dict = {
 
     // Pie.
     'Atención comercial mayorista para distribuidores y estancos.': 'Wholesale trade service for distributors and tobacconists.',
+    // Galería de cada marca (fotos de Miguel, 14/12/2026)
+    'Fotos de la marca': 'Brand photos',
+    'Puro Hernandez Family Cigars en la mano, con su anillo a la vista': 'Hernandez Family Cigars cigar in hand, with its band in view',
+    'Puro Hernandez Family Cigars sostenido entre los dedos': 'Hernandez Family Cigars cigar held between the fingers',
+    'Anillo Hernandez Family Cigars de cerca, en un puro sostenido en la mano': 'Close-up of the Hernandez Family Cigars band on a cigar held in the hand',
+    'Puro Hernandez Family Cigars en la mano sobre fondo oscuro': 'Hernandez Family Cigars cigar in hand against a dark background',
+    'Lata negra Moreno Limited Edition': 'Black Moreno Limited Edition tin',
+    'Lata roja Moreno Limited Edition': 'Red Moreno Limited Edition tin',
+    'Tres latas Moreno: blanca, roja y negra': 'Three Moreno tins: white, red and black',
+    'Lata blanca Moreno Churchill Connecticut 7 × 50': 'White Moreno Churchill Connecticut 7 × 50 tin',
+    'Lata roja Moreno de 10 Toro 6 × 50 con un puro': 'Red Moreno tin of 10 Toro 6 × 50 with a cigar',
+    'Latas y empaques de la marca. Las referencias que se pueden pedir están abajo.': 'The brand’s tins and packs. The items you can order are listed below.',
   },
   es: {
     Catalog: 'Catálogo',

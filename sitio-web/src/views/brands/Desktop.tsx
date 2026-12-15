@@ -8,10 +8,11 @@ import { CartCount, LangLink } from '@/components/shared';
 import { useI18n } from '@/components/providers';
 import { type Brand, brandByKey } from '@/lib/brands';
 import type { T } from '@/lib/i18n';
-import { type Product, formatUSD } from '@/lib/products';
+import { type Product, formatUSD, imageAltOf, imageFitOf } from '@/lib/products';
 import { contactHref, href, searchHref } from '@/lib/paths';
 import { SITE } from '@/lib/site';
 import { brandLine, cardTag, categoryLabel, presentationWithoutBrand, trTerms } from '../product/parts';
+import { BrandGallery } from './Gallery';
 import { type BrandSection, type BrandsMode, brandCta, collectionProducts, indexLink, pad2, sectionId, shownProducts } from './data';
 
 export const bodyClass = "bg-surface-container-low text-on-surface font-body-md text-body-md antialiased selection:bg-primary selection:text-on-primary";
@@ -125,7 +126,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 {" "}
 <div className="aspect-[4/3] w-full bg-surface-container border-b border-outline-variant overflow-hidden rounded-t-lg">
 {" "}
-<img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} />
+<img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} />
 {" "}
 </div>
 {" "}
@@ -238,7 +239,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 {" "}
 <div className="sm:col-span-6 aspect-[3/2] sm:aspect-auto bg-surface-container border-b sm:border-b-0 sm:border-r border-outline-variant">
 {" "}
-{p.image ? <img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} /> : typoVisual(p)}
+{p.image ? <img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} /> : typoVisual(p)}
 {" "}
 </div>
 {" "}
@@ -287,7 +288,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 {" "}
 <div className="lg:col-span-6 aspect-[3/2] bg-surface-container border-b lg:border-b-0 lg:border-r border-outline-variant">
 {" "}
-{p.image ? <img alt={`${p.sku} ${p.name}`} className="w-full h-full object-cover" src={p.image} /> : typoVisual(p)}
+{p.image ? <img alt={imageAltOf(p, lang)} className={`w-full h-full ${imageFitOf(p)}`} src={p.image} /> : typoVisual(p)}
 {" "}
 </div>
 {" "}
@@ -397,6 +398,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 <section className={cls} id={sectionId(s.brand, 'd')} key={s.brand.slug}>
 {" "}
 {header(s, t("Línea Clásica"))}
+{mode.kind === 'detail' ? <BrandGallery brandKey={s.brand.key} t={t} /> : null}
 {" "}
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8 items-start">
 {" "}
@@ -459,6 +461,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 <section className={cls} id={sectionId(s.brand, 'd')} key={s.brand.slug}>
 {" "}
 {header(s, skuCount(s.products.length, t))}
+{mode.kind === 'detail' ? <BrandGallery brandKey={s.brand.key} t={t} /> : null}
 {" "}
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 py-8">
 {" "}

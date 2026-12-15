@@ -4,7 +4,9 @@
 import type { Lang } from './i18n';
 
 export type Category = 'mazos' | 'premium';
-export type ImageSource = 'diseno' | 'tienda' | 'tipografico';
+/** diseno = foto del diseño (mazo, sin marca); tienda = foto verificada de la tienda anterior; marca = foto de la
+ * marca que mandó Miguel (cajas y empaques enteros sobre blanco); tipografico = tarjeta sin foto. */
+export type ImageSource = 'diseno' | 'tienda' | 'marca' | 'tipografico';
 
 export interface Product {
   sku: string;
@@ -29,6 +31,8 @@ export interface Product {
   /** Ruta local de la foto aprobada o verificada; null = tratamiento tipográfico del diseño. */
   image: string | null;
   imageSource: ImageSource;
+  /** Texto alternativo que describe la foto (las de la marca); sin él, «SKU nombre». */
+  imageAlt?: { es: string; en: string } | null;
   typo: { big: string; small: string };
   featuredDesktop: number | null;
   featuredMobile: number | null;
@@ -37,6 +41,16 @@ export interface Product {
   subtitle: { es: string; en: string | null };
   /** false si el ERP la marca como no disponible (en local, siempre true). */
   available: boolean;
+}
+
+/** Texto alternativo de la foto de una referencia. */
+export function imageAltOf(p: Product, lang: Lang): string {
+  return p.imageAlt?.[lang] ?? `${p.sku} ${p.name}`;
+}
+
+/** Las cajas y empaques de la marca van enteros sobre blanco; las demás fotos, como diga el diseño (otro). */
+export function imageFitOf(p: { imageSource?: ImageSource }, otro = 'object-cover'): string {
+  return p.imageSource === 'marca' ? 'object-contain bg-surface-container-lowest' : otro;
 }
 
 export function presentationOf(p: Product, lang: Lang): string {
