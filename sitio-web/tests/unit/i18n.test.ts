@@ -58,4 +58,13 @@ describe('traducciones', () => {
     }
     expect(clashes).toEqual([]);
   });
+
+  it('no dice que el tabaco viene solo de Estelí y Jalapa (pedido de Miguel, 14/12: son muchos más lugares)', () => {
+    const textos = [
+      ...[...keys()].map(([k, f]) => `${f}: ${k}`),
+      ...Object.entries(AREAS).flatMap(([area, d]) => [...Object.entries(d.es), ...Object.entries(d.en)].map(([k, v]) => `${area}: ${k} → ${v}`)),
+    ];
+    expect(textos.filter((t) => /jalapa/i.test(t))).toEqual([]);
+    expect(EN['Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de distintos orígenes, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.']).toMatch(/several origins/);
+  });
 });

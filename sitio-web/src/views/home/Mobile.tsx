@@ -252,7 +252,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 <img alt={t("Torcedores elaborando puros a mano en Nicaragua")} className="w-full aspect-[4/3] object-cover block" src="/img/stitch/oficio-artesanal.webp" />
 </div>
 <p className="font-body-md text-body-md text-on-surface-variant mb-4">
-{t("Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de Estelí y Jalapa, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.")}
+{t("Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de distintos orígenes, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.")}
 </p>
 <a className="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary underline underline-offset-4 hover:text-primary-container focus:outline-2 focus:outline-primary focus:outline-offset-2" href={href(lang, 'wholesale')}>
 <span>

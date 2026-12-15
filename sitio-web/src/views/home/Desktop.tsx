@@ -199,7 +199,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 {t("Hernandez Family Cigars")}
 </h3>
 <p className="font-body-md text-body-md text-on-surface-variant">
-{t("Línea tradicional elaborada con tabacos de Estelí y Jalapa. Equilibrio constante en tiro, combustión y fortaleza media-alta.")}
+{t("Línea tradicional elaborada con tabacos seleccionados de distintos orígenes. Equilibrio constante en tiro, combustión y fortaleza media-alta.")}
 </p>
 </div>
 <a className="inline-flex items-center font-label-lg text-label-lg text-primary-container hover:underline" href={href(lang, 'brand', 'hernandez-family-cigars')}>

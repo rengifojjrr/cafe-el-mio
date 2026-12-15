@@ -76,8 +76,10 @@ dos líneas a 1440 px.
 
 Se mantienen porque son texto editorial aprobado, pero son afirmaciones de producto u origen que ningún
 dato del catálogo respalda: «Catálogo B2B · Nicaragua», «Nicaragua y FL», y en Moreno «Capas Habano y
-Maduro», «Selección doble capa», «Estelí y Jalapa». Si no son exactos, se cambian en `src/views/*` (y su
-traducción en `src/i18n/*`).
+Maduro», «Selección doble capa». Si no son exactos, se cambian en `src/views/*` (y su traducción en
+`src/i18n/*`). «Tabacos de Estelí y Jalapa» se cambió el 14/12 a «tabacos seleccionados de distintos orígenes»
+por pedido de Miguel (son muchos más lugares); «Estelí, Nicaragua» como lugar donde se hacen los puros se queda,
+porque es lo que dicen las cajas.
 
 ## Composición
 

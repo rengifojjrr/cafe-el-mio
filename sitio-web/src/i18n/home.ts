@@ -64,8 +64,8 @@ const dict: Dict = {
     'Marcas y colecciones': 'Brands and collections',
     'Casa Fundadora': 'Founding House',
     'Hernandez Family Cigars': 'Hernandez Family Cigars',
-    'Línea tradicional elaborada con tabacos de Estelí y Jalapa. Equilibrio constante en tiro, combustión y fortaleza media-alta.':
-      'Traditional line made with tobaccos from Estelí and Jalapa. Consistent balance in draw, burn and medium-to-full strength.',
+    'Línea tradicional elaborada con tabacos seleccionados de distintos orígenes. Equilibrio constante en tiro, combustión y fortaleza media-alta.':
+      'Traditional line made with tobaccos selected from several origins. Consistent balance in draw, burn and medium-to-full strength.',
     'Ver colección →': 'View collection →',
     'Serie Comercial': 'Commercial Series',
     Moreno: 'Moreno',
@@ -86,8 +86,8 @@ const dict: Dict = {
     'Origen y oficio': 'Origin and craft',
     'Cada puro se tuerce completamente a mano en nuestras galeras de Nicaragua siguiendo métodos tradicionales de fermentación y añejamiento. Controlamos la selección de capa, capote y tripa desde la finca hasta el empaque final para garantizar uniformidad de calibre, tiro y aroma en cada lote mayorista.':
       'Every cigar is rolled entirely by hand in our Nicaraguan galeras following traditional fermentation and aging methods. We control the selection of wrapper, binder and filler from the farm to the final packing to ensure consistent ring gauge, draw and aroma in every wholesale lot.',
-    'Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de Estelí y Jalapa, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.':
-      'Every cigar is rolled by hand in Nicaragua with selected tobaccos from Estelí and Jalapa, ensuring an even draw, a steady burn and consistent supply for your business.',
+    'Cada puro es torcido a mano en Nicaragua con tabacos seleccionados de distintos orígenes, garantizando tiro uniforme, combustión pareja y abastecimiento constante para su negocio.':
+      'Every cigar is rolled by hand in Nicaragua with tobaccos selected from several origins, ensuring an even draw, a steady burn and consistent supply for your business.',
     'Conocer condiciones mayoristas': 'See wholesale terms',
     // Mayoristas y pie
     'Distribución B2B • Estados Unidos e Internacional': 'B2B Distribution • United States and International',
