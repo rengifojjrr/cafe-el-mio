@@ -17,7 +17,7 @@ export const bodyClass = "bg-surface-container-low text-on-surface font-body-md 
 const INPUT = "w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 focus:outline-2 focus:outline-primary focus:outline-offset-2";
 const INPUT_ERR = "w-full bg-surface-container-lowest border border-error rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-error focus:ring-0 focus:outline-2 focus:outline-error focus:outline-offset-2";
 const LABEL = "block font-label-lg text-label-lg text-on-surface mb-1.5";
-const BTN = "w-full bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed";
+const BTN = "w-full bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed";
 const LINK = "inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:underline focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 
 export default function CheckoutDesktop() {
@@ -343,7 +343,7 @@ export default function CheckoutDesktop() {
 {err('ageConfirm')}
 </div>
 <div className="pt-2">
-<button aria-busy={c.phase === 'validating' || undefined} className="w-full sm:w-auto bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={c.phase !== 'idle'} type="submit">
+<button aria-busy={c.phase === 'validating' || undefined} className="w-full sm:w-auto bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={c.phase !== 'idle'} type="submit">
 {c.phase === 'validating' ? t("Comprobando…") : t("Continuar a la revisión")}
 </button>
 </div>

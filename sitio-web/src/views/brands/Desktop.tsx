@@ -21,7 +21,7 @@ const NAV_ACTIVE = "font-label-lg text-label-lg border-b-2 border-primary text-p
 const FOOT = "font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors";
 const CHIP = "px-3 py-1.5 border border-outline-variant rounded-DEFAULT font-label-sm text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors";
 const CHIP_ACTIVE = "px-3 py-1.5 border border-primary rounded-DEFAULT font-label-sm text-label-sm text-primary transition-colors";
-const CTA = "inline-flex items-center justify-center gap-2 bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg px-5 py-3 rounded-lg transition-colors focus:outline-2 focus:outline-primary focus:outline-offset-2 shrink-0";
+const CTA = "inline-flex items-center justify-center gap-2 bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg px-5 py-3 rounded-lg transition-colors focus:outline-2 focus:outline-primary focus:outline-offset-2 shrink-0";
 const STRETCH = "after:absolute after:inset-0 focus:outline-2 focus:outline-primary focus:outline-offset-2";
 
 /** «5 SKUs», «1 SKU». */
@@ -508,7 +508,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 <div className={bodyClass}>
 {" "}
 {" "}
-<header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
+<header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
 {" "}
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
 {" "}
@@ -639,7 +639,7 @@ export default function BrandsDesktop({ sections, mode }: { sections: BrandSecti
 </main>
 {" "}
 {" "}
-<footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline" id="d-consulta">
+<footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline" id="d-consulta">
 {" "}
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 {" "}

@@ -5,6 +5,18 @@ export (`design-reference/export/`). Lo que cambia es **dato o estado**, nunca c
 `npm run visual:compare` (build de producción, misma escala y mismo ancho; porcentaje de píxeles distintos
 sobre el área común) en `docs/visual-informe.json` (copia de `visual-report/final/informe.json`, junto a las capturas y las imágenes de diferencias).
 
+**Desde el 14/12/2026 (pedido de Miguel) el color, el logo y varias fotos ya no son los del export**, así que
+las cifras de abajo son de antes de ese cambio y `npm run visual:compare` dará diferencias grandes a propósito:
+
+- **Colores**: los del logo (archivo de Illustrator), definidos en un solo sitio, `tailwind.paleta-tnc.js`.
+  Los nombres de color del export (primary, surface…) se quedan; cambia su valor. Azul marino `#0C1C2E` para
+  la barra superior, el pie y los títulos (la clase `tema-marino` cambia los colores dentro de la barra y el
+  pie), azul del emblema `#172A49` para enlaces y botones secundarios, rojo `#A91E22` para el botón
+  principal y los acentos (al pasar el ratón `#B82728`), blanco y `#F7F8F9` de fondo. Todo texto tiene
+  contraste AA; lo comprueba `tests/unit/paleta.test.ts` sobre las clases de todas las vistas.
+- **Logo**: el emblema de TNC en lugar del sello (`public/img/brand/`), también en la pestaña y al compartir.
+- **Fotos**: fuera las del export con nombres de otras marcas (ver «Fotos de Miguel» al final).
+
 ## Resultado de la comparación (build de producción, % de píxeles distintos)
 
 | Vista | 1440 | 1024 | 768 | 390 | 320 |

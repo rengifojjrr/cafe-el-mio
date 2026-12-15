@@ -79,7 +79,7 @@ export default function CatalogMobile() {
   return (
 <div className={bodyClass}>
 <div className="mx-auto max-w-[390px] min-h-screen bg-surface flex flex-col relative border-x border-outline-variant">
-<header className="sticky top-0 z-30 bg-surface w-full border-b border-outline-variant">
+<header className="tema-marino sticky top-0 z-30 bg-surface w-full border-b border-outline-variant">
 <div className="flex justify-between items-center w-full px-4 h-14">
 <div className="flex items-center gap-2.5 min-w-0">
 <button aria-controls="m-side-drawer" aria-expanded={menuOpen} aria-label={t("Abrir menú")} className="p-1.5 -ml-1.5 text-on-surface hover:text-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" id="m-menu-open-btn" onClick={() => setMenuOpen(true)} ref={openMenuRef} type="button">
@@ -268,7 +268,7 @@ export default function CatalogMobile() {
 </span>
 )}
 </div>
-<button className="w-full py-3 px-5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" id="m-show-results" onClick={showResults} type="button">
+<button className="w-full py-3 px-5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" id="m-show-results" onClick={showResults} type="button">
 {" "}
 {t("Ver resultados ({n})", { n: r.total })}
 {" "}
@@ -337,7 +337,7 @@ export default function CatalogMobile() {
 </Link>
 </nav>
 <div className="mt-6 pt-5 border-t border-outline-variant">
-<Link className="block w-full text-center py-2.5 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" href={href(lang, 'wholesale')}>
+<Link className="block w-full text-center py-2.5 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary-hover transition-colors duration-150" href={href(lang, 'wholesale')}>
 {" "}
 {t("Wholesale Application")}
 {" "}
@@ -446,7 +446,7 @@ function ProductCard({ p }: { p: Product }) {
 {formatUSD(p.priceCents)}
 </span>
 {p.available ? (
-<AddToCartButton addedLabel={<span className="material-symbols-outlined text-[16px]" aria-hidden="true">{"check"}</span>} ariaLabel={t("Agregar {sku}", { sku: p.sku })} className="p-1.5 rounded bg-primary-container text-on-primary hover:bg-primary transition-colors duration-150" sku={p.sku}>
+<AddToCartButton addedLabel={<span className="material-symbols-outlined text-[16px]" aria-hidden="true">{"check"}</span>} ariaLabel={t("Agregar {sku}", { sku: p.sku })} className="p-1.5 rounded bg-primary-container text-on-primary hover:bg-primary-hover transition-colors duration-150" sku={p.sku}>
 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
 {"add_shopping_cart"}
 </span>

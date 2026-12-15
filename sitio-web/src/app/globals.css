@@ -29,7 +29,11 @@
 html {
   scroll-behavior: smooth;
 }
-/* El lienzo marfil de la mayoría de las pantallas, para que no asome blanco al hacer scroll de más. */
+/* El fondo claro de las secciones (paleta del logo), para que no asome otro color al hacer scroll de más. */
 body {
-  background-color: #f7f3ea;
+  background-color: rgb(var(--c-surface-container-low));
+}
+/* Los campos de los formularios: su borde se ve (3:1 o más, AA), aunque lleven el borde suave de las tarjetas. */
+:is(input, select, textarea).border-outline-variant {
+  border-color: rgb(var(--c-outline));
 }

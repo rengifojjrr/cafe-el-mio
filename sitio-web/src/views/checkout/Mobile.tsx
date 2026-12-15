@@ -15,7 +15,7 @@ export const bodyClass = "bg-surface-container-low text-on-surface antialiased m
 const INPUT = "w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 focus:outline-none transition-colors duration-150";
 const INPUT_ERR = "w-full bg-surface-container-lowest border border-error rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 focus:outline-none transition-colors duration-150";
 const LABEL = "block font-label-lg text-label-lg text-on-surface mb-1.5";
-const BTN = "w-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed";
+const BTN = "w-full bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed";
 const LINK = "inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:underline focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 const CARD = "bg-surface border border-outline-variant rounded-lg p-4";
 
@@ -62,7 +62,7 @@ export default function CheckoutMobile() {
   return (
 <div className={bodyClass}>
 <div className="w-full max-w-[390px] min-h-screen bg-surface-container-low flex flex-col">
-<header className="sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
+<header className="tema-marino sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
 <div className="flex items-center justify-between">
 <a aria-label={t("Volver a la cesta")} className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 py-1" href={href(lang, 'cart')}>
 <span className="material-symbols-outlined text-[20px]">
@@ -325,7 +325,7 @@ export default function CheckoutMobile() {
 {err('ageConfirm')}
 </div>
 <div className="pt-2">
-<button aria-busy={c.phase === 'validating' || undefined} className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={c.phase !== 'idle'} type="submit">
+<button aria-busy={c.phase === 'validating' || undefined} className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={c.phase !== 'idle'} type="submit">
 {c.phase === 'validating' ? t("Comprobando…") : t("Continuar a la revisión")}
 </button>
 </div>

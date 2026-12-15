@@ -131,7 +131,7 @@ export function MobileDrawer({ open, onClose, active }: { open: boolean; onClose
 {" "}
 <div className="mt-8">
 {" "}
-<Link className="block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary transition-colors duration-150" href={href(lang, 'wholesale')} onClick={onClose}>
+<Link className="block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary-hover transition-colors duration-150" href={href(lang, 'wholesale')} onClick={onClose}>
 {" "}
 {t("Wholesale Application")}
 {" "}

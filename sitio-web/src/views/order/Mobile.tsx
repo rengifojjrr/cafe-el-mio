@@ -14,7 +14,7 @@ export default function OrderMobile(props: OrderViewProps) {
   return (
 <div className="bg-surface-container-low text-on-surface antialiased min-h-screen flex justify-center">
 <div className="w-full max-w-[390px] min-h-screen bg-surface-container-low flex flex-col">
-<header className="sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
+<header className="tema-marino sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
 <div className="flex items-center justify-between">
 <a aria-label={t("Volver al catálogo")} className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 py-1" href={href(lang, 'catalog')}>
 <span className="material-symbols-outlined text-[20px]">

@@ -22,7 +22,7 @@ export default function CartMobile() {
 <div className="w-full max-w-[390px] min-h-screen bg-surface-container-low flex flex-col">
 {" "}
 {" "}
-<header className="sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
+<header className="tema-marino sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
 {" "}
 <div className="flex items-center justify-between">
 {" "}
@@ -83,7 +83,7 @@ export default function CartMobile() {
 {t("Explore el catálogo y añada las referencias que desee para preparar su pedido.")}
 </p>
 {" "}
-<a className="w-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2" href={href(lang, 'catalog')}>
+<a className="w-full bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2" href={href(lang, 'catalog')}>
 {" "}
 <span className="material-symbols-outlined text-[18px]">
 {"arrow_back"}
@@ -240,7 +240,7 @@ export default function CartMobile() {
 {" "}
 </div>
 {" "}
-<a className="w-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2" href={href(lang, 'checkout')}>
+<a className="w-full bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2" href={href(lang, 'checkout')}>
 {" "}
 <span>
 {t("Continuar al envío")}

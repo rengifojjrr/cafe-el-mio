@@ -15,7 +15,7 @@ const footLink = "font-label-sm text-label-sm text-on-surface-variant dark:text-
 export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; counts: HomeCounts }) {
   return (
 <div className={bodyClass}>
-<header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
+<header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
 <a className="flex items-center gap-3 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'home')}>
 <img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
@@ -84,7 +84,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 </p>
 </div>
 <div className="flex flex-wrap items-center gap-5 pt-2">
-<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg px-6 py-3.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
+<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary-hover font-label-lg text-label-lg px-6 py-3.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
 {t("Explorar el catálogo")}
 </a>
 <a className="inline-flex items-center justify-center border border-on-surface text-on-surface hover:border-primary hover:text-primary font-label-lg text-label-lg px-6 py-3.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
@@ -234,7 +234,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 {t("Colaboración exclusiva que reúne lo mejor de ambas ligas en una presentación dual para distribuidores autorizados.")}
 </p>
 </div>
-<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'brand', 'dual-edition')}>
+<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary-hover font-label-lg text-label-lg px-5 py-2.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'brand', 'dual-edition')}>
 {t("Hernandez & Moreno · Dual Edition")}
 </a>
 </div>
@@ -279,14 +279,14 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 </p>
 </div>
 <div className="flex flex-wrap items-center gap-4 shrink-0">
-<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
+<a className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary-hover font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
 {t("Solicitar cuenta mayorista")}
 </a>
 </div>
 </div>
 </section>
 </main>
-<footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-outline-variant">
 <div>

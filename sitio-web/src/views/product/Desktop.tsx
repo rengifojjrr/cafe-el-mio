@@ -38,7 +38,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 <div className={bodyClass}>
 {" "}
 {" "}
-<header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline w-full sticky top-0 z-30">
+<header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline w-full sticky top-0 z-30">
 {" "}
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
 {" "}
@@ -303,7 +303,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 {" "}
 <div className="flex flex-col sm:flex-row gap-3 pt-2">
 {" "}
-<button className="flex-1 bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg px-5 py-3 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center disabled:opacity-60" data-sku={p.sku} disabled={busy} id="d-add-to-cart-btn" type="button" onClick={onAdd}>
+<button className="flex-1 bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg px-5 py-3 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center disabled:opacity-60" data-sku={p.sku} disabled={busy} id="d-add-to-cart-btn" type="button" onClick={onAdd}>
 {" "}
 {t("Añadir a la cesta")}
 {" "}
@@ -431,7 +431,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 {" "}
 </span>
 {" "}
-<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: r.sku })} className="relative z-10 add-to-cart bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-3.5 py-2 rounded-lg transition-colors duration-150" sku={r.sku}>
+<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: r.sku })} className="relative z-10 add-to-cart bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg px-3.5 py-2 rounded-lg transition-colors duration-150" sku={r.sku}>
 {" "}
 {t("Añadir")}
 {" "}
@@ -450,7 +450,7 @@ export default function ProductDesktop({ p, related }: { p: Product; related: Pr
 </main>
 {" "}
 {" "}
-<footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline w-full mt-16">
+<footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline w-full mt-16">
 {" "}
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 {" "}

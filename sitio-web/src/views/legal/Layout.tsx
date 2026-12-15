@@ -14,11 +14,11 @@ export const ui = {
   label: { d: 'block font-label-sm text-label-sm uppercase text-on-surface mb-1.5', m: 'block font-label-sm text-label-sm text-on-surface uppercase mb-1.5' },
   input: {
     d: 'w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none',
-    m: 'w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-0 focus:outline-2 focus:outline-primary focus:outline-offset-2',
+    m: 'w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 focus:outline-2 focus:outline-primary focus:outline-offset-2',
   },
   button: {
-    d: 'inline-flex items-center justify-center gap-2 bg-primary-container text-surface-container-low hover:bg-primary px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2',
-    m: 'w-full inline-flex items-center justify-center gap-2 bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150',
+    d: 'inline-flex items-center justify-center gap-2 bg-primary-container text-surface-container-low hover:bg-primary-hover px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2',
+    m: 'w-full inline-flex items-center justify-center gap-2 bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150',
   },
   outline: {
     d: 'inline-flex items-center justify-center gap-2 border border-on-surface text-on-surface px-4 py-2.5 rounded-lg font-label-lg text-label-lg hover:bg-surface-container transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2',

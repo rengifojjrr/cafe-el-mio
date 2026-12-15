@@ -10,7 +10,7 @@ import { formatUSD } from '@/lib/products';
 import type { Order } from '@/server/orders';
 import { CartFooterDesktop, CartHeaderDesktop } from '../cart/parts';
 
-const BTN = "w-full bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
+const BTN = "w-full bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 const BTN_ALT = "w-full border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-error hover:text-error font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 const LINK = "inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:underline focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 
@@ -121,7 +121,7 @@ export default function SandboxPay(props: Props) {
   const mobile = (
 <div className="bg-surface-container-low text-on-surface antialiased min-h-screen flex justify-center">
 <div className="w-full max-w-[390px] min-h-screen bg-surface-container-low flex flex-col">
-<header className="sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
+<header className="tema-marino sticky top-0 z-20 bg-surface-container-low px-4 pt-4 pb-3">
 <div className="flex items-center justify-end">
 <a className="font-label-sm text-label-sm text-secondary uppercase" href={href(lang, 'home')}>
 {t("Tobacco National Company")}

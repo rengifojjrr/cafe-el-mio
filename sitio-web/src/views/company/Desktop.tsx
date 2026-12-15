@@ -197,11 +197,11 @@ export default function CompanyDesktop({ prefill }: { prefill: ContactPrefill })
 </div>
 <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 {done ? (
-<button className="bg-primary-container text-surface-container-low hover:bg-primary px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2" onClick={f.again} type="button">
+<button className="bg-primary-container text-surface-container-low hover:bg-primary-hover px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2" onClick={f.again} type="button">
 {t("Enviar otra consulta")}
 </button>
 ) : (
-<button className="bg-primary-container text-surface-container-low hover:bg-primary px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 disabled:opacity-60" disabled={f.state.phase === 'submitting'} type="submit">
+<button className="bg-primary-container text-surface-container-low hover:bg-primary-hover px-5 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 disabled:opacity-60" disabled={f.state.phase === 'submitting'} type="submit">
 {f.state.phase === 'submitting' ? t("Enviando…") : t("Enviar consulta")}
 </button>
 )}

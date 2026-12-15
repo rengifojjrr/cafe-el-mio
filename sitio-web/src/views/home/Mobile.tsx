@@ -20,7 +20,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
   return (
 <div className={bodyClass}>
 <div className="w-full max-w-[390px] mx-auto min-h-screen bg-surface flex flex-col border-x border-outline-variant">
-<header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-4 h-16 flex items-center justify-between">
+<header className="tema-marino sticky top-0 z-30 bg-surface border-b border-outline-variant px-4 h-16 flex items-center justify-between">
 <div className="flex items-center gap-3">
 <button ref={d.openBtn} aria-controls="m-side-drawer" aria-expanded={d.open} aria-label={t("Abrir menú")} className="p-1.5 -ml-1.5 text-on-surface hover:text-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" id="m-menu-open-btn" onClick={d.show} type="button">
 <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
@@ -101,7 +101,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </a>
 </nav>
 <div className="mt-6 pt-6 border-t border-outline-variant">
-<a className="block w-full text-center bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
+<a className="block w-full text-center bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
 {t("Wholesale Application")}
 </a>
 </div>
@@ -129,7 +129,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 {t("Mazos, cajas y selecciones premium para tabaquerías, lounges y distribuidores.")}
 </p>
 <div className="flex flex-col gap-3 mb-6">
-<a className="w-full text-center bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
+<a className="w-full text-center bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
 {t("Explorar el catálogo")}
 </a>
 <a className="w-full text-center py-2 font-label-lg text-label-lg text-primary underline underline-offset-4 hover:text-primary-container focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'wholesale')}>
@@ -264,7 +264,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </a>
 </section>
 </main>
-<footer className="bg-surface-container-low border-t border-outline-variant px-4 py-10" id="m-contact">
+<footer className="tema-marino bg-surface-container-low border-t border-outline-variant px-4 py-10" id="m-contact">
 <div className="mb-6">
 <p className="font-headline-sm text-headline-sm text-primary mb-1">
 {t("Tobacco National Company")}

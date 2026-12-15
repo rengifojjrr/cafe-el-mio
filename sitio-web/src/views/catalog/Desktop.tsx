@@ -54,7 +54,7 @@ export default function CatalogDesktop() {
 
   return (
 <div className={bodyClass}>
-<header className="bg-surface border-b border-outline-variant sticky top-0 z-40">
+<header className="tema-marino bg-surface border-b border-outline-variant sticky top-0 z-40">
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20 gap-6">
 <Link className="flex items-center gap-3 shrink-0 focus:outline-2 focus:outline-primary focus:outline-offset-2" href={href(lang, 'home')}>
 <img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
@@ -104,7 +104,7 @@ export default function CatalogDesktop() {
 {t("Cuenta")}
 </span>
 </Link>
-<Link className="font-label-lg text-label-lg text-primary hover:text-primary-container flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest px-3 py-1.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'cart')}>
+<Link className="font-label-lg text-label-lg text-primary hover:text-secondary flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest px-3 py-1.5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'cart')}>
 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
 {"shopping_cart"}
 </span>
@@ -340,7 +340,7 @@ export default function CatalogDesktop() {
 </div>
 </main>
 
-<footer className="bg-surface-container-low border-t border-outline-variant mt-12">
+<footer className="tema-marino bg-surface-container-low border-t border-outline-variant mt-12">
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
 <div>
 <p className="font-headline-sm text-headline-sm text-primary">
@@ -494,7 +494,7 @@ function ProductCard({ p }: { p: Product }) {
 {formatUSD(p.priceCents)}
 </span>
 {p.available ? (
-<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: p.sku })} className="add-to-cart bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-3.5 py-2 rounded-lg transition-colors duration-150" sku={p.sku}>
+<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: p.sku })} className="add-to-cart bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg px-3.5 py-2 rounded-lg transition-colors duration-150" sku={p.sku}>
 {" "}
 {t("Añadir")}
 {" "}
@@ -526,7 +526,7 @@ function ProductRow({ p }: { p: Product }) {
 <td className="py-3 px-4 font-title-md text-title-md text-on-surface text-right tabular-nums">{formatUSD(p.priceCents)}</td>
 <td className="py-3 px-4 text-right">
 {p.available ? (
-<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: p.sku })} className="list-add-btn bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm px-3 py-1.5 rounded-lg" sku={p.sku}>
+<AddToCartButton addedLabel={t("Añadido")} ariaLabel={t("Añadir {sku} a la cesta", { sku: p.sku })} className="list-add-btn bg-primary-container hover:bg-primary-hover text-on-primary font-label-sm text-label-sm px-3 py-1.5 rounded-lg" sku={p.sku}>
 {t("Añadir")}
 </AddToCartButton>
 ) : (

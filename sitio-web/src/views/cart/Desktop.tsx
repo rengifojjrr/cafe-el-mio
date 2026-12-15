@@ -77,7 +77,7 @@ export default function CartDesktop() {
 {" "}
 </p>
 {" "}
-<a className="w-full bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
+<a className="w-full bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'catalog')}>
 {" "}
 <span className="material-symbols-outlined text-[18px]">
 {"arrow_back"}
@@ -280,7 +280,7 @@ export default function CartDesktop() {
 </div>
 {" "}
 {" "}
-<a className="w-full bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'checkout')}>
+<a className="w-full bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3.5 px-5 rounded-lg flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'checkout')}>
 {" "}
 <span>
 {t("Continuar al envío")}

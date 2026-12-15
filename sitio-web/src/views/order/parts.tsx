@@ -23,7 +23,7 @@ export interface OrderViewProps {
   inquiryHref: string;
 }
 
-const BTN = "w-full sm:w-auto bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3 px-6 rounded-lg inline-flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
+const BTN = "w-full sm:w-auto bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3 px-6 rounded-lg inline-flex items-center justify-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 const LINK = "inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:underline focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150";
 
 export function statusLabel(s: Order['status'], t: T): string {

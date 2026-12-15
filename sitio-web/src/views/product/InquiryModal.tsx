@@ -232,7 +232,7 @@ export function InquiryModal({ p, prefix, onClose }: { p: Product; prefix: 'd' |
 {" "}
 </button>
 {" "}
-<button className="px-5 py-2.5 bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-lg text-label-lg transition-colors disabled:opacity-60" disabled={state.phase === 'submitting'} type="submit">
+<button className="px-5 py-2.5 bg-primary-container hover:bg-primary-hover text-on-primary rounded-lg font-label-lg text-label-lg transition-colors disabled:opacity-60" disabled={state.phase === 'submitting'} type="submit">
 {" "}
 {state.phase === 'submitting' ? t("Enviando…") : t("Enviar consulta")}
 {" "}

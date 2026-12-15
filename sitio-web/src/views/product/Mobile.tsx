@@ -49,7 +49,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 <div className="max-w-[390px] mx-auto min-h-screen flex flex-col bg-background">
 {" "}
 {" "}
-<header className="sticky top-0 z-30 bg-surface-container-low w-full">
+<header className="tema-marino sticky top-0 z-30 bg-surface-container-low w-full">
 {" "}
 <div className="flex justify-between items-center px-4 py-3">
 {" "}
@@ -252,7 +252,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 {" "}
 </div>
 {" "}
-<button className="w-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2 disabled:opacity-60" data-sku={p.sku} data-state={showAdded ? 'added' : busy ? 'busy' : 'idle'} disabled={busy} id="m-add-to-cart-btn" type="button" onClick={onAdd}>
+<button className="w-full bg-primary-container hover:bg-primary-hover text-on-primary font-label-lg text-label-lg py-3.5 px-5 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 flex items-center justify-center gap-2 disabled:opacity-60" data-sku={p.sku} data-state={showAdded ? 'added' : busy ? 'busy' : 'idle'} disabled={busy} id="m-add-to-cart-btn" type="button" onClick={onAdd}>
 {" "}
 <span className="material-symbols-outlined text-[18px]">
 {showAdded ? "check" : "shopping_bag"}
@@ -333,7 +333,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 {formatUSD(r.priceCents)}
 </p>
 {" "}
-<AddToCartButton addedLabel={<span className="material-symbols-outlined text-[16px]">{"check"}</span>} ariaLabel={t("Añadir {sku} a la cesta", { sku: r.sku })} className="relative z-10 p-1.5 rounded bg-primary-container text-on-primary hover:bg-primary transition-colors duration-150" sku={r.sku}>
+<AddToCartButton addedLabel={<span className="material-symbols-outlined text-[16px]">{"check"}</span>} ariaLabel={t("Añadir {sku} a la cesta", { sku: r.sku })} className="relative z-10 p-1.5 rounded bg-primary-container text-on-primary hover:bg-primary-hover transition-colors duration-150" sku={r.sku}>
 {" "}
 <span className="material-symbols-outlined text-[16px]">
 {"add_shopping_cart"}
@@ -354,7 +354,7 @@ export default function ProductMobile({ p, related }: { p: Product; related: Pro
 </main>
 {" "}
 {" "}
-<footer className="bg-surface-container-low border-t border-outline-variant w-full px-4 py-8 mt-auto">
+<footer className="tema-marino bg-surface-container-low border-t border-outline-variant w-full px-4 py-8 mt-auto">
 {" "}
 <div className="mb-4">
 {" "}

@@ -16,7 +16,7 @@ const MOBILE_TOPICS = ['cuenta-mayorista', 'producto', 'personalizacion', 'logis
 const field = 'w-full bg-surface-container-lowest border rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-2 focus:outline-primary focus:outline-offset-2';
 const fieldOk = `${field} border-outline-variant focus:border-primary`;
 const fieldBad = `${field} border-error focus:border-error`;
-const ph = ' placeholder:text-on-surface-variant/60';
+const ph = ' placeholder:text-outline';
 
 export default function CompanyMobile({ prefill }: { prefill: ContactPrefill }) {
   const { t } = useI18n();
@@ -184,11 +184,11 @@ export default function CompanyMobile({ prefill }: { prefill: ContactPrefill }) 
 {err('message')}
 </div>
 {done ? (
-<button className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" onClick={f.again} type="button">
+<button className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" onClick={f.again} type="button">
 {t("Enviar otra consulta")}
 </button>
 ) : (
-<button className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:opacity-60" disabled={f.state.phase === 'submitting'} type="submit">
+<button className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:opacity-60" disabled={f.state.phase === 'submitting'} type="submit">
 {f.state.phase === 'submitting' ? t("Enviando…") : t("Enviar Consulta")}
 </button>
 )}

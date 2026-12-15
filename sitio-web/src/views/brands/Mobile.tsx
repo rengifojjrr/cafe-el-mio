@@ -228,7 +228,7 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 <div className={bodyClass}>
 {" "}
 {" "}
-<header className="sticky top-0 z-30 w-full bg-surface border-b border-outline-variant">
+<header className="tema-marino sticky top-0 z-30 w-full bg-surface border-b border-outline-variant">
 {" "}
 <div className="flex justify-between items-center w-full max-w-[390px] mx-auto px-4 py-3.5">
 {" "}
@@ -314,7 +314,7 @@ export default function BrandsMobile({ sections, mode }: { sections: BrandSectio
 </main>
 {" "}
 {" "}
-<footer className="w-full bg-surface-container-low border-t border-outline-variant">
+<footer className="tema-marino w-full bg-surface-container-low border-t border-outline-variant">
 {" "}
 <div className="w-full max-w-[390px] mx-auto px-4 py-10">
 {" "}

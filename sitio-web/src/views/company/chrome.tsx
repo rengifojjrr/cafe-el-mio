@@ -46,7 +46,7 @@ const focus = 'focus:outline-2 focus:outline-primary focus:outline-offset-2';
 export function CompanyHeaderDesktop({ active }: { active?: NavKey | null }) {
   const { lang, t } = useI18n();
   return (
-    <header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline w-full">
+    <header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline w-full">
       <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
         <a className={`font-headline-md text-headline-md text-primary dark:text-inverse-primary font-bold tracking-tight ${focus} transition-colors duration-150`} href={href(lang, 'home')}>
           {t('Tobacco National Company')}
@@ -92,7 +92,7 @@ export function CompanyHeaderDesktop({ active }: { active?: NavKey | null }) {
 export function CompanyFooterDesktop({ active }: { active?: NavKey | null }) {
   const { lang, t } = useI18n();
   return (
-    <footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-space-xl">
+    <footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-space-xl">
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="space-y-2">
           <p className="font-headline-sm text-headline-sm text-primary dark:text-inverse-primary">{t('Tobacco National Company')}</p>
@@ -134,7 +134,7 @@ export function CompanyHeaderMobile({ active }: { active?: NavKey | null }) {
   const links = mainLinks(lang, t);
   return (
     <>
-      <header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
+      <header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
         <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
           <div className="flex items-center gap-3">
             <button
@@ -142,7 +142,7 @@ export function CompanyHeaderMobile({ active }: { active?: NavKey | null }) {
               aria-controls="m-mobile-drawer"
               aria-expanded={d.open}
               aria-label={t('Open navigation menu')}
-              className={`md:hidden p-1.5 -ml-1.5 text-primary dark:text-inverse-primary hover:text-primary-container ${focus} transition-colors duration-150`}
+              className={`md:hidden p-1.5 -ml-1.5 text-primary dark:text-inverse-primary hover:text-secondary ${focus} transition-colors duration-150`}
               id="m-menu-open-btn"
               onClick={d.show}
               type="button"
@@ -173,7 +173,7 @@ export function CompanyHeaderMobile({ active }: { active?: NavKey | null }) {
             <LangLink to={otherLang(lang)} ariaLabel={t('Cambiar idioma')} className="hidden sm:inline-block font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant">
               {t('ES / EN')}
             </LangLink>
-            <a className={`hidden sm:inline-block font-label-lg text-label-lg text-primary dark:text-inverse-primary hover:text-primary-container ${focus} transition-colors duration-150`} href={href(lang, 'account')}>
+            <a className={`hidden sm:inline-block font-label-lg text-label-lg text-primary dark:text-inverse-primary hover:text-secondary ${focus} transition-colors duration-150`} href={href(lang, 'account')}>
               {t('Account')}
             </a>
             <a aria-label={t('search')} className={`p-1.5 text-on-surface-variant hover:text-primary dark:text-surface-variant dark:hover:text-inverse-primary ${focus} transition-colors duration-150`} href={searchHref(lang)}>
@@ -225,7 +225,7 @@ export function CompanyHeaderMobile({ active }: { active?: NavKey | null }) {
             ))}
           </nav>
           <div className="mt-8 pt-6 border-t border-outline-variant">
-            <a className={`block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary ${focus} transition-colors duration-150`} href={href(lang, 'wholesale')}>
+            <a className={`block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover ${focus} transition-colors duration-150`} href={href(lang, 'wholesale')}>
               {t('Wholesale Application')}
             </a>
           </div>
@@ -248,7 +248,7 @@ export function CompanyHeaderMobile({ active }: { active?: NavKey | null }) {
 export function CompanyFooterMobile({ active }: { active?: NavKey | null }) {
   const { lang, t } = useI18n();
   return (
-    <footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
+    <footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
         <div className="flex flex-col gap-6">
           <div>

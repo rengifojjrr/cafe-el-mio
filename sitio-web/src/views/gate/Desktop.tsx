@@ -60,7 +60,7 @@ export default function GateDesktop({ t, lang, next, denied }: { t: T; lang: Lan
 <input name="lang" type="hidden" value={lang} />
 <input name="next" type="hidden" value={next} />
 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-<button className="font-label-lg text-label-lg bg-primary-container text-on-primary hover:bg-primary px-5 py-3 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="d-btn-confirm" name="answer" type="submit" value="yes">
+<button className="font-label-lg text-label-lg bg-primary-container text-on-primary hover:bg-primary-hover px-5 py-3 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="d-btn-confirm" name="answer" type="submit" value="yes">
 {t("Sí, tengo 21 años o más")}
 </button>
 <button className="font-label-lg text-label-lg bg-transparent border border-on-background text-on-background hover:bg-surface-container-high px-6 py-3 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="d-btn-decline" name="answer" type="submit" value="no">

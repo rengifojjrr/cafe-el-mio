@@ -48,7 +48,7 @@ export function Thumb({ product, alt }: { product: Pick<CartLine['product'], 'im
 export function CartHeaderDesktop() {
   const { t, lang } = useI18n();
   return (
-<header className="bg-surface dark:bg-inverse-surface w-full sticky top-0 z-30">
+<header className="tema-marino bg-surface dark:bg-inverse-surface w-full sticky top-0 z-30">
 {" "}
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
 {" "}
@@ -130,7 +130,7 @@ export function CartHeaderDesktop() {
 export function CartFooterDesktop() {
   const { t, lang } = useI18n();
   return (
-<footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
+<footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
 {" "}
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 {" "}

@@ -95,7 +95,7 @@ export default function WholesaleMobile() {
 <div className={bodyClass}>
 {" "}
 {" "}
-<header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-30">
+<header className="tema-marino bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-30">
 {" "}
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
 {" "}
@@ -276,7 +276,7 @@ export default function WholesaleMobile() {
 {" "}
 <div className="mt-6 pt-6 border-t border-outline-variant">
 {" "}
-<a className="block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href="#m-solicitud-form" onClick={() => setMenu(false)}>
+<a className="block w-full text-center bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href="#m-solicitud-form" onClick={() => setMenu(false)}>
 {" "}
 {t("Wholesale Application")}
 {" "}
@@ -619,7 +619,7 @@ export default function WholesaleMobile() {
 {" "}
 <div className="pt-2">
 {" "}
-<button aria-busy={f.submitting || undefined} className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={f.submitting} type="submit">
+<button aria-busy={f.submitting || undefined} className="w-full bg-primary-container text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg hover:bg-primary-hover focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={f.submitting} type="submit">
 {" "}
 {f.submitting ? t("Enviando…") : t("Enviar solicitud")}
 {" "}
@@ -635,7 +635,7 @@ export default function WholesaleMobile() {
 </main>
 {" "}
 {" "}
-<footer className="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-8">
+<footer className="tema-marino bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-8">
 {" "}
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 {" "}

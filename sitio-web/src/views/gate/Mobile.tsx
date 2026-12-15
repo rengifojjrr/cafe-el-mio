@@ -64,7 +64,7 @@ export default function GateMobile({ t, lang, next, denied }: { t: T; lang: Lang
 <input name="lang" type="hidden" value={lang} />
 <input name="next" type="hidden" value={next} />
 <div className="flex flex-col gap-3 w-full">
-<button className="w-full bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="m-btn-confirm" name="answer" type="submit" value="yes">
+<button className="w-full bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg py-3 px-5 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="m-btn-confirm" name="answer" type="submit" value="yes">
 {t("Sí, tengo 21 años o más")}
 </button>
 <button className="w-full bg-transparent border border-tertiary text-tertiary hover:bg-surface-container-high font-label-lg text-label-lg py-3 px-5 rounded-lg transition-colors duration-150 focus:outline-2 focus:outline-primary focus:outline-offset-2 text-center" id="m-btn-deny" name="answer" type="submit" value="no">

@@ -80,7 +80,7 @@ export default function WholesaleDesktop() {
 <div className={bodyClass}>
 {" "}
 {" "}
-<header className="bg-surface sticky top-0 z-30 w-full">
+<header className="tema-marino bg-surface sticky top-0 z-30 w-full">
 {" "}
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
 {" "}
@@ -627,7 +627,7 @@ export default function WholesaleDesktop() {
 {" "}
 <div className="pt-2">
 {" "}
-<button aria-busy={f.submitting || undefined} className="w-full sm:w-auto bg-primary-container hover:bg-primary text-surface-container-low font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={f.submitting} type="submit">
+<button aria-busy={f.submitting || undefined} className="w-full sm:w-auto bg-primary-container hover:bg-primary-hover text-surface-container-low font-label-lg text-label-lg px-6 py-3 rounded-lg focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150 disabled:cursor-wait" disabled={f.submitting} type="submit">
 {" "}
 {f.submitting ? t("Enviando…") : t("Enviar solicitud")}
 {" "}
@@ -647,7 +647,7 @@ export default function WholesaleDesktop() {
 </main>
 {" "}
 {" "}
-<footer className="bg-surface-container-low border-t border-outline-variant mt-auto">
+<footer className="tema-marino bg-surface-container-low border-t border-outline-variant mt-auto">
 {" "}
 <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10">
 {" "}
