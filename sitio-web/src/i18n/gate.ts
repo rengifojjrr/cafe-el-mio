@@ -7,7 +7,6 @@ import type { Dict } from './types';
 const dict: Dict = {
   en: {
     'Tobacco National Company — Acceso 21+': 'Tobacco National Company — 21+ Access',
-    'Tobacco National Company Official Seal': 'Tobacco National Company Official Seal',
     'Language selector': 'Language selector',
     'VERIFICACIÓN DE EDAD': 'AGE VERIFICATION',
     '¿Tienes 21 años o más?': 'Are you 21 years of age or older?',
@@ -22,7 +21,6 @@ const dict: Dict = {
     'Información legal': 'Legal information',
   },
   es: {
-    'Tobacco National Company Official Seal': 'Sello oficial de Tobacco National Company',
     'Language selector': 'Selector de idioma',
     '21+ B2B VERIFICATION': 'VERIFICACIÓN B2B 21+',
   },

@@ -18,7 +18,7 @@ export default function GateMobile({ t, lang, next, denied }: { t: T; lang: Lang
 <section aria-labelledby="m-heading-text" className="w-full bg-surface-container-low border border-outline-variant rounded-lg p-6 flex flex-col">
 <div className="flex items-start justify-between w-full pb-6 border-b border-outline-variant">
 <div className="w-20 h-auto">
-<img alt={t("Tobacco National Company")} className="w-full h-auto object-contain" src="/img/brand/sello.webp" />
+<img alt={t("Tobacco National Company")} className="w-full h-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
 </div>
 <div aria-label={t("Language selector")} className="inline-flex items-center border border-outline-variant rounded DEFAULT bg-surface-bright p-0.5" role="group">
 <LangLink className={lang === 'es' ? langOn : langOff} to="es">

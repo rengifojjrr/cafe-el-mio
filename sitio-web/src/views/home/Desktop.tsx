@@ -18,7 +18,7 @@ export default function HomeDesktop({ t, lang, counts }: { t: T; lang: Lang; cou
 <header className="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-40">
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20">
 <a className="flex items-center gap-3 focus:outline-2 focus:outline-primary focus:outline-offset-2 transition-colors duration-150" href={href(lang, 'home')}>
-<img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/sello.webp" />
+<img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
 <span className="font-headline-md text-headline-md text-primary dark:text-inverse-primary tracking-tight hidden sm:inline">
 {t("Tobacco National Company")}
 </span>

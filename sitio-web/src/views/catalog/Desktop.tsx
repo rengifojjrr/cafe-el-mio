@@ -57,7 +57,7 @@ export default function CatalogDesktop() {
 <header className="bg-surface border-b border-outline-variant sticky top-0 z-40">
 <div className="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 h-20 gap-6">
 <Link className="flex items-center gap-3 shrink-0 focus:outline-2 focus:outline-primary focus:outline-offset-2" href={href(lang, 'home')}>
-<img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/sello.webp" />
+<img alt={t("Tobacco National Company")} className="h-11 w-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
 <span className="font-headline-md text-headline-md text-primary font-bold tracking-tight hidden xl:inline">
 {t("Tobacco National Company")}
 </span>

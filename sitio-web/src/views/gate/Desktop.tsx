@@ -19,7 +19,7 @@ export default function GateDesktop({ t, lang, next, denied }: { t: T; lang: Lan
 <section aria-describedby={denied ? "d-neutral-subtext" : "d-age-gate-subtext"} aria-labelledby={denied ? "d-neutral-heading" : "d-age-gate-heading"} aria-modal="true" className="bg-surface border border-outline-variant rounded-lg p-8 md:p-12" id="d-age-gate-dialog" role="dialog">
 <div className="flex items-start justify-between gap-4 pb-6 border-b border-secondary">
 <div className="flex items-center gap-4">
-<img alt={t("Tobacco National Company Official Seal")} className="w-16 h-auto object-contain" height="72" src="/img/brand/sello.webp" width="78" />
+<img alt={t("Tobacco National Company")} className="w-16 h-auto object-contain" height="69" src="/img/brand/tnc-emblema-512.webp" width="78" />
 </div>
 <div aria-label={t("Language selector")} className="inline-flex items-center border border-outline-variant rounded-DEFAULT bg-surface-container-low p-0.5" role="group">
 <LangLink className={lang === 'es' ? langOn : langOff} to="es">

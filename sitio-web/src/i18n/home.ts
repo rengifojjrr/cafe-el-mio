@@ -23,8 +23,6 @@ const dict: Dict = {
     'Abrir menú': 'Open menu',
     'Cerrar menú': 'Close menu',
     'Menú principal': 'Main menu',
-    'Tobacco National Company Logo': 'Tobacco National Company logo',
-    'Tobacco National Company Emblem': 'Tobacco National Company emblem',
     Buscar: 'Search',
     Carrito: 'Cart',
     // Portada

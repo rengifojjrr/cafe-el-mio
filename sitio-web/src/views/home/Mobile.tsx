@@ -1,6 +1,6 @@
 'use client';
 // Pantalla 02 (inicio), móvil. Parte del export design-reference/export/02._inicio_es_m_vil/code.html con
-// menú lateral (abrir/cerrar, Escape, foco), enlaces reales, recuentos del catálogo real y el sello local.
+// menú lateral (abrir/cerrar, Escape, foco), enlaces reales, recuentos del catálogo real y el logo de TNC.
 import { CartCount, LangLink } from '@/components/shared';
 import { useI18n } from '@/components/providers';
 import { contactHref, href, searchHref } from '@/lib/paths';
@@ -28,7 +28,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 </span>
 </button>
 <a className="flex items-center gap-2 focus:outline-2 focus:outline-primary focus:outline-offset-2" href={href(lang, 'home')}>
-<img alt={t("Tobacco National Company Logo")} className="h-9 w-auto object-contain" src="/img/brand/sello.webp" />
+<img alt={t("Tobacco National Company")} className="h-9 w-auto object-contain" src="/img/brand/tnc-emblema-512.webp" />
 </a>
 </div>
 <div className="flex items-center gap-1">
@@ -62,7 +62,7 @@ export default function HomeMobile({ counts }: { counts: HomeCounts }) {
 <div>
 <div className="flex items-center justify-between pb-5 border-b border-outline-variant">
 <div className="flex items-center gap-3">
-<img alt={t("Tobacco National Company Emblem")} className="h-10 w-10 object-contain" src="/img/brand/sello.webp" />
+<img alt={t("Tobacco National Company")} className="h-10 w-10 object-contain" src="/img/brand/tnc-emblema-512.webp" />
 <div>
 <p className="font-headline-sm text-headline-sm text-primary leading-tight">
 {t("Tobacco National Company")}
