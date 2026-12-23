@@ -80,6 +80,13 @@ describe('buscar en la guía', () => {
     ['how do I print labels', 'etiquetas'],
   ])('para la IA: «%s» → %s', (q, id) => expect(paraLaIa('admin', q)).toContain(id));
 
+  it.each([
+    ['¿Qué día se vendió más?', 'reportes'],
+    ['¿Quién compró más este mes?', 'reportes'],
+    ['¿Para cuántos días me queda de cada tabaco?', 'centro-mando'],
+    ['¿Qué tengo que hacer cada día?', 'rutina-admin'],
+  ])('las ventas por día no le quitan el sitio a la rutina: «%s» → %s', (q, id) => expect(primera('admin', q, 1)[0]).toBe(id));
+
   it('los ejemplos de la hoja se contestan también sin señal', () => {
     const espera: Record<string, string[]> = {
       admin: ['rutina-admin', 'venta-rapida', 'cobros', 'usuarios', 'no-tocar'],

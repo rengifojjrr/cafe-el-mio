@@ -281,6 +281,11 @@ export interface BalanceSheet {
   collectedLast30: number;
 }
 
+/** Todo lo que falta cobrar: lo liquidado en consignación y las facturas sin pagar. */
+export function porCobrarTotal(b: Pick<BalanceSheet, 'receivable' | 'invoicesReceivable'>): number {
+  return round2(b.receivable + b.invoicesReceivable);
+}
+
 /** Por cobrar a locales (liquidaciones y facturas) y por pagar a vendedores. */
 export async function balances(ctx: Ctx): Promise<BalanceSheet> {
   guard(ctx, 'accounting.read');

@@ -96,7 +96,8 @@ Se elige en la ficha del local, «Cómo compra el local». En firme no hay contr
   // ---------- Inicio ----------
   {
     id: 'centro-mando', roles: A, tema: 'Centro de mando (Inicio de Administración)', ir: '',
-    texto: `Es la portada de Administración: el mapa de los locales por estado (los que laten tienen un pedido pendiente; el tamaño es lo que venden), ventas y margen del mes, por cobrar, comisiones por pagar, inventario al costo y locales activos.
+    texto: `Es la portada de Administración: el mapa de los locales por estado (los que laten tienen un pedido pendiente; el tamaño es lo que venden), ventas y margen del mes, por cobrar, comisiones por pagar, inventario al costo y locales activos. «Por cobrar» suma lo liquidado en consignación y las facturas sin pagar: es el mismo número de Contabilidad.
+«Lo que más se vende»: los tabacos más vendidos de los últimos 30 días dibujados a escala, con cuánto queda en el almacén y para cuántos días da a ese ritmo. En amarillo, los que dan para una semana o menos; la silueta vacía es uno que se acabó. Toca un tabaco para abrir su ficha.
 «Por hacer» es la lista de lo que espera: locales firmados por aprobar, entregas por preparar, pagos vencidos y pedidos de la web. Toca una línea para ir a resolverla. También están la tarjeta de Recorridos y el aviso de la última copia.`,
   },
   {
@@ -369,8 +370,10 @@ Para ganar más: ponle precio a cada local en su ficha, visita seguido para que 
 Si un producto no tiene costo, cuenta como 0 y el margen sale de más: complétalo en el catálogo.`,
   },
   {
-    id: 'reportes', roles: A, tema: 'Rentabilidad: lo más vendido, lo que no rota y el margen', ir: 'reportes',
+    id: 'reportes', roles: A, tema: 'Rentabilidad: lo más vendido, quién compró más, lo que no rota y el margen', ir: 'reportes',
+    claves: 'cuándo se vendió más, fechas más fuertes, quién compra más, mejor cliente, best day, top customer',
     texto: `Elige 30, 60 o 90 días. Muestra lo más vendido, lo que más piden los locales, la rotación, la rentabilidad por producto, cliente, tipo de cliente, vendedor o zona, los locales que no rotan y los productos agotados con la demanda sin atender.
+«El mes, día por día»: elige el mes y verás cuáles hicieron la mayor parte de las ventas. Toca una barra para ver qué se vendió y a quién. «Repetir la semana» recorre esa semana sola. Debajo, «Quién compró más» en ese mes, con monto, cantidad y parte del total; la venta de mostrador va aparte.
 Margen = ventas a precio al local menos costo, comisiones y reparto. Sirve para decidir qué importar, qué mover de local y a quién visitar.`,
   },
   // ---------- Equipo, mapa, mensajes ----------

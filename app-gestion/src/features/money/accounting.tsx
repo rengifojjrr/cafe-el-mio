@@ -5,7 +5,7 @@ import { CLASE_LABEL } from '../../domain/clientes';
 import { useState } from 'react';
 import { fmtMoney, fmtNumber, fmtPercent } from '../../lib/money';
 import { fmtDate, fmtMonth } from '../../lib/time';
-import { balances, inventoryValuation, pnlByMonth, type PnlMonth } from '../../services/analytics';
+import { balances, inventoryValuation, pnlByMonth, porCobrarTotal, type PnlMonth } from '../../services/analytics';
 import { listInvoices } from '../../services/invoices';
 import { listCommissions, listSettlements } from '../../services/money';
 import { useAsync } from '../../app/hooks';
@@ -149,7 +149,7 @@ function Accounting() {
           <Stat label="Inventario al costo" value={(val.data?.warehouseCost ?? 0) + (val.data?.consignmentCost ?? 0)} format="money0" tone="ink" icon={Package} hint="Almacén y consignación" />
           <Stat
             label="Por cobrar"
-            value={(bal.data?.receivable ?? 0) + (bal.data?.invoicesReceivable ?? 0)}
+            value={bal.data ? porCobrarTotal(bal.data) : 0}
             format="money0"
             tone="ink"
             icon={Receipt}

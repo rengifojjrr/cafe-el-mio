@@ -7,6 +7,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Line,
   LineChart,
@@ -177,6 +178,67 @@ export function BarsChart({
               isAnimationActive={!reduced}
             />
           ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  );
+}
+
+/**
+ * Un mes, día por día: los días que se resaltan van llenos y los demás, suaves. Tocar la columna de
+ * un día, a cualquier altura, lo elige.
+ */
+export function DiasChart({
+  data,
+  resaltados,
+  elegido,
+  onElegir,
+  valueLabel,
+  fmt = 'money0',
+  height = 220,
+  label,
+  xLabel,
+}: {
+  data: readonly { dia: string; monto: number }[];
+  resaltados: readonly string[];
+  elegido: string | null;
+  onElegir: (dia: string) => void;
+  valueLabel: string;
+  fmt?: ChartFormat;
+  height?: number;
+  label: string;
+  /** El día completo, para el cuadro que sale al pasar y la tabla de lectores de pantalla. */
+  xLabel: (v: unknown) => string;
+}) {
+  const reduced = useReducedMotion();
+  const rows: Row[] = data.map((d) => ({ dia: d.dia, monto: d.monto }));
+  const series = [{ key: 'monto', label: valueLabel }];
+  // En el eje, el 1, cada 5 y el último: los 31 no caben en el teléfono.
+  const ticks = data.filter((d, i) => i === 0 || Number(d.dia.slice(8)) % 5 === 0 || (i === data.length - 1 && Number(d.dia.slice(8)) % 5 > 1)).map((d) => d.dia);
+  return (
+    <ChartFrame label={label} height={height} data={rows} xKey="dia" series={series} fmt={fmt} xLabel={xLabel}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+          <XAxis dataKey="dia" ticks={ticks} tick={axisTick} axisLine={{ stroke: 'var(--chart-grid)' }} tickLine={false} tickFormatter={(v: unknown) => String(Number(String(v).slice(8)))} interval={0} />
+          <YAxis tick={axisTick} axisLine={false} tickLine={false} width={64} tickFormatter={(v: number) => shortAxis(v, fmt)} />
+          <Tooltip {...tooltipStyle} cursor={{ fill: 'var(--accent-soft)' }} formatter={(v: unknown) => [format(v, fmt), valueLabel]} labelFormatter={(v: unknown) => xLabel(v)} />
+          {/* El toque va en la columna y no en la gráfica: el `onClick` de la gráfica solo sabe el día si el
+              ratón pasó antes por encima, y en el teléfono no hay ratón. */}
+          <Bar
+            dataKey="monto"
+            name={valueLabel}
+            radius={[4, 4, 0, 0]}
+            minPointSize={(v: unknown) => (Number(v) > 0 ? 3 : 0)}
+            isAnimationActive={!reduced}
+            background={{ fill: 'transparent', stroke: 'none' }}
+            cursor="pointer"
+            onClick={(b) => onElegir(String((b.payload as Row).dia))}
+          >
+            {data.map((d) => (
+              <Cell key={d.dia} fill="var(--chart-1)" fillOpacity={resaltados.includes(d.dia) || d.dia === elegido ? 1 : 0.38} stroke={d.dia === elegido ? 'var(--ink)' : undefined} strokeWidth={d.dia === elegido ? 2 : 0} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

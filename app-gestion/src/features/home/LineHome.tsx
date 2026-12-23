@@ -24,7 +24,7 @@ import { fmtMoney } from '../../lib/money';
 import { fmtAgo, fmtDate, ny } from '../../lib/time';
 import { useAsync } from '../../app/hooks';
 import { useLine } from '../../app/line-context';
-import { balances, inventoryValuation, mapData, pnlByMonth, sellerRoute } from '../../services/analytics';
+import { balances, inventoryValuation, mapData, pnlByMonth, porCobrarTotal, sellerRoute } from '../../services/analytics';
 import { contractsForStore } from '../../services/contracts';
 import { confirmReorder, listDeliveries, listReorders } from '../../services/consignment';
 import { inventoryAlerts } from '../../services/inventory';
@@ -43,6 +43,7 @@ import { QuickActions } from '../sales/quick-actions';
 import { StoreStatusPill } from '../common';
 import { BackupNotice } from '../data/BackupNotice';
 import { RecorridosCard } from './RecorridosCard';
+import { Vitrina } from './Vitrina';
 
 export function LineHome() {
   const { actor } = useLine();
@@ -69,7 +70,7 @@ function initials(name: string): string {
 // ---------- Administración: centro de mando ----------
 
 function AdminHome() {
-  const { ctx, p, config } = useLine();
+  const { ctx, p, config, line } = useLine();
   const nav = useNavigate();
   const map = useAsync(() => mapData(ctx), [ctx]);
   const pnl = useAsync(() => pnlByMonth(ctx, 2), [ctx]);
@@ -169,13 +170,14 @@ function AdminHome() {
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
             <Stat label="Ventas del mes" value={month?.revenue ?? 0} format="money0" hint="Al precio al local" to={p('contabilidad')} />
             <Stat label="Margen bruto del mes" value={month?.grossMargin ?? 0} format="money0" hint={month && month.revenue ? `${Math.round((month.grossMargin / month.revenue) * 100)} % de las ventas` : undefined} to={p('contabilidad')} />
-            <Stat label="Por cobrar" value={bal.data?.receivable ?? 0} format="money0" tone={bal.data && bal.data.aging['30+'].amount > 0 ? 'warn' : 'data'} hint={bal.data ? `${fmtMoney(bal.data.aging['30+'].amount)} con más de 30 días` : undefined} to={p('cobros')} />
+            <Stat label="Por cobrar" value={bal.data ? porCobrarTotal(bal.data) : 0} format="money0" tone={bal.data && bal.data.aging['30+'].amount > 0 ? 'warn' : 'data'} hint={bal.data ? `${fmtMoney(bal.data.aging['30+'].amount)} con más de 30 días` : undefined} to={p('cobros')} />
             <Stat label="Comisiones por pagar" value={bal.data?.payableReady ?? 0} format="money0" hint="Ya cobradas a los locales" to={p('comisiones')} />
             <Stat label="Inventario al costo" value={(val.data?.warehouseCost ?? 0) + (val.data?.consignmentCost ?? 0)} format="money0" hint={val.data ? `${fmtMoney(val.data.consignmentCost)} en locales` : undefined} />
             <Stat label="Locales activos" value={(stores.data ?? []).filter((s) => s.store.status === 'activo').length} hint={`de ${stores.data?.length ?? 0}`} to={p('locales')} />
           </div>
         </div>
       </div>
+      {line === 'tabaco' ? <Vitrina /> : null}
       <Section title="Por hacer">
         {todo.length === 0 ? (
           <p className="text-muted">Nada pendiente. Todo al día.</p>

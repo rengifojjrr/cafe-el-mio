@@ -1,5 +1,5 @@
 // Rentabilidad y reportes: lo más vendido, lo más pedido, sell-through y rotación,
-// rentabilidad por producto, local, vendedor y zona, locales que no rotan, quiebres y demanda no atendida.
+// los días más fuertes del mes y quién compró más, rentabilidad por producto, local, vendedor y zona, locales que no rotan, quiebres y demanda no atendida.
 import { AlertTriangle, PackageX, Snail, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { fmtMoney, fmtNumber, fmtPercent } from '../../lib/money';
@@ -10,6 +10,7 @@ import { RankBars } from '../../ui/charts';
 import { Card, EmptyState, ErrorBox, Loading, PageHeader, Pill, Section, Stat, Tabs } from '../../ui/kit';
 import { AdminOnly, TableWrap } from '../money/shared';
 import { MarketSelect } from '../red/markets';
+import { MesDiaPorDia } from './mes';
 
 export function ReportsPage() {
   const { actor } = useLine();
@@ -70,6 +71,8 @@ function Reports() {
             <Stat label="Margen" value={totals.margin} format="money0" />
             <Stat label="Margen sobre ventas" value={totals.revenue > 0 ? totals.margin / totals.revenue : 0} format="percent" tone="ink" />
           </div>
+
+          <MesDiaPorDia marketId={market || null} />
 
           <div className="mt-7 grid gap-4 lg:grid-cols-2">
             <section>
