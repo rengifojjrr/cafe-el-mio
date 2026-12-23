@@ -2,11 +2,12 @@
 // teléfono), campana de avisos, «Ver como…» y el aviso de «solo mirar».
 import { Bell, Eye, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useNavigate, useParams } from 'react-router';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { lineConfig } from '../lines/config';
 import { PROGRAM_LINE, isProgramLine } from '../lines/programa';
 import { requestPersistentStorage } from '../lib/storage';
 import { EstadoServidor } from '../features/acceso/EstadoServidor';
+import { Asistente } from '../features/ayuda/Asistente';
 import { conServidor } from '../services/puerta';
 import { sesionActual } from '../servidor/cliente';
 import { lineCtx } from '../services/context';
@@ -96,6 +97,7 @@ function Shell({ state }: { state: LineState }) {
   const { actor, viewing, account, line, p, ctx } = state;
   const nav = useNavigate();
   const { push } = useToast();
+  const loc = useLocation();
   const [more, setMore] = useState(false);
   const [viewSheet, setViewSheet] = useState(false);
   const role = actor.role === 'direccion' ? 'admin' : actor.role;
@@ -186,7 +188,9 @@ function Shell({ state }: { state: LineState }) {
                 Ver como…
               </Button>
             ) : null}
-            <Button variant="ghost" icon={eco.data?.theme === 'light' ? Moon : Sun} onClick={toggleTheme} aria-label="Cambiar entre modo claro y oscuro" />
+            {/* La ayuda habla del rol de la cuenta con la que se entró, también en «Ver como…». */}
+            <Asistente rol={account.role} pantalla={loc.pathname.split('/')[2] ?? ''} alIr={(ruta) => nav(p(ruta))} />
+            <Button variant="ghost" icon={eco.data?.theme === 'light' ? Moon : Sun} onClick={toggleTheme} className="hidden sm:inline-flex" aria-label="Cambiar entre modo claro y oscuro" />
             <Link to={p('avisos')} className="btn btn-ghost btn-icon relative" aria-label={`Avisos${unread.data ? `: ${unread.data} sin leer` : ''}`}>
               <Bell aria-hidden />
               {unread.data ? (
@@ -258,6 +262,10 @@ function Shell({ state }: { state: LineState }) {
           ))}
         </ul>
         <div className="mt-4 grid gap-2">
+          {/* En el teléfono va aquí: arriba tiene que caber siempre el aviso del servidor. */}
+          <Button icon={eco.data?.theme === 'light' ? Moon : Sun} onClick={toggleTheme} className="sm:hidden">
+            {eco.data?.theme === 'light' ? 'Modo oscuro' : 'Modo claro'}
+          </Button>
           {canViewAs && !actor.readOnly ? (
             <Button icon={Eye} onClick={() => (setMore(false), setViewSheet(true))}>
               Ver como…

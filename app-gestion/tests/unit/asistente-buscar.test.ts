@@ -1,0 +1,72 @@
+// Buscar en la guía de la app: preguntas como las escribe la gente, y la ficha que las contesta.
+import { describe, expect, it } from 'vitest';
+import { buscar, MINIMO_CON_IA } from '../../src/asistente/buscar';
+import { fichasDe } from '../../src/asistente/conocimiento';
+import { EJEMPLOS } from '../../src/features/ayuda/Hoja';
+
+const paraLaIa = (rol: string, q: string) => buscar(fichasDe(rol), q, 5, MINIMO_CON_IA).map((f) => f.id);
+const primera = (rol: string, q: string, n = 3) => buscar(fichasDe(rol), q, n).map((f) => f.id);
+
+describe('buscar en la guía', () => {
+  it.each([
+    ['se me olvido la contraseña', 'entrar'],
+    ['cómo invito a un vendedor nuevo', 'usuarios'],
+    ['dónde anoto que un cliente me pagó', 'cobros'],
+    ['vendí algo en el almacén, qué hago', 'venta-rapida'],
+    ['me equivoqué en una venta, la quiero borrar', 'ventas-almacen'],
+    ['llegó la mercancía de nicaragua', 'recibir-bultos'],
+    ['cuanto inventario tengo', 'almacen'],
+    ['hacer inventario fisico', 'contar'],
+    ['no tengo internet', 'servidor'],
+    ['cómo pago las comisiones', 'comisiones-admin'],
+    ['qué hago cada día', 'rutina-admin'],
+    ['reporte para la contadora', 'contabilidad'],
+    ['pegar un pedido de whatsapp', 'pedido-telefono'],
+    ['imprimir etiquetas', 'etiquetas'],
+    ['cambiar el precio a una tienda', 'precios-local'],
+    ['cómo hago un contrato', 'contrato'],
+    ['subir productos de excel', 'importar-productos'],
+    ['quién anuló la factura', 'auditoria'],
+  ])('Administración: «%s» → %s', (q, id) => expect(primera('admin', q)).toContain(id));
+
+  it.each([
+    ['cuánto gano', 'comisiones-vendedor'],
+    ['cómo registro una visita', 'visita'],
+    ['no veo ningún local', 'que-no-ve'],
+    ['quiero registrar una tienda', 'registrar-tienda'],
+    ['el local me pagó', 'pagos-vendedor'],
+  ])('vendedor: «%s» → %s', (q, id) => expect(primera('seller', q)).toContain(id));
+
+  // Con la IA van más fichas y más flojas: ella descarta. Nombres propios, inglés y palabras sueltas incluidos.
+  it.each([
+    ['cambiar la comision de andres', 'comisiones-reglas'],
+    ['un local no quiere más', 'ficha-local'],
+    ['cerrar un local', 'ficha-local'],
+    ['la pistola no lee', 'problemas'],
+    ['qué significa liquidación', 'cobros'],
+    ['agregar un tabaco nuevo', 'producto-nuevo'],
+    ['cómo borro un producto', 'producto-nuevo'],
+    ['how do I register a sale', 'venta-rapida'],
+    ['el cliente devolvió unos mazos', 'devolucion'],
+    ['me deben mucho', 'cobros'],
+    ['quiero vender a crédito', 'venta-rapida'],
+    ['how do I print labels', 'etiquetas'],
+  ])('para la IA: «%s» → %s', (q, id) => expect(paraLaIa('admin', q)).toContain(id));
+
+  it('los ejemplos de la hoja se contestan también sin señal', () => {
+    const espera: Record<string, string[]> = {
+      admin: ['rutina-admin', 'venta-rapida', 'cobros', 'usuarios', 'no-tocar'],
+      direccion: ['direccion', 'direccion', 'cobros', 'reportes'],
+      seller: ['rutina-vendedor', 'visita', 'pedir-producto', 'comisiones-vendedor', 'registrar-tienda'],
+      store: ['ve-el-local', 'entrar'],
+      fabrica: ['fabrica', 'fabrica', 'fabrica'],
+    };
+    const da = Object.fromEntries(Object.entries(EJEMPLOS).map(([rol, qs]) => [rol, qs.map((q) => primera(rol, q, 1)[0])]));
+    expect(da).toEqual(espera);
+  });
+
+  it('la fábrica encuentra lo suyo', () => expect(primera('fabrica', 'cómo subo el excel de la lista')[0]).toBe('fabrica'));
+  it('lo que no tiene que ver no trae nada', () => {
+    for (const q of ['receta de arepas', 'quién ganó el mundial', '', '???', 'de la que el']) expect(primera('admin', q), q).toEqual([]);
+  });
+});

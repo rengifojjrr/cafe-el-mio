@@ -26,6 +26,13 @@ líneas juntas, se borran solas si solo tenían ejemplos.
    que una importación reemplace datos, hace otra. «Bajar una copia» (en Inicio) guarda además una en el teléfono:
    conviene una al mes, guardada fuera del teléfono.
 
+## Ayuda dentro de la app
+
+El signo de pregunta de arriba abre «¿En qué te ayudo?»: se escribe la duda con palabras propias o se toca un ejemplo.
+Contesta los pasos con el nombre de cada botón, cuándo se hace y qué no tocar, y ofrece «Ir a …». A cada rol, lo suyo.
+Sin señal contesta la guía guardada en el teléfono. No ve los datos de la empresa: «¿cuánto me debe este local?» se mira
+en Cobros.
+
 ## El servidor: lo que conviene saber
 
 Lo que se carga queda **en el servidor del programa y en cada teléfono donde se entró**. Así la app funciona sin señal:

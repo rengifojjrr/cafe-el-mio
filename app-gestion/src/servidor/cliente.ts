@@ -265,17 +265,27 @@ export async function tokenVigente(): Promise<string> {
   return (await renovar(s)).access_token;
 }
 
-/** Llama a una función del servidor. `anonimo`: sin sesión (abrir y aceptar una invitación). */
-export async function rpc<T>(fn: string, args: Record<string, unknown> = {}, opts: { anonimo?: boolean } = {}): Promise<T> {
-  const init: RequestInit = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args) };
-  let res = await pedir(`/rest/v1/rpc/${fn}`, init, opts.anonimo ? null : await tokenVigente());
-  if (res.status === 401 && !opts.anonimo) {
+async function llamar(path: string, args: Record<string, unknown>, anonimo: boolean, signal?: AbortSignal): Promise<Response> {
+  const init: RequestInit = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args), ...(signal ? { signal } : {}) };
+  let res = await pedir(path, init, anonimo ? null : await tokenVigente());
+  if (res.status === 401 && !anonimo) {
     // El token venció en el camino: se renueva una vez y se vuelve a intentar.
     const s = sesionActual();
     if (!s) throw new SesionVencida();
-    res = await pedir(`/rest/v1/rpc/${fn}`, init, (await renovar({ ...s, expires_at: 0 })).access_token);
+    res = await pedir(path, init, (await renovar({ ...s, expires_at: 0 })).access_token);
   }
   if (!res.ok) throw await leerError(res);
+  return res;
+}
+
+/** Llama a una función de borde del programa (hoy, el asistente) con la sesión de la persona. */
+export async function funcionDeBorde<T>(nombre: string, args: Record<string, unknown>, plazoMs: number): Promise<T> {
+  return (await (await llamar(`/functions/v1/${nombre}`, args, false, AbortSignal.timeout(plazoMs))).json()) as T;
+}
+
+/** Llama a una función del servidor. `anonimo`: sin sesión (abrir y aceptar una invitación). */
+export async function rpc<T>(fn: string, args: Record<string, unknown> = {}, opts: { anonimo?: boolean } = {}): Promise<T> {
+  const res = await llamar(`/rest/v1/rpc/${fn}`, args, !!opts.anonimo);
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
 }

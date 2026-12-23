@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { PUBLICADO } from './src/asistente/conocimiento';
 import { SERVIDOR } from './src/servidor/config';
 
 // La app se publica en GitHub Pages bajo /cafe-el-mio/gestion/.
@@ -40,10 +41,23 @@ function politicaDeContenido(): Plugin {
   };
 }
 
+// Lo que sabe el asistente, publicado junto a la app: la función del servidor lo lee de ahí. Así, al publicar una
+// pantalla nueva con su explicación, el asistente ya la conoce sin tocar el servidor.
+function guiaDelAsistente(): Plugin {
+  return {
+    name: 'guia-del-asistente',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'asistente.json', source: JSON.stringify(PUBLICADO) });
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE,
   plugins: [
     politicaDeContenido(),
+    guiaDelAsistente(),
     react(),
     tailwindcss(),
     VitePWA({

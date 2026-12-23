@@ -173,6 +173,22 @@ update tabaco_web.productos set precio_centavos = 4200 where sku = 'CIG-053';
 update tabaco_web.productos set activo = false where sku = 'CIG-053';   -- deja de venderse (el sitio lo muestra agotado)
 ```
 
+## El asistente («Ayuda», `tabaco_14_asistente.sql` y la función de borde `tabaco-asistente`)
+
+El botón de ayuda (el signo de pregunta de arriba) contesta cómo se usa la app, según el rol. Nunca ve datos de la
+empresa ni cambia nada.
+
+- **Lo que sabe** está en `app-gestion/src/asistente/conocimiento.ts`: una ficha por pantalla o tarea, con los roles que
+  la ven. Al compilar sale como `gestion/asistente.json`, público, y la función del servidor lo lee de ahí: publicar la
+  app pone al día al asistente. Una prueba falla si una ficha nombra un botón que ya no existe o si falta una pantalla.
+- **Cada pregunta**: la app busca las fichas que tocan y llama a `tabaco-asistente` con la sesión de la persona. La
+  función pide turno a la base (`tabaco_asistente_turno`: rol y tope) y le pasa a la IA solo las fichas de ese rol.
+- **Topes**: 40 al día por persona y 200 entre todos. Se guarda cuántas, nunca qué preguntaron (30 días).
+- **La IA** es la de Groq, plan gratis: secreto `TABACO_GROQ_KEY` si existe; si no, `GROQ_API_KEY`, el que usan los
+  asistentes de las otras apps del proyecto (comparten cupo).
+- **Sin señal, sin cupo o si la IA falla**, contesta la guía guardada en el teléfono y lo dice.
+- La función se publica sin la comprobación de sesión de la puerta (`verify_jwt: false`): la hace la base.
+
 ## Lo que falta
 
 1. **Fase 3 · locales:** que cada local entre con su cuenta (pedir, ver sus cuentas y sus contratos). Hasta entonces,

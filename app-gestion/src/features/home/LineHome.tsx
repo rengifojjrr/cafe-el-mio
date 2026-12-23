@@ -131,7 +131,8 @@ function AdminHome() {
       <RecorridosCard className="mb-4" />
       <QuickActions />
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-        <div className="relative">
+        {/* `isolate`: la leyenda va encima del mapa, nunca encima de una hoja abierta. */}
+        <div className="relative isolate">
           {markets.length > 1 ? (
             <div className="mb-2">
               <Tabs label="Mercado del mapa" value={market} onChange={setMarketPick} options={markets.map((m) => ({ value: m.id, label: m.name, count: (map.data?.stores ?? []).filter((s) => s.marketId === m.id).length }))} />

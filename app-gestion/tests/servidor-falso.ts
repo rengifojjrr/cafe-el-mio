@@ -143,6 +143,9 @@ export class ServidorFalso {
     guardadas: 1,
     desde: new Date(Date.now() - 3 * 3_600_000).toISOString(),
   };
+  /** Lo que contesta el asistente (función `tabaco-asistente`); `null`: la IA no pudo. */
+  asistente: Record<string, unknown> | null = null;
+  preguntas: { turnos: { rol: string; texto: string }[]; fichas: string[]; pantalla: string | null }[] = [];
   private tx = 1000;
   /** Sin señal: toda llamada falla como si no hubiera internet. */
   sinSenal = false;
@@ -231,6 +234,11 @@ export class ServidorFalso {
         const args = texto ? (JSON.parse(texto) as Record<string, unknown>) : {};
         const r = this.rpc(fn, args, yo);
         return r === undefined ? { status: 204, headers: CORS, body: '' } : json(200, r);
+      }
+      if (url.pathname === '/functions/v1/tabaco-asistente') {
+        if (!this.rol(yo)) return json(401, { ok: false, motivo: 'sesion' });
+        this.preguntas.push(JSON.parse(texto) as (typeof this.preguntas)[number]);
+        return json(200, this.asistente ?? { ok: false, motivo: 'ia' });
       }
       if (url.pathname.startsWith('/storage/v1/object/')) return this.deposito(p, url.pathname, yo);
       return json(404, { message: 'No existe' });

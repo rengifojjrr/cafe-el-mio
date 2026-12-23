@@ -8,6 +8,7 @@ import type { Actor } from '../../domain/permissions';
 import { lineConfig } from '../../lines/config';
 import { programLines } from '../../lines/programa';
 import { fmtMoney, fmtNumber, fmtPercent } from '../../lib/money';
+import { Asistente } from '../ayuda/Asistente';
 import { monthLabel } from '../money/shared';
 import { lineMarkets, lineOverview, type LineOverview } from '../../services/direccion';
 import { conServidor, cuentaPermitida } from '../../services/puerta';
@@ -97,6 +98,7 @@ function Overview() {
         <LineMark line="eco" size="sm" />
         <div className="ml-auto flex items-center gap-1">
           <EstadoServidor />
+          <Asistente rol="direccion" />
           <Button variant="ghost" icon={LogOut} onClick={() => void exit()}>
             Salir
           </Button>

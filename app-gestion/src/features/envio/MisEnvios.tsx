@@ -13,6 +13,7 @@ import { Button, ErrorBox, Loading, Pill } from '../../ui/kit';
 import { errorText, useToast } from '../../ui/toast';
 import { useSesionServidor } from '../acceso/hooks';
 import { Aviso, Formulario, Marco, useTemaTabaco } from './formulario';
+import { Asistente } from '../ayuda/Asistente';
 
 const ESTADO: Record<string, string> = { produccion: 'En producción', transito: 'En tránsito', aduana: 'En aduana' };
 const num = (n: number) => n.toLocaleString('es-US');
@@ -62,9 +63,12 @@ export function MisEnviosPage() {
       <header className="mb-5">
         <div className="flex items-center justify-between gap-3">
           <LineMark line="tabaco" />
-          <Button variant="ghost" icon={LogOut} onClick={() => void salir()}>
-            Cerrar sesión
-          </Button>
+          <div className="ml-auto flex items-center gap-1">
+            <Asistente rol="fabrica" />
+            <Button variant="ghost" icon={LogOut} onClick={() => void salir()}>
+              Cerrar sesión
+            </Button>
+          </div>
         </div>
         <h1 className="mt-4 font-display text-2xl font-semibold">Envíos a Miami</h1>
         <p className="text-muted">
