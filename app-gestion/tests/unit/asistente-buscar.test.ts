@@ -37,6 +37,26 @@ describe('buscar en la guía', () => {
     ['el local me pagó', 'pagos-vendedor'],
   ])('vendedor: «%s» → %s', (q, id) => expect(primera('seller', q)).toContain(id));
 
+  // Como lo dice la gente cuando tiene el problema delante (la primera fue una respuesta equivocada en vivo, 23/12).
+  it.each([
+    ['un local no me ha pagado, qué hago', 'no-paga'],
+    ['no me quieren pagar', 'no-paga'],
+    ['un cliente se fue sin pagar', 'no-paga'],
+    ['local atrasado con el pago', 'no-paga'],
+    ['pago vencido', 'no-paga'],
+    ['quién me debe', 'cobros'],
+    ['se dañó una caja en el almacén', 'almacen'],
+    ['se me acabó un producto', 'almacen'],
+    ['el local quiere más tabaco', 'pedido-telefono'],
+    ['cómo cambio un precio', 'precio-base'],
+    ['cómo registro un pago', 'cobros'],
+    ['se fue un vendedor', 'usuarios'],
+    ['el camión sale mañana', 'repartos'],
+    ['cuánto gané este mes', 'contabilidad'],
+    ['se me perdió el teléfono', 'entrar'],
+    ['no me sale un local en el mapa', 'mapa'],
+  ])('Administración, con sus palabras: «%s» → %s entre las dos primeras', (q, id) => expect(buscar(fichasDe('admin'), q, 2, MINIMO_CON_IA).map((f) => f.id)).toContain(id));
+
   // Con la IA van más fichas y más flojas: ella descarta. Nombres propios, inglés y palabras sueltas incluidos.
   it.each([
     ['cambiar la comision de andres', 'comisiones-reglas'],

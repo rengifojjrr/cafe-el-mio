@@ -14,6 +14,8 @@ export interface Ficha {
   /** La ruta del menú a la que lleva («» = Inicio); `null` si no es una pantalla del menú. */
   ir: string | null;
   texto: string;
+  /** Con qué otras palabras lo pregunta la gente. Solo ayudan a encontrar la ficha: no se publican. */
+  claves?: string;
 }
 
 const A: RolAyuda[] = ['admin', 'direccion'];
@@ -25,9 +27,10 @@ export const FICHAS: Ficha[] = [
   // ---------- Entrar, el servidor y las copias ----------
   {
     id: 'entrar', roles: TODOS, tema: 'Entrar, salir y contraseña olvidada', ir: null,
+    claves: 'se me perdió el teléfono, me robaron el teléfono, teléfono nuevo, cambié de teléfono',
     texto: `En la portada, «Entrar» con tu correo y tu contraseña, una sola vez en cada teléfono o computadora: la sesión queda guardada. Para salir: toca el aviso del servidor (arriba) y «Cerrar sesión».
 No hay registro libre: hace falta una invitación de Administración. El link sirve una sola vez y vence en unos días; al abrirlo pones tu contraseña (8 caracteres o más).
-Si olvidaste la contraseña, no se recupera sola: Administración te invita otra vez y con el link nuevo pones otra. No compartas tu contraseña ni publiques el link.`,
+Si olvidaste la contraseña, no se recupera sola: Administración te invita otra vez y con el link nuevo pones otra. Si pierdes el teléfono, avísale: en Usuarios, «Quitar acceso» frena esa cuenta mientras tanto. No compartas tu contraseña ni publiques el link.`,
   },
   {
     id: 'instalar', roles: TODOS, tema: 'Instalar la app en el teléfono', ir: null,
@@ -117,7 +120,8 @@ Sin precio base queda desactivado. El costo solo lo ve Administración; si falta
   },
   {
     id: 'precio-base', roles: AV, tema: 'Precio base, precio del local y PVP: qué es cada uno', ir: 'catalogo',
-    texto: `Precio base: lo mínimo que paga un local. Lo pone Administración en cada producto.
+    claves: 'cómo cambio un precio, subir el precio, bajar el precio, cambiar precios',
+    texto: `Precio base: lo mínimo que paga un local. Lo pone Administración en cada producto: Catálogo → el producto → «Editar».
 Precio del local: el que se le pone a cada local en su ficha, «Precios de este local». Nunca menos que el base. Si no tiene uno propio, paga el base.
 PVP sugerido: a cuánto lo vende el local al público. La diferencia con lo que paga es lo que gana el local.
 Lo que ya está en consignación se cobra al precio con que se dejó; el precio nuevo vale para lo que se deje después. Si el contrato firmado tiene otros precios, hay que preparar una versión nueva para que la firmen.`,
@@ -140,6 +144,7 @@ Fotos: Catálogo → «Fotos en lote». Cada foto va al producto cuyo SKU o cód
   // ---------- Almacén ----------
   {
     id: 'almacen', roles: A, tema: 'Almacén: existencias, lotes, ajustes, mermas y libro de movimientos', ir: 'almacen',
+    claves: 'se acabó un producto, se me acabó, agotado, queda poco, no hay, falta producto, cuánto queda, se dañó, se rompió, se mojó, out of stock, broken',
     texto: `Existencias dice cuánto hay, cuánto está apartado para entregas, cuánto queda disponible y cuánto hay en los locales. También están los lotes con su costo, las importaciones y el libro de movimientos.
 Nadie escribe las existencias a mano: salen del libro. Si algo no cuadra, haz un ajuste con su motivo (después de contar) o registra una merma si se dañó o se perdió: sale del inventario y su costo va a la contabilidad. El libro no se edita: una corrección es otro movimiento.
 «Apartado» es lo ya preparado para una entrega que todavía no se firmó.`,
@@ -246,6 +251,7 @@ No es lo mismo que Web: los pedidos de la tienda en línea están en Web y los v
   },
   {
     id: 'pedido-telefono', roles: A, tema: 'Pedido por teléfono y pegar un pedido de WhatsApp', ir: 'pedidos',
+    claves: 'el local quiere más tabaco, quiere más producto, me llamaron para pedir, un cliente pidió por WhatsApp, reponer',
     texto: `Entregas o Pedidos → «Pedido por teléfono»: quién llama (local, persona o almacén), qué pide y cómo paga → «Crear pedido». Pasa directo al almacén para preparar.
 «Pegar pedido»: copia el mensaje de WhatsApp («10 toro maduro, 5 robusto habano, 2 cajas torpedo») y «Leer pedido». La app propone las líneas; revisa las dudosas antes de crearlo.
 La venta nace al entregar, no al pedir.`,
@@ -304,11 +310,21 @@ En un pedido, el cliente sí ve el estado en la página de su pedido. Pide la id
   // ---------- Dinero ----------
   {
     id: 'cobros', roles: A, tema: 'Cobros: liquidaciones, facturas y registrar un pago', ir: 'cobros',
+    claves: 'quién me debe, cuánto me deben, me pagaron',
     texto: `Ahí está lo que debe cada local: facturas (en firme) y liquidaciones (consignación), con su antigüedad.
 Liquidar: lo vendido en consignación se junta cada cierto número de días. «Generar liquidaciones pendientes» hace las que ya tocan; «Liquidar ahora», la de un solo local.
 Cobrar: abre la factura o la liquidación → «Registrar pago»: monto (si es menos, queda como abono), cómo pagó, el día y la referencia.
 La app solo anota: no cobra, no se conecta a bancos y no mueve dinero. Nunca escribas el número de una tarjeta.
 Pago mal anotado: ábrelo → «Anular», con el motivo. Queda tachado y la deuda vuelve.`,
+  },
+  {
+    id: 'no-paga', roles: A, tema: 'Un local o un cliente no paga o está atrasado', ir: 'cobros',
+    claves: 'no me ha pagado, no me quieren pagar, se fue sin pagar, atrasado con el pago, pago vencido, moroso, deuda vieja, factura vencida, late payment, overdue',
+    texto: `1. Cobros → «Vencidas» (en facturas y en liquidaciones): ahí está quién se atrasó, cuánto debe y desde cuándo. Lo de Venta rápida que quedó pendiente está en Ventas del almacén → «Por cobrar».
+2. Escríbele a su vendedor por Mensajes para que lo visite, o llama al local. La app no cobra sola ni le avisa por WhatsApp.
+3. Si paga una parte, «Registrar pago» con ese monto: queda como abono y el resto sigue pendiente.
+4. Si sigue sin pagar, puedes «Pausar» el local desde su ficha: mientras esté pausado no se le deja más producto. «Reactivar» lo devuelve.
+Que no pague no se arregla anulando la venta: solo se anula si se registró mal. La comisión del vendedor de esa venta espera hasta que el local pague.`,
   },
   {
     id: 'pagos-vendedor', roles: V, tema: 'Cuánto debe un local y anotar un pago (vendedor)', ir: 'locales',
@@ -337,6 +353,7 @@ Para ganar más: ponle precio a cada local en su ficha, visita seguido para que 
   },
   {
     id: 'contabilidad', roles: A, tema: 'Contabilidad y reporte para la contadora', ir: 'contabilidad',
+    claves: 'cuánto gané, cuánto gané este mes, ganancia del mes, utilidad, profit',
     texto: `Contabilidad tiene el estado de resultados por mes (en firme y en consignación), el inventario valorado, lo que se debe por cobrar y las comisiones por pagar. Todo se exporta en CSV.
 «Reporte para la contadora»: elige el mes, el trimestre o el año y descarga CSV o PDF con las ventas por local, su Tax ID, su permiso y su certificado de reventa. La app no calcula impuestos, salvo que pongas un porcentaje en Ajustes.
 Si un producto no tiene costo, cuenta como 0 y el margen sale de más: complétalo en el catálogo.`,
@@ -429,6 +446,6 @@ Sin miedo: buscar, filtrar, abrir fichas, exportar CSV o PDF y «Ver como…». 
 ];
 
 /** Lo que sale en la red como `asistente.json`. */
-export const PUBLICADO = { v: 1, fichas: FICHAS };
+export const PUBLICADO = { v: 1, fichas: FICHAS.map(({ id, roles, tema, ir, texto }) => ({ id, roles, tema, ir, texto })) };
 
 export const fichasDe = (rol: string | null | undefined): Ficha[] => FICHAS.filter((f) => f.roles.includes(rol as RolAyuda));

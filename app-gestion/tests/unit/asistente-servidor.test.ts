@@ -2,7 +2,7 @@
 // publicada y la IA son de mentira.
 import { describe, expect, it, vi } from 'vitest';
 import { PUBLICADO } from '../../src/asistente/conocimiento';
-import { crearAsistente, crearIaGroq, sinNumeros } from '../../supabase/functions/tabaco-asistente/nucleo';
+import { crearAsistente, crearIaGroq, pulir, reglas, sinNumeros } from '../../supabase/functions/tabaco-asistente/nucleo';
 
 const TOKEN = 'zz.token.zz';
 type Turno = { ok: true; rol: string; restantes: number } | { ok: false; motivo: string };
@@ -104,6 +104,22 @@ describe('asistente del servidor', () => {
     expect((await atender(new Request('https://f.example', { method: 'GET' }))).status).toBe(405);
     const previo = await atender(new Request('https://f.example', { method: 'OPTIONS', headers: { origin: 'https://mala.example' } }));
     expect([previo.status, previo.headers.get('access-control-allow-origin')]).toEqual([204, 'https://app.example']);
+  });
+});
+
+describe('lo que se le dice a la IA y lo que se muestra', () => {
+  const mias = PUBLICADO.fichas.filter((f) => f.roles.includes('admin'));
+  it('cada ficha va con la pantalla a la que lleva: «registrar una venta» es Venta rápida, no el listado', () => {
+    const s = reglas('admin', mias, mias.filter((f) => ['venta-rapida', 'ventas-almacen'].includes(f.id)), null);
+    const guia = s.slice(s.indexOf('La guía de lo que pregunta'));
+    expect(guia).toContain('[Venta rápida: registrar una venta en el almacén] → [[ir:venta-rapida]]');
+    expect(s).toContain('la de la ficha con la que contestaste');
+  });
+  it('las viñetas con asterisco salen con guion', () => {
+    expect(pulir('1. Toca «Contar».\n   * Con la cámara\n* A mano', mias).texto).toBe('1. Toca «Contar».\n   - Con la cámara\n- A mano');
+  });
+  it('las palabras de búsqueda no se publican', () => {
+    expect(Object.keys(PUBLICADO.fichas[0]!)).toEqual(['id', 'roles', 'tema', 'ir', 'texto']);
   });
 });
 

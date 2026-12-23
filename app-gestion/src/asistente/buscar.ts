@@ -24,7 +24,7 @@ const OTRA_FORMA: Record<string, string> = {
   contenedor: 'importacion', cargamento: 'importacion', envio: 'importacion', llego: 'llegar', llega: 'llegar', nicaragua: 'fabrica', inventario: 'contar', existencia: 'almacen', stock: 'almacen',
   pido: 'pedir', pide: 'pedir', piden: 'pedir', vendi: 'venta', vender: 'venta', vendo: 'venta', compra: 'venta', borrar: 'anular', borro: 'anular', eliminar: 'anular', equivoque: 'anular',
   error: 'anular', cancelar: 'anular', anulo: 'anular', cobrar: 'pago', cobro: 'pago', pagaron: 'pago', pagan: 'pago', abono: 'pago', deuda: 'debe', deben: 'debe', fiado: 'pendiente', credito: 'pendiente',
-  gano: 'comision', ganar: 'comision', ganancia: 'comision', ganancias: 'comision', porcentaje: 'comision', empleado: 'vendedor', trabajador: 'vendedor',
+  acabo: 'agotado', acabaron: 'agotado', pagado: 'pago', pagar: 'pago', gano: 'comision', ganar: 'comision', ganancia: 'comision', ganancias: 'comision', porcentaje: 'comision', empleado: 'vendedor', trabajador: 'vendedor',
   contador: 'contadora', impuesto: 'contadora', impuestos: 'contadora', taxes: 'contadora', respaldo: 'copia', backup: 'copia', camion: 'reparto',
   chofer: 'reparto', escanear: 'escanear', escaner: 'escanear', pistola: 'escanear', mensaje: 'mensajes', chat: 'mensajes', licencia: 'permiso',
   lee: 'escanear', leer: 'escanear', agregar: 'crear', anadir: 'crear', meter: 'crear', cerrar: 'cierra', quitar: 'desactivar',
@@ -63,7 +63,7 @@ export function buscar(fichas: Ficha[], pregunta: string, cuantas = 4, minimo = 
   const bolsas = fichas.map((f) => {
     const n = new Map<string, number>();
     for (const r of raices(f.texto)) n.set(r, (n.get(r) ?? 0) + 1);
-    for (const r of raices(f.tema)) n.set(r, (n.get(r) ?? 0) + 4);
+    for (const r of raices(`${f.tema} ${f.claves ?? ''}`)) n.set(r, (n.get(r) ?? 0) + 4);
     return n;
   });
   const largos = bolsas.map((b) => [...b.values()].reduce((a, x) => a + x, 0));
