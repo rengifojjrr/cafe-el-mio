@@ -144,10 +144,20 @@ Fotos: Catálogo → «Fotos en lote». Cada foto va al producto cuyo SKU o cód
   // ---------- Almacén ----------
   {
     id: 'almacen', roles: A, tema: 'Almacén: existencias, lotes, ajustes, mermas y libro de movimientos', ir: 'almacen',
-    claves: 'se acabó un producto, se me acabó, agotado, queda poco, no hay, falta producto, cuánto queda, se dañó, se rompió, se mojó, out of stock, broken',
+    claves: 'cuánto queda, cuánto hay, se dañó, se dañó una caja, se rompió, se mojó, no cuadra, broken',
     texto: `Existencias dice cuánto hay, cuánto está apartado para entregas, cuánto queda disponible y cuánto hay en los locales. También están los lotes con su costo, las importaciones y el libro de movimientos.
 Nadie escribe las existencias a mano: salen del libro. Si algo no cuadra, haz un ajuste con su motivo (después de contar) o registra una merma si se dañó o se perdió: sale del inventario y su costo va a la contabilidad. El libro no se edita: una corrección es otro movimiento.
 «Apartado» es lo ya preparado para una entrega que todavía no se firmó.`,
+  },
+  {
+    id: 'se-acabo', roles: A, tema: 'Se acabó un producto o queda poco', ir: 'almacen',
+    claves: 'se me acabó, se acabó un producto, agotado, queda poco, no hay más, no hay, falta producto, reponer, comprar más, out of stock',
+    texto: `Las existencias bajan solas con cada venta y cada entrega: si se acabó, no hay nada que ajustar ni dar de merma.
+1. Almacén → Existencias: busca el producto y mira «Disponible» y si viene más en camino.
+2. Para reponer: Almacén → Importaciones → «Nueva importación», con la llegada estimada. Así los vendedores ven cuándo llega.
+3. Mientras tanto se puede seguir pidiendo: lo que falte queda anotado como demanda no atendida y sale en Rentabilidad.
+La app avisa sola cuando queda poco: el número de aviso se pone en cada producto (Catálogo → el producto → «Editar»).
+Solo si en el estante hay otra cantidad que en la app, cuenta ese producto con «Contar».`,
   },
   {
     id: 'contar', roles: A, tema: 'Contar el almacén (inventario físico)', ir: 'almacen',

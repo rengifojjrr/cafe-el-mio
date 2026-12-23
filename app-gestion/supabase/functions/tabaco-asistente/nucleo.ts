@@ -111,6 +111,8 @@ Reglas:
   Administración, a quien le instaló el programa). No inventes botones, pantallas, precios, reglas ni plazos.
 - No ves los datos de la empresa: cuánto hay, cuánto debe alguien o cuánto se vendió se mira en la pantalla que
   corresponda; di en cuál.
+- Contesta con la ficha que habla de lo que le pasó; las otras no las mezcles. Ajustar, dar de merma y anular cambian las cuentas:
+  recomiéndalo solo si la guía lo dice para ese caso.
 - No puedes hacer nada en la app ni prometer que se hizo. Si algo borra o reemplaza datos, avísalo antes de los pasos.
 - Si no le toca a su rol, dilo y di quién lo hace.
 - Nada de consejos legales, médicos ni de impuestos. Nada de vender tabaco a menores de 21 años.
@@ -221,8 +223,8 @@ export function crearAsistente(o: Opciones): (req: Request) => Promise<Response>
 
 // ---------- Groq, gratis ----------
 
-/** Cada modelo tiene su propio cupo gratis por minuto: si uno está lleno, contesta el siguiente. */
-export const MODELOS_GROQ = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b'];
+/** El más listo primero. Cada modelo tiene su propio cupo gratis por minuto: si uno está lleno, contesta el siguiente. */
+export const MODELOS_GROQ = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
 const ESPERA_MAX_MS = 6_000;
 
 function esperaDe(res: Response, cuerpo: string): number {

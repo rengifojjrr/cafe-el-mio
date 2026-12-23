@@ -2,7 +2,7 @@
 // publicada y la IA son de mentira.
 import { describe, expect, it, vi } from 'vitest';
 import { PUBLICADO } from '../../src/asistente/conocimiento';
-import { crearAsistente, crearIaGroq, pulir, reglas, sinNumeros } from '../../supabase/functions/tabaco-asistente/nucleo';
+import { crearAsistente, crearIaGroq, MODELOS_GROQ, pulir, reglas, sinNumeros } from '../../supabase/functions/tabaco-asistente/nucleo';
 
 const TOKEN = 'zz.token.zz';
 type Turno = { ok: true; rol: string; restantes: number } | { ok: false; motivo: string };
@@ -117,6 +117,11 @@ describe('lo que se le dice a la IA y lo que se muestra', () => {
   });
   it('las viñetas con asterisco salen con guion', () => {
     expect(pulir('1. Toca «Contar».\n   * Con la cámara\n* A mano', mias).texto).toBe('1. Toca «Contar».\n   - Con la cámara\n- A mano');
+  });
+  it('no manda a ajustar, mermar ni anular si no es lo que pasó', () => {
+    // En vivo, «se me acabó un producto» contestó con los pasos para registrar una merma.
+    expect(reglas('admin', mias, [], null)).toContain('Ajustar, dar de merma y anular cambian las cuentas');
+    expect(MODELOS_GROQ[0]).toBe('openai/gpt-oss-120b');
   });
   it('las palabras de búsqueda no se publican', () => {
     expect(Object.keys(PUBLICADO.fichas[0]!)).toEqual(['id', 'roles', 'tema', 'ir', 'texto']);

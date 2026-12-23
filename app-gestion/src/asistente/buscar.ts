@@ -36,6 +36,9 @@ const OTRA_FORMA: Record<string, string> = {
   celular: 'telefono', movil: 'telefono', iphone: 'telefono', android: 'telefono', oscuro: 'oscuro', dia: 'dia', diario: 'dia', rutina: 'dia',
 };
 
+/** Dos palabras vacías que juntas sí dicen algo. */
+const FRASES: [RegExp, string][] = [[/\b(no (me |nos )?(hay|quedan?)|quedan? (muy )?poc[oa]s?)\b/g, ' agotado ']];
+
 const llano = (s: string) =>
   s
     .normalize('NFD')
@@ -45,7 +48,7 @@ const llano = (s: string) =>
 /** Las palabras que importan, reducidas a su raíz: «¿Cómo registro?» y «registrar» son la misma. */
 export function raices(s: string): string[] {
   const sal: string[] = [];
-  for (const p of llano(s).split(/[^a-z0-9]+/)) {
+  for (const p of FRASES.reduce((t, [de, a]) => t.replace(de, a), llano(s)).split(/[^a-z0-9]+/)) {
     if (p.length < 2 || VACIAS.has(p)) continue;
     const es = OTRA_FORMA[p] ?? p;
     const uno = (es.length > 4 ? es.replace(/es$|s$/, '') : es).replace(/z$/, 'c');
