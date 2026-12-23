@@ -57,6 +57,11 @@ describe('buscar en la guía', () => {
     ['cuánto gané este mes', 'contabilidad'],
     ['se me perdió el teléfono', 'entrar'],
     ['no me sale un local en el mapa', 'mapa'],
+    ['what should I do every week?', 'rutina-admin'],
+    ['daily tasks', 'rutina-admin'],
+    ['a store owes me money', 'cobros'],
+    ['I lost my phone', 'entrar'],
+    ['how do I add a new product', 'producto-nuevo'],
   ])('Administración, con sus palabras: «%s» → %s entre las dos primeras', (q, id) => expect(buscar(fichasDe('admin'), q, 2, MINIMO_CON_IA).map((f) => f.id)).toContain(id));
 
   // Con la IA van más fichas y más flojas: ella descarta. Nombres propios, inglés y palabras sueltas incluidos.

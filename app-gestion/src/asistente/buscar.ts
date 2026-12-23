@@ -29,6 +29,7 @@ const OTRA_FORMA: Record<string, string> = {
   chofer: 'reparto', escanear: 'escanear', escaner: 'escanear', pistola: 'escanear', mensaje: 'mensajes', chat: 'mensajes', licencia: 'permiso',
   lee: 'escanear', leer: 'escanear', agregar: 'crear', anadir: 'crear', meter: 'crear', cerrar: 'cierra', quitar: 'desactivar',
   sale: 'venta', sales: 'venta', sell: 'venta', register: 'registrar', payment: 'pago', paid: 'pago', pay: 'pago', store: 'local', stores: 'local', visit: 'visita',
+  week: 'semana', weekly: 'semana', day: 'dia', daily: 'dia', month: 'mes', monthly: 'mes', tasks: 'rutina', owes: 'debe', owe: 'debe', phone: 'telefono', lost: 'perdio',
   order: 'pedido', orders: 'pedido', delivery: 'entrega', price: 'precio', prices: 'precio', seller: 'vendedor', commission: 'comision', contract: 'contrato',
   count: 'contar', inventory: 'contar', warehouse: 'almacen', print: 'imprimir', labels: 'etiquetas', product: 'producto', products: 'producto', add: 'crear', new: 'nuevo',
   customer: 'cliente', invite: 'invitar', user: 'usuarios', report: 'reporte', shipment: 'importacion', receive: 'recibir', sign: 'firmar', delete: 'anular',
