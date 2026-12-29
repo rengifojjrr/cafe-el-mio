@@ -4,6 +4,11 @@ import type { PDFFont } from 'pdf-lib';
 
 const REPLACE: Record<string, string> = { '⅛': ' 1/8', '⅜': ' 3/8', '⅝': ' 5/8', '⅞': ' 7/8', '″': '"', '′': "'", '–': '-', '—': '-', '−': '-' };
 
+/** Los octavos («5⅝») no existen en la letra estándar: se escriben «5 5/8». Si solo se quitaran, 5⅝ × 46 saldría 5 × 46, otra medida. */
+export function conFracciones(text: string): string {
+  return text.replace(/[⅛⅜⅝⅞]/g, (c) => REPLACE[c] ?? '');
+}
+
 export function pdfText(font: PDFFont, text: string): string {
   let out = '';
   for (const ch of text.replace(/[⅛⅜⅝⅞″′–—−]/g, (c) => REPLACE[c] ?? '')) {

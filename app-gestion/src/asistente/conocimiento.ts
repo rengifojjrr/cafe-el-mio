@@ -151,6 +151,14 @@ Nadie escribe las existencias a mano: salen del libro. Si algo no cuadra, haz un
 «Apartado» es lo ya preparado para una entrega que todavía no se firmó.`,
   },
   {
+    id: 'por-medida', roles: A, tema: 'Reporte del almacén por medida: exportar e imprimir', ir: 'almacen',
+    claves: 'reporte de existencias, cantidades por medida, cuánto hay de cada medida, imprimir el almacén, exportar inventario, excel del almacén, inventory report by size',
+    texto: `Almacén → «Por medida»: lo que hay hoy de cada medida, con su total y el total general.
+1. Elige «Con productos» o «Solo totales». Si quieres, filtra por marca o incluye los que están en cero.
+2. «Excel (CSV)» o «PDF» para bajarlo, o «Imprimir» para sacarlo en papel.
+Sale lo mismo que ves en la pantalla. No lleva costos ni precios.`,
+  },
+  {
     id: 'se-acabo', roles: A, tema: 'Se acabó un producto o queda poco', ir: 'almacen',
     claves: 'se me acabó, se acabó un producto, agotado, queda poco, no hay más, no hay, falta producto, reponer, comprar más, out of stock',
     texto: `Las existencias bajan solas con cada venta y cada entrega: si se acabó, no hay nada que ajustar ni dar de merma.

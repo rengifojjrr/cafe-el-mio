@@ -96,6 +96,7 @@ const router = createHashRouter([
           { path: 'almacen', element: page(warehouse, 'WarehousePage') },
           // Ronda 3 · escáner, etiquetas, trazabilidad y recepción (en el mismo trozo del almacén)
           { path: 'almacen/contar', element: page(warehouse, 'CountPage') },
+          { path: 'almacen/medidas', element: page(warehouse, 'MedidasPage') },
           { path: 'almacen/llegadas/:id', element: page(warehouse, 'ArrivalPage') },
           { path: 'codigos', element: page(warehouse, 'CodesPage') },
           { path: 'locales', element: page(stores, 'StoresPage') },

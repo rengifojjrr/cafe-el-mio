@@ -1,6 +1,7 @@
 // PDF de una tabla (reportes), con pdf-lib cargado solo al usarse: carta apaisada, encabezado que
 // se repite en cada página, fila de totales y número de página.
 import type { PDFFont } from 'pdf-lib';
+import { conFracciones } from './pdf-text';
 
 export interface PdfColumn {
   label: string;
@@ -14,6 +15,8 @@ export interface TablePdfInput {
   subtitle: string[];
   columns: PdfColumn[];
   rows: string[][];
+  /** Filas (por su posición) que van en negrita: los subtotales. */
+  negritas?: ReadonlySet<number>;
   totals?: string[];
   /** Una segunda tabla al final, con sus propias columnas (por ejemplo, un resumen por producto). */
   anexo?: { title: string; columns: PdfColumn[]; rows: string[][]; totals?: string[] };
@@ -23,7 +26,7 @@ export interface TablePdfInput {
 /** Deja solo lo que la letra estándar del PDF sabe dibujar (WinAnsi: tildes y ñ sí). */
 function encodable(font: PDFFont, text: string): string {
   let out = '';
-  for (const ch of text) {
+  for (const ch of conFracciones(text)) {
     try {
       font.encodeText(ch);
       out += ch;
@@ -92,7 +95,7 @@ export async function tablePdf(input: TablePdfInput): Promise<Uint8Array> {
     page.drawText(`Página ${pageNo}`, { x: W - M - 40, y: M - 14, size: 8, font: regular, color: gray });
   };
   header();
-  for (const row of input.rows) {
+  for (const [n, row] of input.rows.entries()) {
     if (y < M + rowH * 2) {
       footer();
       page = doc.addPage([W, H]);
@@ -100,7 +103,7 @@ export async function tablePdf(input: TablePdfInput): Promise<Uint8Array> {
       y = H - M;
       header();
     }
-    row.forEach((v, i) => cell(v, i, regular));
+    row.forEach((v, i) => cell(v, i, input.negritas?.has(n) ? bold : regular));
     y -= rowH;
   }
   if (input.totals) {

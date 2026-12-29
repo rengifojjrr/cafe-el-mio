@@ -2,6 +2,7 @@
 // Todo se carga con import() dinámico: pdf.js y pdf-lib nunca entran en el bundle inicial.
 // Importaciones solo de tipos: se borran al compilar, así que no meten pdf.js ni pdf-lib en el bundle.
 import type * as PdfJsModule from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { conFracciones } from './pdf-text';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFFont } from 'pdf-lib';
 import type { TemplateField, TemplateFieldType } from '../data/types';
@@ -167,7 +168,7 @@ type Font = PDFFont;
 /** Deja solo los caracteres que la letra estándar del PDF sabe dibujar (WinAnsi: tildes y ñ sí). */
 function encodable(font: Font, text: string): string {
   let out = '';
-  for (const ch of text) {
+  for (const ch of conFracciones(text)) {
     try {
       font.encodeText(ch);
       out += ch;

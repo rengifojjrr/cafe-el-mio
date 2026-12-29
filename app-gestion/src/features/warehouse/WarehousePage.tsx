@@ -1,6 +1,6 @@
 // Almacén de la línea: existencias calculadas del libro, llegadas (importaciones o lotes de
 // tostado), lotes con costo y vencimiento, y el libro de movimientos.
-import { AlertTriangle, ArrowRight, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, Flame, FolderOpen, PackageCheck, Plus, Scale, Ship, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, Flame, FolderOpen, PackageCheck, Plus, Ruler, Scale, Ship, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { Arrival, ArrivalStatus, Product } from '../../data/types';
@@ -79,11 +79,16 @@ function Warehouse() {
         title={wh.data?.name ?? 'Almacén'}
         subtitle={`${wh.data?.address ? `${wh.data.address} · ` : ''}Las existencias salen del libro de movimientos; nadie las edita a mano.`}
         actions={
-          !actor.readOnly ? (
-            <LinkButton to={p('almacen/contar')} icon={ClipboardCheck}>
-              Contar
+          <>
+            <LinkButton to={p('almacen/medidas')} icon={Ruler}>
+              Por medida
             </LinkButton>
-          ) : null
+            {!actor.readOnly ? (
+              <LinkButton to={p('almacen/contar')} icon={ClipboardCheck}>
+                Contar
+              </LinkButton>
+            ) : null}
+          </>
         }
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -587,4 +592,5 @@ function MovementsTab({ products, warehouseName }: { products: Product[]; wareho
 // carga inicial no suma una ruta perezosa por cada pantalla.
 export { ArrivalPage } from './arrival';
 export { CountPage } from './count';
+export { MedidasPage } from './medidas';
 export { CodesPage } from '../codes/pages';

@@ -583,6 +583,21 @@
     padding: 0 !important;
     max-width: none !important;
   }
+  /* Reporte del almacén por medida: hoja carta, encabezado en cada página y ninguna fila partida. */
+  @page carta {
+    size: letter;
+    margin: 14mm;
+  }
+  .hoja-carta {
+    page: carta;
+    overflow: visible !important;
+  }
+  .hoja-carta thead {
+    display: table-header-group;
+  }
+  .hoja-carta tr {
+    break-inside: avoid;
+  }
 }
 
 /* ---------- Mapa: contenedor y marcadores propios ---------- */
